@@ -126,6 +126,7 @@ export class InputHandler {
     this.uiManager.swoopPuzzleShip(() => {
       this.gameMechanics.createExplosion(this.uiManager.puzzleShip.x, this.uiManager.puzzleShip.y, -2);
       this.uiManager.puzzleShip.destroy();
+      this.soundManager.tetheredSound.stop();
       this.gameMechanics.loseLife(this.puzzleManager, this.uiManager);
     });
 
@@ -141,7 +142,7 @@ export class InputHandler {
   }
 
   nextPuzzle() {
-    this.uiManager.clearUI();
+    this.uiManager.clearUI(this.soundManager);
     this.gameMechanics.clearMissiles();
     const hasNext = this.puzzleManager.nextPuzzle();
     const progress = this.puzzleManager.getProgress();

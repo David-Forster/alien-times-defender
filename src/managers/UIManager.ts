@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { PUZZLE_FONT_SIZE, INPUT_FONT_SIZE, FEEDBACK_FONT_SIZE, SCREEN_CENTER_X, PUZZLE_Y, INPUT_Y, TIMER_BAR_Y, FEEDBACK_Y, TIMER_BAR_WIDTH, TIMER_BAR_HEIGHT, TIMER_BAR_COLOR, GT_X, GT_Y, PS_START_Y, PS_MOVE_SPEED, SWOOP_SPEED, LIVES_COUNT, LIFE_ICON_SIZE, LIFE_ICON_SPACING, PROGRESS_X, PROGRESS_Y, TIMER_DELAY_MS, GAME_LENGTH } from '../constants';
+import { SoundManager } from './SoundManager';
 
 export class UIManager {
    scene: Phaser.Scene;
@@ -127,6 +128,7 @@ export class UIManager {
   }
 
   setInputText(text: string) {
+    if (!this.isActivated) return;
     this.inputText.setText(text);
     if (text.length > 0) {
       this.inputPanelSprite.setVisible(true);
@@ -201,7 +203,7 @@ export class UIManager {
     this.updatePuzzleShipMovement(this.isTethered);
   }
 
-  activatePuzzleShip() {
+  activatePuzzleShip(soundManager: SoundManager) {
     // Create and activate forceField
     this.forceField = this.scene.add.graphics();
     this.forceField.setDepth(5);
@@ -244,6 +246,9 @@ export class UIManager {
     // Switch to tethered movement
     this.isTethered = true;
     this.isActivated = true;
+
+    // Play tethered sound
+    soundManager.tetheredSound.play();
   }
 
   isMissileCollidingWithForceField(missileX: number, missileY: number): boolean {
@@ -299,7 +304,7 @@ export class UIManager {
     this.progressText.setText(`${current} / ${total}`);
   }
 
-  clearUI() {
+  clearUI(soundManager: SoundManager) {
     if (this.puzzleText) {
       this.puzzleText.destroy();
     }
@@ -321,6 +326,9 @@ export class UIManager {
     }
     this.isSwooping = false;
     this.scene.events.off('update', this.handlePuzzleShipMovement, this);
+
+    // Stop tethered sound
+    soundManager.tetheredSound.stop();
   }
 
   destroyLifeIcon(index: number) {

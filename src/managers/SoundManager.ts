@@ -10,6 +10,7 @@ export class SoundManager {
   timerWarningSound!: Phaser.Sound.BaseSound;
   sessionEndSound!: Phaser.Sound.BaseSound;
   backgroundMusic!: Phaser.Sound.BaseSound;
+  tetheredSound!: Phaser.Sound.BaseSound;
 
   constructor(scene: Phaser.Scene) {
     this.scene = scene;
@@ -23,6 +24,7 @@ export class SoundManager {
     this.scene.load.audio('timerWarning', '/assets/impactMetal_003.ogg');
     this.scene.load.audio('sessionEnd', '/assets/doorClose_000.ogg');
     this.scene.load.audio('backgroundMusic', '/assets/ObservingTheStar.ogg');
+    this.scene.load.audio('tethered', '/assets/41815__noisecollector__tractorbeamlongsequence.wav');
   }
 
   create() {
@@ -34,6 +36,7 @@ export class SoundManager {
     this.timerWarningSound = this.scene.sound.add('timerWarning');
     this.sessionEndSound = this.scene.sound.add('sessionEnd');
     this.backgroundMusic = this.scene.sound.add('backgroundMusic');
+    this.tetheredSound = this.scene.sound.add('tethered', { loop: true, volume: 0.1 });
 
     // Audio unlock on pointerdown
     this.scene.input.on('pointerdown', () => {

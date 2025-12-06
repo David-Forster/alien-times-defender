@@ -53,6 +53,7 @@ export class GameMechanics {
   }
 
   destroyPuzzleShip(puzzleShip: Phaser.GameObjects.Container, timeTaken: number) {
+    this.soundManager.tetheredSound.stop();
     if (timeTaken > 10) {
       // Hits wing/edge; PS spins off-screen out of control
       this.scene.physics.world.disable(puzzleShip);
@@ -163,7 +164,7 @@ export class GameMechanics {
       this.missiles.getChildren().forEach((missile: any) => {
         if (missile.active && missile.isGunshipMissile && this.uiManager.isMissileCollidingWithForceField(missile.x, missile.y)) {
           missile.destroy();
-          this.uiManager.activatePuzzleShip();
+          this.uiManager.activatePuzzleShip(this.soundManager);
           this.inputHandler.startTimerAfterActivation();
         }
       });
