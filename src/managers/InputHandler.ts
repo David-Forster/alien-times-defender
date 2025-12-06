@@ -44,6 +44,7 @@ export class InputHandler {
   submitAnswer() {
     this.removeInput();
     this.uiManager.stopTimer();
+    this.uiManager.collapseForceField();
     const timeTaken = (Date.now() - this.startTime) / 1000;
     this.uiManager.updateTimerBarColor(this.puzzleManager.getTimeTakenColor(timeTaken));
     const puzzle = this.puzzleManager.getCurrentPuzzle();
@@ -73,6 +74,8 @@ export class InputHandler {
 
   onTimeout() {
     this.removeInput();
+    this.uiManager.stopTimer();
+    this.uiManager.collapseForceField();
     const timeTaken = TIMEOUT_TIME;
     this.uiManager.updateTimerBarColor(this.puzzleManager.getTimeTakenColor(timeTaken));
     const isCorrect = false;

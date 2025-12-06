@@ -13,16 +13,21 @@ export class UIManager {
   timerBar!: Phaser.GameObjects.Rectangle;
   timerEvent!: Phaser.Time.TimerEvent;
   puzzleShip!: Phaser.GameObjects.Container;
+  forceField!: Phaser.GameObjects.Graphics;
   gunship!: Phaser.GameObjects.Sprite;
   progressText!: Phaser.GameObjects.Text;
   lifeIcons!: Phaser.GameObjects.Sprite[];
   psTween!: Phaser.Tweens.Tween;
   isSwooping: boolean;
+  initialDistance: number;
+  movementStartTime: number;
 
   constructor(scene: Phaser.Scene) {
     this.scene = scene;
     this.lifeIcons = [];
     this.isSwooping = false;
+    this.initialDistance = 0;
+    this.movementStartTime = 0;
   }
 
   createAnimations() {
@@ -65,6 +70,19 @@ export class UIManager {
   presentPuzzle(puzzle: string, initialX: number = 400, initialY: number = 100, initialScale: number = 0.5, initialFontSize: string = '48px') {
     this.gunship.setVisible(true);
     this.puzzleShip = this.scene.add.container(initialX, initialY);
+    this.forceField = this.scene.add.graphics();
+    this.forceField.setDepth(5);
+    this.puzzleShip.add(this.forceField);
+    this.drawForceField(0x00ff00); // initial green
+    // Add shimmer effect
+    this.scene.tweens.add({
+      targets: this.forceField,
+      alpha: 0.6,
+      duration: 800,
+      yoyo: true,
+      repeat: -1,
+      ease: 'Sine.easeInOut'
+    });
     const psSprite = this.scene.add.sprite(0, 0, 'enemy', 0);
     psSprite.setScale(initialScale);
     this.puzzleShip.add(psSprite);
@@ -93,13 +111,9 @@ export class UIManager {
       scale: 1,
       duration: 1000,
       onComplete: () => {
-        this.psTween = this.scene.tweens.add({
-          targets: this.puzzleShip,
-          x: { from: SCREEN_CENTER_X - 100, to: SCREEN_CENTER_X + 100, duration: 2000, ease: 'Sine.easeInOut', yoyo: true, repeat: -1 },
-          y: { from: PS_START_Y, to: PS_START_Y + 50, duration: 3000, ease: 'Sine.easeInOut', yoyo: true, repeat: -1, offset: 1000 },
-          duration: 4000,
-          repeat: -1
-        });
+        this.initialDistance = Phaser.Math.Distance.Between(this.puzzleShip.x, this.puzzleShip.y, GT_X, GT_Y);
+        this.movementStartTime = Date.now();
+        this.scene.events.on('update', this.updatePuzzleShipMovement, this);
       }
     });
 
@@ -157,6 +171,32 @@ export class UIManager {
       if (targetY > PS_START_Y) {
         this.puzzleShip.y = Math.max(PS_START_Y, targetY);
       }
+    }
+  }
+
+  updatePuzzleShipMovement() {
+    if (!this.puzzleShip || !this.timerEvent) return;
+
+    const elapsed = (Date.now() - this.movementStartTime) / 1000;
+    const timeProgress = Math.min(elapsed / (TIMER_DELAY_MS / 1000), 1);
+    const maxAllowedDistance = this.initialDistance * (1 - timeProgress);
+
+    // Calculate oscillating base position
+    const time = Date.now() * 0.001; // time in seconds
+    const baseX = SCREEN_CENTER_X + Math.sin(time * Math.PI) * 100; // 2s period
+    const baseY = PS_START_Y + Math.sin(time * (2 * Math.PI / 3) + (Math.PI / 3)) * 25; // 3s period, 1s offset
+
+    // Check proposed distance to current gunship position
+    const proposedDistance = Phaser.Math.Distance.Between(baseX, baseY, this.gunship.x, this.gunship.y);
+
+    if (proposedDistance <= maxAllowedDistance) {
+      this.puzzleShip.x = baseX;
+      this.puzzleShip.y = baseY;
+    } else {
+      // Constrain to allowed distance from current gunship position
+      const angle = Phaser.Math.Angle.Between(this.gunship.x, this.gunship.y, baseX, baseY);
+      this.puzzleShip.x = this.gunship.x + Math.cos(angle) * maxAllowedDistance;
+      this.puzzleShip.y = this.gunship.y + Math.sin(angle) * maxAllowedDistance;
     }
   }
 
@@ -218,7 +258,11 @@ export class UIManager {
       this.feedbackAdded = false;
     }
     this.puzzleShip.destroy();
+    if (this.forceField) {
+      this.forceField.destroy();
+    }
     this.isSwooping = false;
+    this.scene.events.off('update', this.updatePuzzleShipMovement, this);
   }
 
   destroyLifeIcon(index: number) {
@@ -231,6 +275,7 @@ export class UIManager {
     if (this.psTween) {
       this.psTween.stop();
     }
+    this.scene.events.off('update', this.updatePuzzleShipMovement, this);
   }
 
   swoopPuzzleShip(onComplete: () => void) {
@@ -253,5 +298,28 @@ export class UIManager {
       'red': 0xff0000
     };
     this.timerBar.setFillStyle(colorMap[color] || 0xffffff);
+    this.drawForceField(colorMap[color]);
+  }
+
+  drawForceField(color: number) {
+    if (!this.forceField) return;
+    this.forceField.clear();
+    this.forceField.lineStyle(3, color, 0.8);
+    this.forceField.strokeCircle(0, -15, 80);
+  }
+
+  collapseForceField() {
+    if (!this.forceField) return;
+    this.scene.tweens.add({
+      targets: this.forceField,
+      scaleX: 0,
+      scaleY: 0,
+      alpha: 0,
+      duration: 500,
+      ease: 'Power2',
+      onComplete: () => {
+        this.forceField.setVisible(false);
+      }
+    });
   }
 }
