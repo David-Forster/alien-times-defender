@@ -13,14 +13,16 @@ export class UIManager {
   timerBar!: Phaser.GameObjects.Rectangle;
   timerEvent!: Phaser.Time.TimerEvent;
   puzzleShip!: Phaser.GameObjects.Container;
-  gunTurret!: Phaser.GameObjects.Sprite;
+  gunship!: Phaser.GameObjects.Sprite;
   progressText!: Phaser.GameObjects.Text;
   lifeIcons!: Phaser.GameObjects.Sprite[];
   psTween!: Phaser.Tweens.Tween;
+  isSwooping: boolean;
 
   constructor(scene: Phaser.Scene) {
     this.scene = scene;
     this.lifeIcons = [];
+    this.isSwooping = false;
   }
 
   createAnimations() {
@@ -39,10 +41,13 @@ export class UIManager {
     });
   }
 
-  createGunTurret() {
-    this.gunTurret = this.scene.add.sprite(GT_X, GT_Y, 'ship');
-    this.gunTurret.setScale(2);
-    this.gunTurret.play('thrust');
+  createGunship() {
+    this.gunship = this.scene.add.sprite(GT_X, GT_Y, 'ship');
+    this.gunship.setScale(2);
+    this.scene.physics.world.enable(this.gunship);
+    (this.gunship.body as Phaser.Physics.Arcade.Body).setImmovable(true);
+    (this.gunship.body as Phaser.Physics.Arcade.Body).setSize(this.gunship.displayWidth, this.gunship.displayHeight);
+    this.gunship.play('thrust');
   }
 
   createProgress() {
@@ -58,7 +63,7 @@ export class UIManager {
   }
 
   presentPuzzle(puzzle: string, initialX: number = 400, initialY: number = 100, initialScale: number = 0.5, initialFontSize: string = '48px') {
-    this.gunTurret.setVisible(true);
+    this.gunship.setVisible(true);
     this.puzzleShip = this.scene.add.container(initialX, initialY);
     const psSprite = this.scene.add.sprite(0, 0, 'enemy', 0);
     psSprite.setScale(initialScale);
@@ -213,6 +218,7 @@ export class UIManager {
       this.feedbackAdded = false;
     }
     this.puzzleShip.destroy();
+    this.isSwooping = false;
   }
 
   destroyLifeIcon(index: number) {
@@ -228,12 +234,14 @@ export class UIManager {
   }
 
   swoopPuzzleShip(onComplete: () => void) {
-    this.scene.tweens.add({
-      targets: this.puzzleShip,
-      y: GT_Y,
-      duration: (GT_Y - this.puzzleShip.y) / SWOOP_SPEED * 1000,
-      ease: 'Linear',
-      onComplete
+    this.isSwooping = true;
+    // Set velocity towards gunship, but actual movement in PlayScene.update
+    // Fallback destruction after some time if no collision
+    this.scene.time.delayedCall(5000, () => {
+      if (this.isSwooping) {
+        this.isSwooping = false;
+        onComplete();
+      }
     });
   }
   updateTimerBarColor(color: string) {

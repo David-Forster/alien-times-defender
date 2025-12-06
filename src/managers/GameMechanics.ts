@@ -59,6 +59,7 @@ export class GameMechanics {
   setupCollision(puzzleShip: Phaser.GameObjects.Container, delta: number) {
     const onMissileHit = (p, m) => this.onMissileHit(p, m, delta);
     this.scene.physics.add.overlap(this.missiles, puzzleShip, onMissileHit, null, this);
+    this.scene.physics.add.overlap(puzzleShip, this.uiManager.gunship, this.onGunshipCollision, null, this);
   }
 
   onMissileHit(puzzleShip: any, missile: any, delta: number) {
@@ -71,9 +72,16 @@ export class GameMechanics {
     this.uiManager.showDeltaText(delta, this.uiManager.puzzleShip.x + 130, this.uiManager.puzzleShip.y);
   }
 
-  explodeGunTurret() {
+  onGunshipCollision(puzzleShip: any, gunship: any) {
+    this.uiManager.isSwooping = false;
+    (this.scene as any).explosionSound.play();
+    this.destroyPuzzleShip(puzzleShip as Phaser.GameObjects.Container, -2);
+    this.loseLife(null, this.uiManager);
+  }
+
+  explodeGunship() {
     this.createExplosion(GT_X, GT_Y, -1);
-    this.uiManager.gunTurret.setVisible(false);
+    this.uiManager.gunship.setVisible(false);
   }
 
   createExplosion(x: number, y: number, timeTaken: number) {

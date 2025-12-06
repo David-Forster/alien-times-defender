@@ -25,6 +25,8 @@ export default class PlayScene extends Phaser.Scene {
   backgroundMusic!: Phaser.Sound.BaseSound;
   timerWarningPlayed: boolean;
   warningActive: boolean;
+  aKey!: Phaser.Input.Keyboard.Key;
+  dKey!: Phaser.Input.Keyboard.Key;
 
   constructor() {
     super('PlayScene');
@@ -77,7 +79,7 @@ export default class PlayScene extends Phaser.Scene {
 
     this.uiManager = new UIManager(this);
     this.uiManager.createAnimations();
-    this.uiManager.createGunTurret();
+    this.uiManager.createGunship();
     this.uiManager.createProgress();
     this.uiManager.createLives();
 
@@ -104,6 +106,10 @@ export default class PlayScene extends Phaser.Scene {
     this.gameMechanics.createMissiles();
 
     this.inputHandler = new InputHandler(this, this.puzzleManager, this.uiManager, this.gameMechanics);
+
+    // Setup movement keys for gunship
+    this.aKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.A);
+    this.dKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.D);
 
     // Create sound objects
     this.puzzlePresentationSound = this.sound.add('puzzlePresentation', { volume: 0.5 });
@@ -173,5 +179,25 @@ export default class PlayScene extends Phaser.Scene {
 
     this.stars.y += 1;
     this.stars.y %= this.starfieldHeight;
+
+    // Handle gunship movement
+    if (this.uiManager && this.uiManager.gunship) {
+      const speed = 5;
+      if (this.aKey.isDown) {
+        this.uiManager.gunship.x -= speed;
+      }
+      if (this.dKey.isDown) {
+        this.uiManager.gunship.x += speed;
+      }
+      // Clamp within bounds
+      this.uiManager.gunship.x = Phaser.Math.Clamp(this.uiManager.gunship.x, 0, 800);
+    }
+
+    // Handle swooping puzzleShip
+    if (this.uiManager && this.uiManager.isSwooping && this.uiManager.puzzleShip && this.uiManager.puzzleShip.body) {
+      const angle = Phaser.Math.Angle.Between(this.uiManager.puzzleShip.x, this.uiManager.puzzleShip.y, this.uiManager.gunship.x, this.uiManager.gunship.y);
+      const speed = 200; // Adjust speed as needed
+      (this.uiManager.puzzleShip.body as Phaser.Physics.Arcade.Body).setVelocity(Math.cos(angle) * speed, Math.sin(angle) * speed);
+    }
   }
 }

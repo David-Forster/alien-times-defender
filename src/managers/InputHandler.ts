@@ -62,10 +62,10 @@ export class InputHandler {
       this.gameMechanics.setupCollision(this.uiManager.puzzleShip, delta);
     } else {
       (this.scene as any).incorrectAnswerSound.play();
-      this.gameMechanics.explodeGunTurret();
+      this.gameMechanics.explodeGunship();
       this.gameMechanics.loseLife(this.puzzleManager, this.uiManager);
       this.uiManager.showFeedback(`Overheated!! Correct sequence was: ${correct}`, '#ffffff', INPUT_Y);
-      this.uiManager.showDeltaText(delta, this.uiManager.gunTurret.x + 130, this.uiManager.gunTurret.y);
+      this.uiManager.showDeltaText(delta, this.uiManager.gunship.x + 130, this.uiManager.gunship.y);
     }
 
     this.scene.time.delayedCall(isCorrect ? CORRECT_FEEDBACK_DELAY_MS : INCORRECT_FEEDBACK_DELAY_MS, this.nextPuzzle, [], this);
@@ -82,8 +82,10 @@ export class InputHandler {
 
     this.uiManager.stopPuzzleShipTween();
 
+    this.gameMechanics.setupCollision(this.uiManager.puzzleShip, delta);
+
     this.uiManager.swoopPuzzleShip(() => {
-      this.gameMechanics.createExplosion(GT_X, GT_Y, -2);
+      this.gameMechanics.createExplosion(this.uiManager.puzzleShip.x, this.uiManager.puzzleShip.y, -2);
       this.uiManager.puzzleShip.destroy();
       this.gameMechanics.loseLife(this.puzzleManager, this.uiManager);
     });
