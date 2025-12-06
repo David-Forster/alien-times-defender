@@ -38,6 +38,8 @@ export class InputHandler {
       this.uiManager.setInputText(this.answer);
     } else if (event.key === 'Enter') {
       this.submitAnswer();
+    } else if (event.key === ' ') {
+      this.gameMechanics.fireGunshipMissile();
     }
   }
 

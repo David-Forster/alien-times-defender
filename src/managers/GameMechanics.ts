@@ -36,6 +36,16 @@ export class GameMechanics {
     }
   }
 
+  fireGunshipMissile() {
+    const missile = this.missiles.get(this.uiManager.gunship.x, this.uiManager.gunship.y);
+    if (missile) {
+      missile.setActive(true);
+      missile.setVisible(true);
+      missile.body.velocity.x = 0;
+      missile.body.velocity.y = -MISSILE_SPEED; // straight up
+    }
+  }
+
   destroyPuzzleShip(puzzleShip: Phaser.GameObjects.Container, timeTaken: number) {
     if (timeTaken > 10) {
       // Hits wing/edge; PS spins off-screen out of control

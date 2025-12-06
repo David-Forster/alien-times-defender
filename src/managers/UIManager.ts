@@ -182,9 +182,9 @@ export class UIManager {
     const maxAllowedDistance = this.initialDistance * (1 - timeProgress);
 
     // Calculate oscillating base position
-    const time = Date.now() * 0.001; // time in seconds
-    const baseX = SCREEN_CENTER_X + Math.sin(time * Math.PI) * 100; // 2s period
-    const baseY = PS_START_Y + Math.sin(time * (2 * Math.PI / 3) + (Math.PI / 3)) * 25; // 3s period, 1s offset
+    const time = elapsed; // time in seconds from start
+    const baseX = SCREEN_CENTER_X + Math.sin(time * Math.PI - Math.PI / 2) * 100; // 2s period, start at left
+    const baseY = PS_START_Y + Math.sin(time * (2 * Math.PI / 3)) * 25; // 3s period, start at center
 
     // Check proposed distance to current gunship position
     const proposedDistance = Phaser.Math.Distance.Between(baseX, baseY, this.gunship.x, this.gunship.y);
