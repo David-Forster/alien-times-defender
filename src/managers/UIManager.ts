@@ -2,31 +2,33 @@ import Phaser from 'phaser';
 import { PUZZLE_FONT_SIZE, INPUT_FONT_SIZE, FEEDBACK_FONT_SIZE, SCREEN_CENTER_X, PUZZLE_Y, INPUT_Y, TIMER_BAR_Y, FEEDBACK_Y, TIMER_BAR_WIDTH, TIMER_BAR_HEIGHT, TIMER_BAR_COLOR, GT_X, GT_Y, PS_START_Y, PS_MOVE_SPEED, SWOOP_SPEED, LIVES_COUNT, LIFE_ICON_SIZE, LIFE_ICON_SPACING, PROGRESS_X, PROGRESS_Y, TIMER_DELAY_MS, GAME_LENGTH } from '../constants';
 
 export class UIManager {
-  scene: Phaser.Scene;
-  puzzleText!: Phaser.GameObjects.Text;
-  inputContainer!: Phaser.GameObjects.Container;
-  inputPanelSprite!: Phaser.GameObjects.Sprite;
-  inputText!: Phaser.GameObjects.Text;
-  feedbackText!: Phaser.GameObjects.Text;
-  feedbackContainer!: Phaser.GameObjects.Container;
-  feedbackAdded: boolean;
-  timerBar!: Phaser.GameObjects.Rectangle;
-  timerEvent!: Phaser.Time.TimerEvent;
-  puzzleShip!: Phaser.GameObjects.Container;
-  forceField!: Phaser.GameObjects.Graphics;
-  gunship!: Phaser.GameObjects.Sprite;
-  progressText!: Phaser.GameObjects.Text;
-  lifeIcons!: Phaser.GameObjects.Sprite[];
-  psTween!: Phaser.Tweens.Tween;
-  isSwooping: boolean;
-  initialDistance: number;
-  movementStartTime: number;
-  isTethered: boolean;
-  isActivated: boolean;
+   scene: Phaser.Scene;
+   puzzleText!: Phaser.GameObjects.Text;
+   inputContainer!: Phaser.GameObjects.Container;
+   inputPanelSprite!: Phaser.GameObjects.Sprite;
+   inputText!: Phaser.GameObjects.Text;
+   feedbackText!: Phaser.GameObjects.Text;
+   feedbackContainer!: Phaser.GameObjects.Container;
+   feedbackAdded: boolean;
+   timerBar!: Phaser.GameObjects.Rectangle;
+   timerEvent!: Phaser.Time.TimerEvent;
+   puzzleShip!: Phaser.GameObjects.Container;
+   forceField!: Phaser.GameObjects.Graphics;
+   gunship!: Phaser.GameObjects.Sprite;
+   progressText!: Phaser.GameObjects.Text;
+   lifeIcons!: Phaser.GameObjects.Sprite[];
+   reserveShips!: Phaser.GameObjects.Sprite[];
+   psTween!: Phaser.Tweens.Tween;
+   isSwooping: boolean;
+   initialDistance: number;
+   movementStartTime: number;
+   isTethered: boolean;
+   isActivated: boolean;
 
   constructor(scene: Phaser.Scene) {
     this.scene = scene;
     this.lifeIcons = [];
+    this.reserveShips = [];
     this.isSwooping = false;
     this.initialDistance = 0;
     this.movementStartTime = 0;
@@ -68,6 +70,24 @@ export class UIManager {
       const icon = this.scene.add.sprite(50 + i * LIFE_ICON_SPACING, 550, 'ship');
       icon.setScale(1);
       this.lifeIcons.push(icon);
+    }
+  }
+
+  createReserveShips() {
+    for (let i = 0; i <= GAME_LENGTH - 1; i++) {
+      const x = Phaser.Math.Between(100, 700);
+      const y = Phaser.Math.Between(50, 100);
+      const ship = this.scene.add.sprite(x, y, 'enemy', 0);
+      ship.setScale(0.2);
+      ship.setAlpha(0.5);
+      this.scene.tweens.add({
+        targets: ship,
+        x: x + 20,
+        duration: 2000,
+        yoyo: true,
+        repeat: -1
+      });
+      this.reserveShips.push(ship);
     }
   }
 
@@ -360,5 +380,15 @@ export class UIManager {
         this.forceField.setVisible(false);
       }
     });
+  }
+
+  startWarning(soundManager: any) {
+    if (!this.timerEvent) return;
+    const remaining = this.timerEvent.getRemaining();
+    if (remaining <= 0) return;
+    const warningStart = 3000; // TIMER_DELAY_MS * 0.3
+    const progress = remaining / warningStart;
+    const interval = (0.1 + 0.9 * progress) * 1000;
+    soundManager.playWarningBeat(remaining, warningStart, interval);
   }
 }

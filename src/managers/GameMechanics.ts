@@ -1,21 +1,26 @@
 import Phaser from 'phaser';
 import { UIManager } from './UIManager';
+import { SoundManager } from './SoundManager';
 import { GT_X, GT_Y, MISSILE_SPEED, EXPLOSION_INSTANT_DURATION, EXPLOSION_INSTANT_PARTICLES, EXPLOSION_INSTANT_COLOR, EXPLOSION_VERY_FAST_DURATION, EXPLOSION_VERY_FAST_PARTICLES, EXPLOSION_VERY_FAST_COLOR, EXPLOSION_FAST_DURATION, EXPLOSION_FAST_PARTICLES, EXPLOSION_FAST_COLOR, EXPLOSION_MEDIUM_DURATION, EXPLOSION_MEDIUM_PARTICLES, EXPLOSION_MEDIUM_COLOR, EXPLOSION_SLOW_DURATION, EXPLOSION_SLOW_PARTICLES, EXPLOSION_SLOW_COLOR, OVERHEAT_DURATION, OVERHEAT_PARTICLES, OVERHEAT_COLOR, COLLISION_DURATION, COLLISION_PARTICLES, COLLISION_COLOR, LIVES_COUNT } from '../constants';
 
 export class GameMechanics {
-  scene: Phaser.Scene;
-  uiManager: UIManager;
-  missiles!: Phaser.Physics.Arcade.Group;
-  lives: number;
-  lastTimeTaken: number;
-  onGameOver?: (deltas: number[], presented: any[], times: number[], correctness: boolean[]) => void;
+   scene: Phaser.Scene;
+   uiManager: UIManager;
+   soundManager: SoundManager;
+   inputHandler: any; // To avoid circular import
+   missiles!: Phaser.Physics.Arcade.Group;
+   lives: number;
+   lastTimeTaken: number;
+   onGameOver?: (deltas: number[], presented: any[], times: number[], correctness: boolean[]) => void;
 
-  constructor(scene: Phaser.Scene, uiManager: UIManager, onGameOver?: (deltas: number[], presented: any[], times: number[], correctness: boolean[]) => void) {
-    this.scene = scene;
-    this.uiManager = uiManager;
-    this.lives = LIVES_COUNT;
-    this.onGameOver = onGameOver;
-  }
+   constructor(scene: Phaser.Scene, uiManager: UIManager, soundManager: SoundManager, inputHandler?: any, onGameOver?: (deltas: number[], presented: any[], times: number[], correctness: boolean[]) => void) {
+     this.scene = scene;
+     this.uiManager = uiManager;
+     this.soundManager = soundManager;
+     this.inputHandler = inputHandler;
+     this.lives = LIVES_COUNT;
+     this.onGameOver = onGameOver;
+   }
 
   createMissiles() {
     this.missiles = this.scene.physics.add.group({
@@ -78,14 +83,14 @@ export class GameMechanics {
     console.log('puzzleShip', puzzleShip);
     console.log('delta', delta);
     missile.destroy();
-    (this.scene as any).explosionSound.play();
+    this.soundManager.explosionSound.play();
     this.destroyPuzzleShip(puzzleShip as Phaser.GameObjects.Container, this.lastTimeTaken);
     this.uiManager.showDeltaText(delta, this.uiManager.puzzleShip.x + 130, this.uiManager.puzzleShip.y);
   }
 
   onGunshipCollision(puzzleShip: any, gunship: any) {
     this.uiManager.isSwooping = false;
-    (this.scene as any).explosionSound.play();
+    this.soundManager.explosionSound.play();
     this.destroyPuzzleShip(puzzleShip as Phaser.GameObjects.Container, -2);
     this.loseLife(null, this.uiManager);
   }
@@ -143,5 +148,25 @@ export class GameMechanics {
 
   clearMissiles() {
     this.missiles.clear(true, true);
+  }
+
+  update() {
+    // Handle swooping puzzleShip
+    if (this.uiManager.isSwooping && this.uiManager.puzzleShip && this.uiManager.puzzleShip.body) {
+      const angle = Phaser.Math.Angle.Between(this.uiManager.puzzleShip.x, this.uiManager.puzzleShip.y, this.uiManager.gunship.x, this.uiManager.gunship.y);
+      const speed = 200; // Adjust speed as needed
+      (this.uiManager.puzzleShip.body as Phaser.Physics.Arcade.Body).setVelocity(Math.cos(angle) * speed, Math.sin(angle) * speed);
+    }
+
+    // Check for gunship missile collision with puzzleShip forcefield
+    if (!this.uiManager.isActivated && this.uiManager.puzzleShip && this.missiles) {
+      this.missiles.getChildren().forEach((missile: any) => {
+        if (missile.active && missile.isGunshipMissile && this.uiManager.isMissileCollidingWithForceField(missile.x, missile.y)) {
+          missile.destroy();
+          this.uiManager.activatePuzzleShip();
+          this.inputHandler.startTimerAfterActivation();
+        }
+      });
+    }
   }
 }

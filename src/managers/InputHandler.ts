@@ -3,26 +3,33 @@ import { CORRECT_FEEDBACK_DELAY_MS, TIMEOUT_TIME, GT_X, GT_Y, INPUT_Y, SCREEN_CE
 import { PuzzleManager } from './PuzzleManager';
 import { UIManager } from './UIManager';
 import { GameMechanics } from './GameMechanics';
+import { SoundManager } from './SoundManager';
 
 export class InputHandler {
-  scene: Phaser.Scene;
-  puzzleManager: PuzzleManager;
-  uiManager: UIManager;
-  gameMechanics: GameMechanics;
-  answer: string;
-  startTime: number;
+   scene: Phaser.Scene;
+   puzzleManager: PuzzleManager;
+   uiManager: UIManager;
+   gameMechanics: GameMechanics;
+   soundManager: SoundManager;
+   answer: string;
+   startTime: number;
+   keyA: Phaser.Input.Keyboard.Key;
+   keyD: Phaser.Input.Keyboard.Key;
 
-  constructor(scene: Phaser.Scene, puzzleManager: PuzzleManager, uiManager: UIManager, gameMechanics: GameMechanics) {
-    this.scene = scene;
-    this.puzzleManager = puzzleManager;
-    this.uiManager = uiManager;
-    this.gameMechanics = gameMechanics;
-    this.answer = '';
-    this.startTime = 0;
-  }
+   constructor(scene: Phaser.Scene, puzzleManager: PuzzleManager, uiManager: UIManager, gameMechanics: GameMechanics, soundManager: SoundManager) {
+     this.scene = scene;
+     this.puzzleManager = puzzleManager;
+     this.uiManager = uiManager;
+     this.gameMechanics = gameMechanics;
+     this.soundManager = soundManager;
+     this.answer = '';
+     this.startTime = 0;
+   }
 
   setupInput() {
     this.scene.input.keyboard.on('keydown', this.handleKey, this);
+    this.keyA = this.scene.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.A);
+    this.keyD = this.scene.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.D);
   }
 
   removeInput() {
@@ -47,6 +54,29 @@ export class InputHandler {
     }
   }
 
+  moveGunshipLeft() {
+    if (this.uiManager.gunship) {
+      this.uiManager.gunship.x -= 5;
+      this.uiManager.gunship.x = Phaser.Math.Clamp(this.uiManager.gunship.x, 0, 800);
+    }
+  }
+
+  moveGunshipRight() {
+    if (this.uiManager.gunship) {
+      this.uiManager.gunship.x += 5;
+      this.uiManager.gunship.x = Phaser.Math.Clamp(this.uiManager.gunship.x, 0, 800);
+    }
+  }
+
+  update() {
+    if (this.keyA.isDown) {
+      this.moveGunshipLeft();
+    }
+    if (this.keyD.isDown) {
+      this.moveGunshipRight();
+    }
+  }
+
   submitAnswer() {
     this.removeInput();
     this.uiManager.stopTimer();
@@ -64,11 +94,11 @@ export class InputHandler {
     this.uiManager.stopPuzzleShipTween();
 
     if (isCorrect) {
-      (this.scene as any).correctAnswerSound.play();
+      this.soundManager.correctAnswerSound.play();
       this.gameMechanics.fireMissile(this.uiManager.puzzleShip, timeTaken);
       this.gameMechanics.setupCollision(this.uiManager.puzzleShip, delta);
     } else {
-      (this.scene as any).incorrectAnswerSound.play();
+      this.soundManager.incorrectAnswerSound.play();
       this.gameMechanics.explodeGunship();
       this.gameMechanics.loseLife(this.puzzleManager, this.uiManager);
       this.uiManager.showFeedback(`Overheated!! Correct sequence was: ${correct}`, '#ffffff', INPUT_Y);
@@ -105,7 +135,7 @@ export class InputHandler {
 
     this.uiManager.showDeltaText(delta, this.uiManager.puzzleShip.x + 100, this.uiManager.puzzleShip.y);
 
-    (this.scene as any).incorrectAnswerSound.play();
+    this.soundManager.incorrectAnswerSound.play();
 
     this.scene.time.delayedCall(INCORRECT_FEEDBACK_DELAY_MS, this.nextPuzzle, [], this);
   }
@@ -119,7 +149,7 @@ export class InputHandler {
     if (hasNext && this.gameMechanics.lives > 0) {
       this.presentPuzzle();
     } else {
-      (this.scene as any).sessionEndSound.play();
+      this.soundManager.sessionEndSound.play();
       this.scene.scene.start('SummaryScene', {
         deltas: this.puzzleManager.deltas,
         presented: this.puzzleManager.puzzles.slice(0, this.puzzleManager.currentIndex),
@@ -135,9 +165,9 @@ export class InputHandler {
     let initialY = 100;
     let initialScale = 0.5;
     const initialFontSize = '36px';
-    if ((this.scene as any).reserveShips && (this.scene as any).reserveShips.length > 0) {
-      const randomIndex = Phaser.Math.Between(0, (this.scene as any).reserveShips.length - 1);
-      const ship = (this.scene as any).reserveShips.splice(randomIndex, 1)[0];
+    if (this.uiManager.reserveShips && this.uiManager.reserveShips.length > 0) {
+      const randomIndex = Phaser.Math.Between(0, this.uiManager.reserveShips.length - 1);
+      const ship = this.uiManager.reserveShips.splice(randomIndex, 1)[0];
       initialX = ship.x;
       initialY = ship.y;
       initialScale = 0.2;
@@ -149,7 +179,7 @@ export class InputHandler {
     this.setupInput();
 
     // Play puzzle presentation sound
-    (this.scene as any).puzzlePresentationSound.play();
+    this.soundManager.puzzlePresentationSound.play();
     (this.scene as any).timerWarningPlayed = false;
   }
 }
