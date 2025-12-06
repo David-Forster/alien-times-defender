@@ -51,6 +51,7 @@ export class InputHandler {
       this.submitAnswer();
     } else if (event.key === ' ') {
       this.gameMechanics.fireGunshipMissile();
+      this.soundManager.gunshipMissileSound.play();
     }
   }
 

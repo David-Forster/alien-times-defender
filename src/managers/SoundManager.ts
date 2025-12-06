@@ -11,6 +11,7 @@ export class SoundManager {
   sessionEndSound!: Phaser.Sound.BaseSound;
   backgroundMusic!: Phaser.Sound.BaseSound;
   tetheredSound!: Phaser.Sound.BaseSound;
+  gunshipMissileSound!: Phaser.Sound.BaseSound;
 
   constructor(scene: Phaser.Scene) {
     this.scene = scene;
@@ -19,6 +20,7 @@ export class SoundManager {
   preload() {
     this.scene.load.audio('puzzlePresentation', '/assets/doorOpen_000.ogg');
     this.scene.load.audio('correctAnswer', '/assets/laserRetro_000.ogg');
+    this.scene.load.audio('gunshipMissile', '/assets/laserRetro_000.ogg');
     this.scene.load.audio('correctAnswerPost', '/assets/explosionCrunch_000.ogg');
     this.scene.load.audio('incorrectAnswer', '/assets/explosionCrunch_004.ogg');
     this.scene.load.audio('timerWarning', '/assets/impactMetal_003.ogg');
@@ -30,6 +32,7 @@ export class SoundManager {
   create() {
     this.puzzlePresentationSound = this.scene.sound.add('puzzlePresentation', { volume: 0.5 });
     this.correctAnswerSound = this.scene.sound.add('correctAnswer', { volume: 0.2 });
+    this.gunshipMissileSound = this.scene.sound.add('gunshipMissile', { volume: 0.2 });
     this.correctAnswerPostSound = this.scene.sound.add('correctAnswerPost', { volume: 0.5 });
     this.incorrectAnswerSound = this.scene.sound.add('incorrectAnswer', { volume: 0.5 });
     this.explosionSound = this.scene.sound.add('incorrectAnswer');
