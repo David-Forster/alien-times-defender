@@ -21,6 +21,8 @@ export class UIManager {
   isSwooping: boolean;
   initialDistance: number;
   movementStartTime: number;
+  isTethered: boolean;
+  isActivated: boolean;
 
   constructor(scene: Phaser.Scene) {
     this.scene = scene;
@@ -28,6 +30,8 @@ export class UIManager {
     this.isSwooping = false;
     this.initialDistance = 0;
     this.movementStartTime = 0;
+    this.isTethered = false;
+    this.isActivated = false;
   }
 
   createAnimations() {
@@ -70,28 +74,15 @@ export class UIManager {
   presentPuzzle(puzzle: string, initialX: number = 400, initialY: number = 100, initialScale: number = 0.5, initialFontSize: string = '48px') {
     this.gunship.setVisible(true);
     this.puzzleShip = this.scene.add.container(initialX, initialY);
-    this.forceField = this.scene.add.graphics();
-    this.forceField.setDepth(5);
-    this.puzzleShip.add(this.forceField);
-    this.drawForceField(0x00ff00); // initial green
-    // Add shimmer effect
-    this.scene.tweens.add({
-      targets: this.forceField,
-      alpha: 0.6,
-      duration: 800,
-      yoyo: true,
-      repeat: -1,
-      ease: 'Sine.easeInOut'
-    });
     const psSprite = this.scene.add.sprite(0, 0, 'enemy', 0);
     psSprite.setScale(initialScale);
     this.puzzleShip.add(psSprite);
     this.puzzleShip.setDepth(10);
     this.scene.physics.world.enable(this.puzzleShip);
 
+    // Store puzzle for later activation
     this.puzzleText = this.scene.add.text(0, -60, puzzle, { fontSize: initialFontSize, color: '#ffffff', fontFamily: 'Orbitron' }).setOrigin(0.5);
-    this.puzzleText.setScale(initialScale);
-    this.puzzleShip.add(this.puzzleText);
+    this.puzzleText.setVisible(false); // Hide until activated
 
     // Entry tweens
     this.scene.tweens.add({
@@ -104,34 +95,14 @@ export class UIManager {
     this.scene.tweens.add({
       targets: psSprite,
       scale: 0.5,
-      duration: 1000
-    });
-    this.scene.tweens.add({
-      targets: this.puzzleText,
-      scale: 1,
       duration: 1000,
       onComplete: () => {
         this.initialDistance = Phaser.Math.Distance.Between(this.puzzleShip.x, this.puzzleShip.y, GT_X, GT_Y);
         this.movementStartTime = Date.now();
-        this.scene.events.on('update', this.updatePuzzleShipMovement, this);
+        this.isTethered = false;
+        this.isActivated = false;
+        this.scene.events.on('update', this.handlePuzzleShipMovement, this);
       }
-    });
-
-    this.inputContainer = this.scene.add.container(GT_X + 200, GT_Y - 120);
-    this.inputPanelSprite = this.scene.add.sprite(0, 0, 'button_panel');
-    this.inputPanelSprite.setScale(1, 2); // Make it taller to exceed font size
-    this.inputPanelSprite.setAlpha(0.7); // Make translucent
-    this.inputPanelSprite.setVisible(false); // Hide initially since no text
-    this.inputContainer.add(this.inputPanelSprite);
-    this.inputText = this.scene.add.text(0, 0, '', { fontSize: INPUT_FONT_SIZE, color: '#ffffff', fontFamily: 'Orbitron', stroke: '#000000', strokeThickness: 4 }).setOrigin(0.5);
-    this.inputContainer.add(this.inputText);
-    this.timerBar = this.scene.add.rectangle(SCREEN_CENTER_X, TIMER_BAR_Y, TIMER_BAR_WIDTH, TIMER_BAR_HEIGHT, TIMER_BAR_COLOR).setOrigin(0.5);
-    this.timerBar.setDepth(1);
-    this.scene.tweens.add({
-      targets: this.timerBar,
-      scaleX: 0,
-      duration: TIMER_DELAY_MS,
-      ease: 'Linear',
     });
   }
 
@@ -174,30 +145,91 @@ export class UIManager {
     }
   }
 
-  updatePuzzleShipMovement() {
-    if (!this.puzzleShip || !this.timerEvent) return;
+  updatePuzzleShipMovement(tethered: boolean = true) {
+    if (!this.puzzleShip) return;
 
     const elapsed = (Date.now() - this.movementStartTime) / 1000;
-    const timeProgress = Math.min(elapsed / (TIMER_DELAY_MS / 1000), 1);
-    const maxAllowedDistance = this.initialDistance * (1 - timeProgress);
 
     // Calculate oscillating base position
     const time = elapsed; // time in seconds from start
     const baseX = SCREEN_CENTER_X + Math.sin(time * Math.PI - Math.PI / 2) * 100; // 2s period, start at left
     const baseY = PS_START_Y + Math.sin(time * (2 * Math.PI / 3)) * 25; // 3s period, start at center
 
-    // Check proposed distance to current gunship position
-    const proposedDistance = Phaser.Math.Distance.Between(baseX, baseY, this.gunship.x, this.gunship.y);
-
-    if (proposedDistance <= maxAllowedDistance) {
+    if (!tethered) {
+      // Untethered: oscillate without distance constraint
       this.puzzleShip.x = baseX;
       this.puzzleShip.y = baseY;
     } else {
-      // Constrain to allowed distance from current gunship position
-      const angle = Phaser.Math.Angle.Between(this.gunship.x, this.gunship.y, baseX, baseY);
-      this.puzzleShip.x = this.gunship.x + Math.cos(angle) * maxAllowedDistance;
-      this.puzzleShip.y = this.gunship.y + Math.sin(angle) * maxAllowedDistance;
+      // Tethered: apply maxAllowedDistance constraint
+      const timeProgress = Math.min(elapsed / (TIMER_DELAY_MS / 1000), 1);
+      const maxAllowedDistance = this.initialDistance * (1 - timeProgress);
+      const proposedDistance = Phaser.Math.Distance.Between(baseX, baseY, this.gunship.x, this.gunship.y);
+
+      if (proposedDistance <= maxAllowedDistance) {
+        this.puzzleShip.x = baseX;
+        this.puzzleShip.y = baseY;
+      } else {
+        // Constrain to allowed distance from current gunship position
+        const angle = Phaser.Math.Angle.Between(this.gunship.x, this.gunship.y, baseX, baseY);
+        this.puzzleShip.x = this.gunship.x + Math.cos(angle) * maxAllowedDistance;
+        this.puzzleShip.y = this.gunship.y + Math.sin(angle) * maxAllowedDistance;
+      }
     }
+  }
+
+  handlePuzzleShipMovement() {
+    this.updatePuzzleShipMovement(this.isTethered);
+  }
+
+  activatePuzzleShip() {
+    // Create and activate forceField
+    this.forceField = this.scene.add.graphics();
+    this.forceField.setDepth(5);
+    this.puzzleShip.add(this.forceField);
+    this.drawForceField(0x00ff00); // initial green
+    // Add shimmer effect
+    this.scene.tweens.add({
+      targets: this.forceField,
+      alpha: 0.6,
+      duration: 800,
+      yoyo: true,
+      repeat: -1,
+      ease: 'Sine.easeInOut'
+    });
+
+    // Activate puzzleText
+    this.puzzleShip.add(this.puzzleText);
+    this.puzzleText.setVisible(true);
+
+    // Create input UI
+    this.inputContainer = this.scene.add.container(GT_X + 200, GT_Y - 120);
+    this.inputPanelSprite = this.scene.add.sprite(0, 0, 'button_panel');
+    this.inputPanelSprite.setScale(1, 2); // Make it taller to exceed font size
+    this.inputPanelSprite.setAlpha(0.7); // Make translucent
+    this.inputPanelSprite.setVisible(false); // Hide initially since no text
+    this.inputContainer.add(this.inputPanelSprite);
+    this.inputText = this.scene.add.text(0, 0, '', { fontSize: INPUT_FONT_SIZE, color: '#ffffff', fontFamily: 'Orbitron', stroke: '#000000', strokeThickness: 4 }).setOrigin(0.5);
+    this.inputContainer.add(this.inputText);
+
+    // Create and start timerBar countdown
+    this.timerBar = this.scene.add.rectangle(SCREEN_CENTER_X, TIMER_BAR_Y, TIMER_BAR_WIDTH, TIMER_BAR_HEIGHT, TIMER_BAR_COLOR).setOrigin(0.5);
+    this.timerBar.setDepth(1);
+    this.scene.tweens.add({
+      targets: this.timerBar,
+      scaleX: 0,
+      duration: TIMER_DELAY_MS,
+      ease: 'Linear',
+    });
+
+    // Switch to tethered movement
+    this.isTethered = true;
+    this.isActivated = true;
+  }
+
+  isMissileCollidingWithForceField(missileX: number, missileY: number): boolean {
+    if (!this.puzzleShip) return false;
+    const distance = Phaser.Math.Distance.Between(missileX, missileY, this.puzzleShip.x, this.puzzleShip.y);
+    return distance <= 80; // forcefield radius
   }
 
   showFeedback(text: string, color: string, y: number = FEEDBACK_Y) {
@@ -248,21 +280,27 @@ export class UIManager {
   }
 
   clearUI() {
-    console.log('before:', this.puzzleText);
-    this.puzzleText.destroy();
-    console.log('after:', this.puzzleText);
-    this.inputContainer.destroy();
-    this.timerBar.destroy();
+    if (this.puzzleText) {
+      this.puzzleText.destroy();
+    }
+    if (this.inputContainer) {
+      this.inputContainer.destroy();
+    }
+    if (this.timerBar) {
+      this.timerBar.destroy();
+    }
     if (this.feedbackAdded) {
       this.feedbackContainer.destroy();
       this.feedbackAdded = false;
     }
-    this.puzzleShip.destroy();
+    if (this.puzzleShip) {
+      this.puzzleShip.destroy();
+    }
     if (this.forceField) {
       this.forceField.destroy();
     }
     this.isSwooping = false;
-    this.scene.events.off('update', this.updatePuzzleShipMovement, this);
+    this.scene.events.off('update', this.handlePuzzleShipMovement, this);
   }
 
   destroyLifeIcon(index: number) {
@@ -275,7 +313,7 @@ export class UIManager {
     if (this.psTween) {
       this.psTween.stop();
     }
-    this.scene.events.off('update', this.updatePuzzleShipMovement, this);
+    this.scene.events.off('update', this.handlePuzzleShipMovement, this);
   }
 
   swoopPuzzleShip(onComplete: () => void) {
@@ -290,6 +328,7 @@ export class UIManager {
     });
   }
   updateTimerBarColor(color: string) {
+    if (!this.timerBar || !this.forceField) return;
     const colorMap: { [key: string]: number } = {
       'green': 0x00ff00,
       'lime': 0x00ff00,

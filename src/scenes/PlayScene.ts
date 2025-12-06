@@ -196,5 +196,16 @@ export default class PlayScene extends Phaser.Scene {
       const speed = 200; // Adjust speed as needed
       (this.uiManager.puzzleShip.body as Phaser.Physics.Arcade.Body).setVelocity(Math.cos(angle) * speed, Math.sin(angle) * speed);
     }
+
+    // Check for gunship missile collision with puzzleShip forcefield
+    if (this.uiManager && !this.uiManager.isActivated && this.uiManager.puzzleShip && this.gameMechanics.missiles) {
+      this.gameMechanics.missiles.getChildren().forEach((missile: any) => {
+        if (missile.active && missile.isGunshipMissile && this.uiManager.isMissileCollidingWithForceField(missile.x, missile.y)) {
+          missile.destroy();
+          this.uiManager.activatePuzzleShip();
+          this.inputHandler.startTimerAfterActivation();
+        }
+      });
+    }
   }
 }

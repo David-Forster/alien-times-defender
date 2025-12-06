@@ -29,6 +29,10 @@ export class InputHandler {
     this.scene.input.keyboard.off('keydown', this.handleKey, this);
   }
 
+  startTimerAfterActivation() {
+    this.uiManager.startTimer(() => this.onTimeout());
+  }
+
   handleKey(event: KeyboardEvent) {
     if (event.key >= '0' && event.key <= '9') {
       this.answer += event.key;
@@ -142,7 +146,6 @@ export class InputHandler {
     this.uiManager.presentPuzzle(puzzle.puzzle, initialX, initialY, initialScale, initialFontSize);
     this.answer = '';
     this.startTime = Date.now();
-    this.uiManager.startTimer(() => this.onTimeout());
     this.setupInput();
 
     // Play puzzle presentation sound

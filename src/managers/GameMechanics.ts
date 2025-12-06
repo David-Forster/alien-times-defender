@@ -43,6 +43,7 @@ export class GameMechanics {
       missile.setVisible(true);
       missile.body.velocity.x = 0;
       missile.body.velocity.y = -MISSILE_SPEED; // straight up
+      (missile as any).isGunshipMissile = true;
     }
   }
 
