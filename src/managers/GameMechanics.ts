@@ -31,11 +31,13 @@ export class GameMechanics {
 
   fireMissile(puzzleShip: Phaser.GameObjects.Container, timeTaken: number) {
     this.lastTimeTaken = timeTaken;
-    const missile = this.missiles.get(GT_X, GT_Y);
+    const gunshipX = this.uiManager.gunship.x;
+    const gunshipY = this.uiManager.gunship.y;
+    const missile = this.missiles.get(gunshipX, gunshipY);
     if (missile) {
       missile.setActive(true);
       missile.setVisible(true);
-      const angle = Phaser.Math.Angle.Between(GT_X, GT_Y, puzzleShip.x, puzzleShip.y);
+      const angle = Phaser.Math.Angle.Between(gunshipX, gunshipY, puzzleShip.x, puzzleShip.y);
       missile.body.velocity.x = Math.cos(angle) * MISSILE_SPEED;
       missile.body.velocity.y = Math.sin(angle) * MISSILE_SPEED;
     }
