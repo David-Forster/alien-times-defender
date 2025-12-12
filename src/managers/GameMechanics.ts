@@ -3,12 +3,15 @@ import { UIManager } from './UIManager';
 import { SoundManager } from './SoundManager';
 import { GT_X, GT_Y, MISSILE_SPEED, EXPLOSION_INSTANT_DURATION, EXPLOSION_INSTANT_PARTICLES, EXPLOSION_INSTANT_COLOR, EXPLOSION_VERY_FAST_DURATION, EXPLOSION_VERY_FAST_PARTICLES, EXPLOSION_VERY_FAST_COLOR, EXPLOSION_FAST_DURATION, EXPLOSION_FAST_PARTICLES, EXPLOSION_FAST_COLOR, EXPLOSION_MEDIUM_DURATION, EXPLOSION_MEDIUM_PARTICLES, EXPLOSION_MEDIUM_COLOR, EXPLOSION_SLOW_DURATION, EXPLOSION_SLOW_PARTICLES, EXPLOSION_SLOW_COLOR, OVERHEAT_DURATION, OVERHEAT_PARTICLES, OVERHEAT_COLOR, COLLISION_DURATION, COLLISION_PARTICLES, COLLISION_COLOR, LIVES_COUNT } from '../constants';
 
+const BOMB_SPEED = 0.25 * MISSILE_SPEED;
+
 export class GameMechanics {
    scene: Phaser.Scene;
    uiManager: UIManager;
    soundManager: SoundManager;
    inputHandler: any; // To avoid circular import
    missiles!: Phaser.Physics.Arcade.Group;
+   bombs!: Phaser.Physics.Arcade.Group;
    lives: number;
    lastTimeTaken: number;
    onGameOver?: (deltas: number[], presented: any[], times: number[], correctness: boolean[]) => void;
@@ -25,6 +28,13 @@ export class GameMechanics {
   createMissiles() {
     this.missiles = this.scene.physics.add.group({
       defaultKey: 'bullet',
+      maxSize: 10
+    });
+  }
+
+  createBombs() {
+    this.bombs = this.scene.physics.add.group({
+      defaultKey: 'bullet6',
       maxSize: 10
     });
   }
@@ -54,6 +64,21 @@ export class GameMechanics {
     }
   }
 
+  setTrajectory(bomb: any, direction: {x: number, y: number}) {
+    bomb.body.velocity.x = direction.x * BOMB_SPEED;
+    bomb.body.velocity.y = direction.y * BOMB_SPEED;
+  }
+
+  launchBomb(x: number, y: number) {
+    const bomb = this.bombs.get(x, y);
+    if (bomb) {
+      bomb.setActive(true);
+      bomb.setVisible(true);
+      this.setTrajectory(bomb, {x: 0, y: 1});
+      this.soundManager.laserSmallSound.play();
+    }
+  }
+
   destroyPuzzleShip(puzzleShip: Phaser.GameObjects.Container, timeTaken: number) {
     this.soundManager.tetheredSound.stop();
     if (timeTaken > 10) {
@@ -73,6 +98,10 @@ export class GameMechanics {
       this.createExplosion(puzzleShip.x, puzzleShip.y, timeTaken);
       puzzleShip.destroy();
     }
+  }
+
+  setupBombGunshipCollision() {
+    this.scene.physics.add.overlap(this.bombs, this.uiManager.gunship, this.onBombHitGunship, null, this);
   }
 
   setupCollision(puzzleShip: Phaser.GameObjects.Container, delta: number) {
@@ -95,7 +124,51 @@ export class GameMechanics {
     this.uiManager.isSwooping = false;
     this.soundManager.explosionSound.play();
     this.destroyPuzzleShip(puzzleShip as Phaser.GameObjects.Container, -2);
-    this.loseLife(null, this.uiManager);
+    this.createExplosion(gunship.x, gunship.y, -2);
+    gunship.setVisible(false);
+    gunship.setActive(false);
+    this.loseLife(this.uiManager);
+    if (this.lives <= 0) {
+      this.onGameOver(this.inputHandler.puzzleManager.deltas, this.inputHandler.puzzleManager.puzzles.slice(0, this.inputHandler.puzzleManager.currentIndex), this.inputHandler.puzzleManager.times, this.inputHandler.puzzleManager.correctness);
+    } else {
+      // Respawn gunship after 1 second
+      this.scene.time.delayedCall(1000, () => {
+        if (this.uiManager.gunship) {
+          this.uiManager.gunship.setVisible(true);
+          this.uiManager.gunship.setActive(true);
+          this.uiManager.gunship.x = GT_X;
+          this.uiManager.gunship.y = GT_Y;
+        }
+      }, [], this);
+    }
+  }
+
+  onBombHit(puzzleShip: any, bomb: any) {
+    bomb.destroy();
+    this.soundManager.explosionSound.play();
+    this.destroyPuzzleShip(puzzleShip as Phaser.GameObjects.Container, 0);
+  }
+
+  onBombHitGunship(gunship: any, bomb: any) {
+    bomb.destroy();
+    this.soundManager.explosionSound.play();
+    this.createExplosion(gunship.x, gunship.y, -2);
+    gunship.setVisible(false);
+    gunship.setActive(false);
+    this.loseLife(this.uiManager);
+    if (this.lives <= 0) {
+      this.onGameOver(this.inputHandler.puzzleManager.deltas, this.inputHandler.puzzleManager.puzzles.slice(0, this.inputHandler.puzzleManager.currentIndex), this.inputHandler.puzzleManager.times, this.inputHandler.puzzleManager.correctness);
+    } else {
+      // Respawn gunship after 1 second
+      this.scene.time.delayedCall(1000, () => {
+        if (this.uiManager.gunship) {
+          this.uiManager.gunship.setVisible(true);
+          this.uiManager.gunship.setActive(true);
+          this.uiManager.gunship.x = GT_X;
+          this.uiManager.gunship.y = GT_Y;
+        }
+      }, [], this);
+    }
   }
 
   explodeGunship() {
@@ -141,7 +214,7 @@ export class GameMechanics {
     this.scene.time.delayedCall(duration, () => explosion.destroy());
   }
 
-  loseLife(puzzleManager: any, uiManager: any) {
+  loseLife(uiManager: any) {
     this.lives--;
     if (this.lives >= 0) {
       uiManager.destroyLifeIcon(this.lives);
@@ -153,6 +226,10 @@ export class GameMechanics {
     this.missiles.clear(true, true);
   }
 
+  clearBombs() {
+    this.bombs.clear(true, true);
+  }
+
   update() {
     // Handle swooping puzzleShip
     if (this.uiManager.isSwooping && this.uiManager.puzzleShip && this.uiManager.puzzleShip.body) {
@@ -162,14 +239,23 @@ export class GameMechanics {
     }
 
     // Check for gunship missile collision with puzzleShip forcefield
-    if (!this.uiManager.isActivated && this.uiManager.puzzleShip && this.missiles) {
-      this.missiles.getChildren().forEach((missile: any) => {
-        if (missile.active && missile.isGunshipMissile && this.uiManager.isMissileCollidingWithForceField(missile.x, missile.y)) {
-          missile.destroy();
-          this.uiManager.activatePuzzleShip(this.soundManager);
-          this.inputHandler.startTimerAfterActivation();
-        }
-      });
-    }
+     if (!this.uiManager.isActivated && this.uiManager.puzzleShip && this.missiles) {
+       this.missiles.getChildren().forEach((missile: any) => {
+         if (missile.active && missile.isGunshipMissile && this.uiManager.isMissileCollidingWithForceField(missile.x, missile.y)) {
+           missile.destroy();
+           this.uiManager.activatePuzzleShip(this.soundManager);
+           this.inputHandler.startTimerAfterActivation();
+         }
+       });
+     }
+
+     // Check for bombs going off-screen
+     if (this.bombs) {
+       this.bombs.getChildren().forEach((bomb: any) => {
+         if (bomb.y > this.scene.cameras.main.height) {
+           bomb.destroy();
+         }
+       });
+     }
   }
 }

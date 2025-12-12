@@ -1,6 +1,59 @@
 import Phaser from 'phaser';
 import { PUZZLE_FONT_SIZE, INPUT_FONT_SIZE, FEEDBACK_FONT_SIZE, SCREEN_CENTER_X, PUZZLE_Y, INPUT_Y, TIMER_BAR_Y, FEEDBACK_Y, TIMER_BAR_WIDTH, TIMER_BAR_HEIGHT, TIMER_BAR_COLOR, GT_X, GT_Y, PS_START_Y, PS_MOVE_SPEED, SWOOP_SPEED, LIVES_COUNT, LIFE_ICON_SIZE, LIFE_ICON_SPACING, PROGRESS_X, PROGRESS_Y, TIMER_DELAY_MS, GAME_LENGTH } from '../constants';
 import { SoundManager } from './SoundManager';
+import { GameMechanics } from './GameMechanics';
+
+class BombDropper {
+  scene: Phaser.Scene;
+  gameMechanics: GameMechanics;
+  puzzleShip: Phaser.GameObjects.Container;
+  isActive: boolean = false;
+  dropCount: number = 0;
+  dropTimer: Phaser.Time.TimerEvent | null = null;
+  pauseTimer: Phaser.Time.TimerEvent | null = null;
+
+  constructor(scene: Phaser.Scene, gameMechanics: GameMechanics, puzzleShip: Phaser.GameObjects.Container) {
+    this.scene = scene;
+    this.gameMechanics = gameMechanics;
+    this.puzzleShip = puzzleShip;
+  }
+
+  start() {
+    this.isActive = true;
+    this.dropCount = 0;
+    this.dropCycle();
+  }
+
+  stop() {
+    this.isActive = false;
+    if (this.dropTimer) {
+      this.dropTimer.remove();
+      this.dropTimer = null;
+    }
+    if (this.pauseTimer) {
+      this.pauseTimer.remove();
+      this.pauseTimer = null;
+    }
+  }
+
+  private dropCycle() {
+    if (!this.isActive) return;
+
+    const numBombs = Phaser.Math.Between(1, 3);
+    for (let i = 0; i < numBombs; i++) {
+      this.gameMechanics.launchBomb(this.puzzleShip.x, this.puzzleShip.y);
+    }
+
+    this.dropCount++;
+    if (this.dropCount >= 5) {
+      this.dropCount = 0;
+      const pauseTime = Phaser.Math.Between(1000, 4000);
+      this.pauseTimer = this.scene.time.delayedCall(pauseTime, this.dropCycle, [], this);
+    } else {
+      this.dropTimer = this.scene.time.delayedCall(2000, this.dropCycle, [], this);
+    }
+  }
+}
 
 export class UIManager {
    scene: Phaser.Scene;
@@ -25,8 +78,9 @@ export class UIManager {
    movementStartTime: number;
    isTethered: boolean;
    isActivated: boolean;
-
-  constructor(scene: Phaser.Scene) {
+   bombDropper: BombDropper | null = null;
+ 
+   constructor(scene: Phaser.Scene) {
     this.scene = scene;
     this.lifeIcons = [];
     this.reserveShips = [];
@@ -92,7 +146,7 @@ export class UIManager {
     }
   }
 
-  presentPuzzle(puzzle: string, initialX: number = 400, initialY: number = 100, initialScale: number = 0.5, initialFontSize: string = '48px') {
+  presentPuzzle(puzzle: string, gameMechanics: GameMechanics, initialX: number = 400, initialY: number = 100, initialScale: number = 0.5, initialFontSize: string = '48px') {
     this.gunship.setVisible(true);
     this.puzzleShip = this.scene.add.container(initialX, initialY);
     const psSprite = this.scene.add.sprite(0, 0, 'enemy', 0);
@@ -123,6 +177,9 @@ export class UIManager {
         this.isTethered = false;
         this.isActivated = false;
         this.scene.events.on('update', this.handlePuzzleShipMovement, this);
+         // Start bomb dropping
+         this.bombDropper = new BombDropper(this.scene, gameMechanics, this.puzzleShip);
+         this.bombDropper.start();
       }
     });
   }
@@ -247,6 +304,12 @@ export class UIManager {
     this.isTethered = true;
     this.isActivated = true;
 
+    // Stop bomb dropping
+    if (this.bombDropper) {
+      this.bombDropper.stop();
+      this.bombDropper = null;
+    }    
+    
     // Play tethered sound
     soundManager.tetheredSound.play();
   }
@@ -326,6 +389,12 @@ export class UIManager {
     }
     this.isSwooping = false;
     this.scene.events.off('update', this.handlePuzzleShipMovement, this);
+
+    // Stop bomb dropping
+    if (this.bombDropper) {
+      this.bombDropper.stop();
+      this.bombDropper = null;
+    }
 
     // Stop tethered sound
     soundManager.tetheredSound.stop();

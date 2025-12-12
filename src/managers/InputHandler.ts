@@ -101,7 +101,7 @@ export class InputHandler {
     } else {
       this.soundManager.incorrectAnswerSound.play();
       this.gameMechanics.explodeGunship();
-      this.gameMechanics.loseLife(this.puzzleManager, this.uiManager);
+      this.gameMechanics.loseLife(this.uiManager);
       this.uiManager.showFeedback(`Overheated!! Correct sequence was: ${correct}`, '#ffffff', INPUT_Y);
       this.uiManager.showDeltaText(delta, this.uiManager.gunship.x + 130, this.uiManager.gunship.y);
     }
@@ -128,7 +128,7 @@ export class InputHandler {
       this.gameMechanics.createExplosion(this.uiManager.puzzleShip.x, this.uiManager.puzzleShip.y, -2);
       this.uiManager.puzzleShip.destroy();
       this.soundManager.tetheredSound.stop();
-      this.gameMechanics.loseLife(this.puzzleManager, this.uiManager);
+      this.gameMechanics.loseLife(this.uiManager);
     });
 
     const [a, b] = puzzle.puzzle.split(' x ').map(Number);
@@ -145,6 +145,7 @@ export class InputHandler {
   nextPuzzle() {
     this.uiManager.clearUI(this.soundManager);
     this.gameMechanics.clearMissiles();
+    this.gameMechanics.clearBombs();
     const hasNext = this.puzzleManager.nextPuzzle();
     const progress = this.puzzleManager.getProgress();
     this.uiManager.updateProgress(progress.current, progress.total);
@@ -175,7 +176,7 @@ export class InputHandler {
       initialScale = 0.2;
       ship.destroy();
     }
-    this.uiManager.presentPuzzle(puzzle.puzzle, initialX, initialY, initialScale, initialFontSize);
+    this.uiManager.presentPuzzle(puzzle.puzzle, this.gameMechanics, initialX, initialY, initialScale, initialFontSize);
     this.answer = '';
     this.startTime = Date.now();
     this.setupInput();

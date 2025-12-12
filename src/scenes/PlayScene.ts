@@ -38,6 +38,7 @@ export default class PlayScene extends Phaser.Scene {
       frameHeight: 24
     });
     this.load.image('bullet', '/assets/bullet7.png');
+    this.load.image('bullet6', '/assets/bullet6.png');
     const path = '/' + getRandomStarfieldPath();
     this.load.image('starfield', path);
     this.load.image('button_panel', '/assets/blue_panel.svg');
@@ -69,10 +70,12 @@ export default class PlayScene extends Phaser.Scene {
     this.uiManager.createLives();
     this.uiManager.createReserveShips();
 
-    this.gameMechanics = new GameMechanics(this, this.uiManager, this.soundManager, undefined, (deltas, presented, times, correctness) => {
+    const onGameover = (deltas, presented, times, correctness) =>
       this.scene.start('SummaryScene', { deltas, presented, times, correctness });
-    });
+    this.gameMechanics = new GameMechanics(this, this.uiManager, this.soundManager, undefined, onGameover);
     this.gameMechanics.createMissiles();
+    this.gameMechanics.createBombs();
+    this.gameMechanics.setupBombGunshipCollision();
 
     this.inputHandler = new InputHandler(this, this.puzzleManager, this.uiManager, this.gameMechanics, this.soundManager);
     this.gameMechanics.inputHandler = this.inputHandler;
@@ -89,13 +92,27 @@ export default class PlayScene extends Phaser.Scene {
     this.uiManager.startWarning(this.soundManager);
   }
 
-  update() {
-    if (this.uiManager && this.uiManager.timerEvent && this.uiManager.timerEvent.getRemaining() > 0) {
+  puzzleShipTethered() {
+    return this.uiManager && this.uiManager.timerEvent && this.uiManager.timerEvent.getRemaining() > 0;
+  }
+
+  updateTetheredUi() {
       const elapsed = (Date.now() - this.inputHandler.startTime) / 1000;
       const color = this.puzzleManager.getTimeTakenColor(elapsed);
       this.uiManager.updateTimerBarColor(color);
+  }
+
+  update() {
+    // updateTimerBarColor - puzzleShipTethered
+    if (this.puzzleShipTethered) {
+      this.updateTetheredUi();
     }
-    if (this.uiManager && this.uiManager.timerEvent && this.uiManager.timerEvent.getRemaining() < TIMER_DELAY_MS * 0.3 && !this.warningActive) {
+    
+    const timeRunningOutThreshold = this.uiManager 
+      && this.uiManager.timerEvent 
+      && this.uiManager.timerEvent.getRemaining() < TIMER_DELAY_MS * 0.3 
+      && !this.warningActive;
+    if (timeRunningOutThreshold) {
       this.warningActive = true;
       this.startWarning();
     }

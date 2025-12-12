@@ -12,6 +12,7 @@ export class SoundManager {
   backgroundMusic!: Phaser.Sound.BaseSound;
   tetheredSound!: Phaser.Sound.BaseSound;
   gunshipMissileSound!: Phaser.Sound.BaseSound;
+  laserSmallSound!: Phaser.Sound.BaseSound;
 
   constructor(scene: Phaser.Scene) {
     this.scene = scene;
@@ -27,6 +28,7 @@ export class SoundManager {
     this.scene.load.audio('sessionEnd', '/assets/doorClose_000.ogg');
     this.scene.load.audio('backgroundMusic', '/assets/ObservingTheStar.ogg');
     this.scene.load.audio('tethered', '/assets/41815__noisecollector__tractorbeamlongsequence.wav');
+    this.scene.load.audio('laserSmall', '/assets/laserSmall_000.ogg');
   }
 
   create() {
@@ -40,6 +42,7 @@ export class SoundManager {
     this.sessionEndSound = this.scene.sound.add('sessionEnd');
     this.backgroundMusic = this.scene.sound.add('backgroundMusic');
     this.tetheredSound = this.scene.sound.add('tethered', { loop: true, volume: 0.1 });
+    this.laserSmallSound = this.scene.sound.add('laserSmall', { volume: 0.2 });
 
     // Audio unlock on pointerdown
     this.scene.input.on('pointerdown', () => {
