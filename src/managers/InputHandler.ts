@@ -149,7 +149,7 @@ export class InputHandler {
     const hasNext = this.puzzleManager.nextPuzzle();
     const progress = this.puzzleManager.getProgress();
     this.uiManager.updateProgress(progress.current, progress.total);
-    if (hasNext && this.gameMechanics.lives > 0) {
+    if (hasNext && this.gameMechanics.lives >= 0) {
       this.presentPuzzle();
     } else {
       this.soundManager.sessionEndSound.play();

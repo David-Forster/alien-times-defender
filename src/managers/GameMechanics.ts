@@ -14,6 +14,7 @@ export class GameMechanics {
    bombs!: Phaser.Physics.Arcade.Group;
    lives: number;
    lastTimeTaken: number;
+   hitThisFrame: boolean = false;
    onGameOver?: (deltas: number[], presented: any[], times: number[], correctness: boolean[]) => void;
 
    constructor(scene: Phaser.Scene, uiManager: UIManager, soundManager: SoundManager, inputHandler?: any, onGameOver?: (deltas: number[], presented: any[], times: number[], correctness: boolean[]) => void) {
@@ -128,7 +129,7 @@ export class GameMechanics {
     gunship.setVisible(false);
     gunship.setActive(false);
     this.loseLife(this.uiManager);
-    if (this.lives <= 0) {
+    if (this.lives < 0) {
       this.onGameOver(this.inputHandler.puzzleManager.deltas, this.inputHandler.puzzleManager.puzzles.slice(0, this.inputHandler.puzzleManager.currentIndex), this.inputHandler.puzzleManager.times, this.inputHandler.puzzleManager.correctness);
     } else {
       // Respawn gunship after 1 second
@@ -150,13 +151,17 @@ export class GameMechanics {
   }
 
   onBombHitGunship(gunship: any, bomb: any) {
+    console.log('onBombHitGunship called, bomb position:', bomb.x, bomb.y, 'hitThisFrame:', this.hitThisFrame);
     bomb.destroy();
     this.soundManager.explosionSound.play();
     this.createExplosion(gunship.x, gunship.y, -2);
     gunship.setVisible(false);
     gunship.setActive(false);
-    this.loseLife(this.uiManager);
-    if (this.lives <= 0) {
+    if (!this.hitThisFrame) {
+      this.loseLife(this.uiManager);
+      this.hitThisFrame = true;
+    }
+    if (this.lives < 0) {
       this.onGameOver(this.inputHandler.puzzleManager.deltas, this.inputHandler.puzzleManager.puzzles.slice(0, this.inputHandler.puzzleManager.currentIndex), this.inputHandler.puzzleManager.times, this.inputHandler.puzzleManager.correctness);
     } else {
       // Respawn gunship after 1 second
@@ -215,7 +220,9 @@ export class GameMechanics {
   }
 
   loseLife(uiManager: any) {
+    console.log('loseLife called, lives before:', this.lives);
     this.lives--;
+    console.log('lives after decrement:', this.lives);
     if (this.lives >= 0) {
       uiManager.destroyLifeIcon(this.lives);
     }
@@ -231,6 +238,7 @@ export class GameMechanics {
   }
 
   update() {
+    this.hitThisFrame = false;
     // Handle swooping puzzleShip
     if (this.uiManager.isSwooping && this.uiManager.puzzleShip && this.uiManager.puzzleShip.body) {
       const angle = Phaser.Math.Angle.Between(this.uiManager.puzzleShip.x, this.uiManager.puzzleShip.y, this.uiManager.gunship.x, this.uiManager.gunship.y);

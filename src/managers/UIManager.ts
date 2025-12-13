@@ -40,6 +40,7 @@ class BombDropper {
     if (!this.isActive) return;
 
     const numBombs = Phaser.Math.Between(1, 3);
+    console.log('BombDropper: launching', numBombs, 'bombs from position', this.puzzleShip.x, this.puzzleShip.y);
     for (let i = 0; i < numBombs; i++) {
       this.gameMechanics.launchBomb(this.puzzleShip.x, this.puzzleShip.y);
     }
@@ -401,8 +402,12 @@ export class UIManager {
   }
 
   destroyLifeIcon(index: number) {
+    console.log('destroyLifeIcon called with index:', index, 'lifeIcons length:', this.lifeIcons.length);
     if (index >= 0 && index < this.lifeIcons.length) {
+      console.log('destroying lifeIcon at index:', index);
       this.lifeIcons[index].destroy();
+    } else {
+      console.log('index out of bounds, not destroying');
     }
   }
 
