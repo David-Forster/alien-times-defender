@@ -1,6 +1,7 @@
 {
+  "paths": ["tests/features/**/*.feature"],
   "require": ["tests/step-definitions/**/*.ts"],
-  "requireModule": ["ts-node/register"],
+  "requireModule": ["tsx/esm"],
   "format": ["progress"],
   "publishQuiet": true
 }

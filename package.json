@@ -14,6 +14,7 @@
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
     "test:e2e:debug": "playwright test --debug",
+    "test:cucumber": "tsx node_modules/@cucumber/cucumber/bin/cucumber-js --require-module tsx/esm --require tests/step-definitions/steps.ts --require tests/step-definitions/world.ts tests/features/",
     "collate": "node tools/collate.js",
     "bundle": "pnpm build && rm -f alien-times-defender.zip && zip -r alien-times-defender.zip dist/"
   },
@@ -24,6 +25,7 @@
     "@vitest/ui": "^4.0.9",
     "jsdom": "^27.2.0",
     "ts-node": "^10.9.2",
+    "tsx": "^4.21.0",
     "typescript": "^5.5.3",
     "vite": "^5.4.8",
     "vitest": "^4.0.9"
