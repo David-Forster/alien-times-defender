@@ -50,8 +50,10 @@ export class InputHandler {
     } else if (event.key === 'Enter') {
       this.submitAnswer();
     } else if (event.key === ' ') {
-      this.gameMechanics.fireGunshipMissile();
-      this.soundManager.gunshipMissileSound.play();
+      if (!this.uiManager.isActivated) {
+        this.gameMechanics.fireGunshipMissile();
+        this.soundManager.gunshipMissileSound.play();
+      }
     }
   }
 

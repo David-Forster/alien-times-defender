@@ -107,10 +107,14 @@ export default class PlayScene extends Phaser.Scene {
     if (this.puzzleShipTethered) {
       this.updateTetheredUi();
     }
-    
-    const timeRunningOutThreshold = this.uiManager 
-      && this.uiManager.timerEvent 
-      && this.uiManager.timerEvent.getRemaining() < TIMER_DELAY_MS * 0.3 
+
+    if (this.uiManager.lightningBolt) {
+      this.uiManager.drawLightningBolt();
+    }
+
+    const timeRunningOutThreshold = this.uiManager
+      && this.uiManager.timerEvent
+      && this.uiManager.timerEvent.getRemaining() < TIMER_DELAY_MS * 0.3
       && !this.warningActive;
     if (timeRunningOutThreshold) {
       this.warningActive = true;

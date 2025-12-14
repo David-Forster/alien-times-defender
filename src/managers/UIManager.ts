@@ -69,6 +69,7 @@ export class UIManager {
    timerEvent!: Phaser.Time.TimerEvent;
    puzzleShip!: Phaser.GameObjects.Container;
    forceField!: Phaser.GameObjects.Graphics;
+   lightningBolt!: Phaser.GameObjects.Graphics;
    gunship!: Phaser.GameObjects.Sprite;
    progressText!: Phaser.GameObjects.Text;
    lifeIcons!: Phaser.GameObjects.Sprite[];
@@ -277,6 +278,10 @@ export class UIManager {
       ease: 'Sine.easeInOut'
     });
 
+    // Create lightningBolt
+    this.lightningBolt = this.scene.add.graphics();
+    this.lightningBolt.setDepth(5);
+
     // Activate puzzleText
     this.puzzleShip.add(this.puzzleText);
     this.puzzleText.setVisible(true);
@@ -388,6 +393,9 @@ export class UIManager {
     if (this.forceField) {
       this.forceField.destroy();
     }
+    if (this.lightningBolt) {
+      this.lightningBolt.destroy();
+    }
     this.isSwooping = false;
     this.scene.events.off('update', this.handlePuzzleShipMovement, this);
 
@@ -449,6 +457,52 @@ export class UIManager {
     this.forceField.strokeCircle(0, -15, 80);
   }
 
+  drawLightningBolt() {
+    if (!this.lightningBolt || !this.gunship || !this.puzzleShip) return;
+    this.lightningBolt.clear();
+
+    const startX = this.gunship.x;
+    const startY = this.gunship.y - 30;
+    const endX = this.puzzleShip.x;
+    const endY = this.puzzleShip.y + 65;
+
+    const dx = endX - startX;
+    const dy = endY - startY;
+    const distance = Math.sqrt(dx * dx + dy * dy);
+
+    if (distance === 0) return; // Avoid division by zero
+
+    const numIntermediates = Phaser.Math.Between(8, 12);
+    const points = [{ x: startX, y: startY }];
+
+    for (let i = 1; i <= numIntermediates; i++) {
+      const t = i / (numIntermediates + 1);
+      const baseX = startX + dx * t;
+      const baseY = startY + dy * t;
+
+      // Perpendicular vector normalized
+      const perpX = -dy / distance;
+      const perpY = dx / distance;
+
+      const offset = Phaser.Math.Between(-10, 10);
+      const offsetX = perpX * offset;
+      const offsetY = perpY * offset;
+
+      points.push({ x: baseX + offsetX, y: baseY + offsetY });
+    }
+
+    points.push({ x: endX, y: endY });
+
+    // Draw the jagged line
+    this.lightningBolt.lineStyle(2, 0xffffff, 1);
+    this.lightningBolt.beginPath();
+    this.lightningBolt.moveTo(points[0].x, points[0].y);
+    for (let i = 1; i < points.length; i++) {
+      this.lightningBolt.lineTo(points[i].x, points[i].y);
+    }
+    this.lightningBolt.strokePath();
+  }
+
   collapseForceField() {
     if (!this.forceField) return;
     this.scene.tweens.add({
@@ -462,6 +516,13 @@ export class UIManager {
         this.forceField.setVisible(false);
       }
     });
+
+    if (this.lightningBolt) {
+      this.lightningBolt.destroy();
+      this.lightningBolt = null;
+    }
+
+    this.isActivated = false;
   }
 
   startWarning(soundManager: any) {
