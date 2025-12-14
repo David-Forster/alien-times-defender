@@ -7,3 +7,6 @@
 - Arcade physics engine used for all game mechanics
 - Competency-based adaptive difficulty requires stateful player tracking
 - Time-sensitive scoring demands precise timer management
+
+# task and issue tracking
+- use beads for all issue tracking

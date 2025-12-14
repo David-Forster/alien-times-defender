@@ -6,3 +6,6 @@
 - Test failures often due to mocked Phaser objects missing methods
 - E2E tests require browser launch for visual debugging (--headed flag)
 - Cucumber step failures need tsx require paths verified
+
+# task and issue tracking
+- use beads for all issue tracking

@@ -7,3 +7,6 @@
 - Player persistence keys follow 'player_{name}_{dataType}' pattern in localStorage
 - Competency ratings adjust based on time thresholds, not just correctness
 - Explosion visuals depend on answer timing (not just success/failure)
+
+# task and issue tracking
+- use beads for all issue tracking
