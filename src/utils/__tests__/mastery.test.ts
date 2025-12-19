@@ -20,11 +20,11 @@ describe('calculateMastery', () => {
     ];
     const history: { time: number; correct: boolean }[] = [];
     const result = calculateMastery(table, history);
-    expect(result.masteryScore).toBe(100);
     expect(result.avgResponseTime).toBe(0);
     expect(result.recentAccuracy).toBe(1);
     expect(result.puzzlesAtMastery).toBe(2);
     expect(result.totalPuzzles).toBe(2);
+    expect(result.masteryScore).toBe(100);
   });
 
   it('approaches 100% mastery with high confidence and accuracy but slower speed', () => {
