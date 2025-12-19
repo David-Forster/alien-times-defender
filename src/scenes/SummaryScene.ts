@@ -155,6 +155,11 @@ export default class SummaryScene extends Phaser.Scene {
        this.add.text(x, 360, multiplier + 'x', { fontSize: '16px', color: '#ffffff', fontFamily: 'Orbitron' }).setOrigin(0.5);
      });
 
+     const accuracy = (correctness.filter(Boolean).length / correctness.length * 100).toFixed(1);
+     const avgTime = (times.reduce((a, b) => a + b, 0) / times.length).toFixed(1);
+     this.add.text(400, 380, `Accuracy: ${accuracy}%`, { fontSize: '24px', color: '#ffffff', fontFamily: 'Orbitron' });
+     this.add.text(400, 410, `Average Time: ${avgTime}s`, { fontSize: '24px', color: '#ffffff', fontFamily: 'Orbitron' });
+
      const restartButton = this.add.text(400, 460, 'Play Again', { fontSize: '24px', color: '#ffffff', backgroundColor: '#006600', padding: { x: 20, y: 10 }, fontFamily: 'Orbitron' })
        .setOrigin(0.5).setInteractive()
        .on('pointerover', () => restartButton.setStyle({ backgroundColor: '#00aa00' }))
