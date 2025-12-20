@@ -13,6 +13,12 @@ vi.mock('../../utils/player', () => ({
   getActivePlayer: vi.fn()
 }));
 
+vi.mock('../../utils/KeyboardNavigation', () => ({
+  KeyboardNavigation: class MockKeyboardNavigation {
+    setupNavigation = vi.fn();
+  }
+}));
+
 
 // Mock Phaser
 const graphicsMock = {
@@ -154,8 +160,8 @@ describe('SummaryScene', () => {
 
   it('should transition to PlayScene on Play Again button click', () => {
     mockCalculateMastery.mockReturnValue({ masteryScore: 50, avgResponseTime: 0, recentAccuracy: 0, puzzlesAtMastery: 0, totalPuzzles: 0 });
-    let playCallback: Function;
-    let menuCallback: Function;
+    let playCallback: Function | undefined;
+    let menuCallback: Function | undefined;
     (scene.add.text as any).mockReturnValueOnce({ // title
       setOrigin: vi.fn()
     });
@@ -198,7 +204,7 @@ describe('SummaryScene', () => {
 
   it('should transition to MenuScene on Back to Menu button click', () => {
     mockCalculateMastery.mockReturnValue({ masteryScore: 50, avgResponseTime: 0, recentAccuracy: 0, puzzlesAtMastery: 0, totalPuzzles: 0 });
-    let menuCallback: Function;
+    let menuCallback: Function | undefined;
     // Similar mocking as above, but for menu button
     (scene.add.text as any).mockReturnValueOnce({ setOrigin: vi.fn() }); // title
     (scene.add.text as any).mockReturnValueOnce({ setOrigin: vi.fn() }); // player
