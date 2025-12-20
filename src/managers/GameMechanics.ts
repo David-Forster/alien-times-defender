@@ -26,6 +26,7 @@ export class GameMechanics implements IGameMechanics {
      this.soundManager = soundManager;
      this.inputHandler = inputHandler;
      this.lives = LIVES_COUNT;
+     this.lastTimeTaken = 0;
      this.onGameOver = onGameOver;
    }
 
