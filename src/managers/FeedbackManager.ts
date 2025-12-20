@@ -1,0 +1,115 @@
+import Phaser from 'phaser';
+import { FEEDBACK_Y, PROGRESS_X, PROGRESS_Y, LIVES_COUNT, LIFE_ICON_SIZE, LIFE_ICON_SPACING, GAME_LENGTH } from '../constants';
+
+export class FeedbackManager {
+  scene: Phaser.Scene;
+  feedbackText!: Phaser.GameObjects.Text;
+  feedbackContainer!: Phaser.GameObjects.Container;
+  feedbackAdded: boolean;
+  progressText!: Phaser.GameObjects.Text;
+  lifeIcons!: Phaser.GameObjects.Sprite[];
+  reserveShips!: Phaser.GameObjects.Sprite[];
+
+  constructor(scene: Phaser.Scene) {
+    this.scene = scene;
+    this.lifeIcons = [];
+    this.reserveShips = [];
+    this.feedbackAdded = false;
+  }
+
+  createProgress() {
+    this.progressText = this.scene.add.text(PROGRESS_X, PROGRESS_Y, `1 / ${GAME_LENGTH}`, { fontSize: '24px', color: '#ffffff', fontFamily: 'Orbitron' }).setOrigin(1, 0);
+  }
+
+  createLives() {
+    for (let i = 0; i < LIVES_COUNT; i++) {
+      const icon = this.scene.add.sprite(50 + i * LIFE_ICON_SPACING, 550, 'ship');
+      icon.setScale(1);
+      this.lifeIcons.push(icon);
+    }
+  }
+
+  createReserveShips() {
+    for (let i = 0; i <= GAME_LENGTH - 1; i++) {
+      const x = Phaser.Math.Between(100, 700);
+      const y = Phaser.Math.Between(50, 100);
+      const ship = this.scene.add.sprite(x, y, 'enemy', 0);
+      ship.setScale(0.2);
+      ship.setAlpha(0.5);
+      this.scene.tweens.add({
+        targets: ship,
+        x: x + 20,
+        duration: 2000,
+        yoyo: true,
+        repeat: -1
+      });
+      this.reserveShips.push(ship);
+    }
+  }
+
+  showFeedback(text: string, color: string, y: number = FEEDBACK_Y) {
+    this.feedbackContainer = this.scene.add.container(400 + 150, y + 170);
+    // Split text: assume format "Overheated!! Correct sequence was: X"
+    const parts = text.split(' Correct sequence was: ');
+    const topText = parts[0] + ' Correct sequence was:';
+    const bottomText = parts[1];
+    const topTextObj = this.scene.add.text(0, -30, topText, { fontSize: '16px', color: '#ff0000', fontFamily: 'Orbitron' }).setOrigin(0.5);
+    const bottomTextObj = this.scene.add.text(0, 20, bottomText, { fontSize: '64px', color: '#ff6666', fontFamily: 'Orbitron' }).setOrigin(0.5);
+    this.feedbackContainer.add(topTextObj);
+    this.feedbackContainer.add(bottomTextObj);
+    this.feedbackContainer.setDepth(15);
+    this.feedbackAdded = true;
+
+    // Blink the feedback a couple of times quickly
+    this.scene.tweens.add({
+      targets: this.feedbackContainer,
+      alpha: 0,
+      duration: 100,
+      yoyo: true,
+      repeat: 3,
+      ease: 'Linear'
+    });
+  }
+
+  showDeltaText(delta: number, x: number, y: number) {
+    const isCorrect = delta < 0;
+    const displayText = isCorrect ? `+${Math.abs(delta)}` : `-${delta}`;
+    const color = isCorrect ? '#00ff00' : '#ff0000';
+    const targetY = isCorrect ? y - 50 : y + 50;
+    const deltaText = this.scene.add.text(x, y, displayText, { fontSize: '64px', color, fontFamily: 'Orbitron' }).setOrigin(0.5);
+    this.scene.tweens.add({
+      targets: deltaText,
+      x: x + 40,
+      y: targetY,
+      alpha: 0,
+      duration: 1000,
+      onComplete: () => deltaText.destroy()
+    });
+  }
+
+  updateProgress(current: number, total: number) {
+    this.progressText.setText(`${current} / ${total}`);
+  }
+
+  destroyLifeIcon(index: number) {
+    console.log('destroyLifeIcon called with index:', index, 'lifeIcons length:', this.lifeIcons.length);
+    if (index >= 0 && index < this.lifeIcons.length) {
+      console.log('destroying lifeIcon at index:', index);
+      this.lifeIcons[index].destroy();
+    } else {
+      console.log('index out of bounds, not destroying');
+    }
+  }
+
+  clearFeedback() {
+    if (this.feedbackAdded) {
+      this.feedbackContainer.destroy();
+      this.feedbackAdded = false;
+    }
+    if (this.progressText) {
+      this.progressText.destroy();
+    }
+    this.lifeIcons.forEach(icon => icon.destroy());
+    this.reserveShips.forEach(ship => ship.destroy());
+  }
+}
