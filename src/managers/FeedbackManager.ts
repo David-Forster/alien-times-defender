@@ -106,7 +106,6 @@ export class FeedbackManager {
       this.feedbackContainer.destroy();
       this.feedbackAdded = false;
     }
-    // Note: progressText and reserveShips are not destroyed as they persist across puzzles
-    this.lifeIcons.forEach(icon => icon.destroy());
+    // Note: progressText, reserveShips, and lifeIcons are not destroyed as they persist across puzzles
   }
 }
