@@ -106,9 +106,7 @@ export class FeedbackManager {
       this.feedbackContainer.destroy();
       this.feedbackAdded = false;
     }
-    if (this.progressText) {
-      this.progressText.destroy();
-    }
+    // Note: progressText is not destroyed as progress persists across puzzles
     this.lifeIcons.forEach(icon => icon.destroy());
     this.reserveShips.forEach(ship => ship.destroy());
   }
