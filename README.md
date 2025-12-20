@@ -45,6 +45,7 @@ A Phaser 3 web game to train multiplication tables (2×2 to 12×12) with adaptiv
 - `pnpm run test` - Run unit tests with Vitest
 - `pnpm run test:watch` - Run unit tests in watch mode
 - `pnpm run test:ui` - Run unit tests with UI
+- `pnpm run test:coverage` - Run unit tests with coverage reporting
 - `pnpm run test:e2e` - Run Cucumber e2e tests
 - `pnpm run bundle` - Build and create distribution bundle
 
@@ -63,7 +64,21 @@ pnpm run test:watch
 
 # Run tests with UI
 pnpm run test:ui
+
+# Run tests with coverage reporting
+pnpm run test:coverage
+
+# View coverage report
+open coverage/index.html
 ```
+
+**Coverage Thresholds:** Tests will fail if coverage drops below:
+- Statements: 80%
+- Branches: 70%
+- Functions: 80%
+- Lines: 80%
+
+Coverage reports are excluded from version control but can be integrated with CI services using the generated `coverage/lcov.info` file.
 
 ### End-to-End Tests
 
@@ -150,8 +165,9 @@ src-tauri/             # Tauri desktop app configuration
 2. Create a feature branch
 3. Make your changes
 4. Add tests for new functionality
-5. Run tests: `pnpm run test && pnpm run test:e2e`
-6. Submit a pull request
+5. Run tests: `pnpm run test && pnpm run test:coverage && pnpm run test:e2e`
+6. Ensure coverage thresholds are met
+7. Submit a pull request
 
 ## License
 
