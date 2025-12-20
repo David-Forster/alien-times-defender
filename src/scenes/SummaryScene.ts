@@ -1,9 +1,10 @@
 import Phaser from 'phaser';
 import { calculateMastery } from '../utils/mastery';
-import { getPlayerDataKey, getActivePlayer } from '../utils/player';
+import { getActivePlayer } from '../utils/player';
 import { getRandomStarfieldPath } from '../utils/starfieldSelector';
 import { CompetencyChartRenderer } from '../utils/CompetencyChartRenderer';
 import { KeyboardNavigation, FocusableElement } from '../utils/KeyboardNavigation';
+import { StorageService } from '../services/StorageService';
 
 export default class SummaryScene extends Phaser.Scene {
    constructor() {
@@ -21,18 +22,20 @@ export default class SummaryScene extends Phaser.Scene {
    create(data: { deltas: number[]; presented: Array<{ puzzle: string; rating: number; userRating: number }>; times: number[]; correctness: boolean[] }) {
      const { deltas, presented, times, correctness } = data;
 
+     const player = getActivePlayer();
+     if (!player) throw new Error('No active player');
 
      this.stars = this.add.blitter(0, 0, 'starfield');
      this.starfieldHeight = this.textures.get('starfield').getSourceImage().height;
      this.stars.create(0, 0);
      this.stars.create(0, -this.starfieldHeight);
-     
+
      this.add.text(400, 60, 'Session Summary', { fontSize: '32px', color: '#ffffff', fontFamily: 'Orbitron' }).setOrigin(0.5);
-     this.add.text(400, 100, `for ${getActivePlayer()}`, { fontSize: '20px', color: '#00ffff', fontFamily: 'Orbitron' }).setOrigin(0.5);
-     
+     this.add.text(400, 100, `for ${player}`, { fontSize: '20px', color: '#00ffff', fontFamily: 'Orbitron' }).setOrigin(0.5);
+
      // Load full table and history
-     const table = JSON.parse(localStorage.getItem(getPlayerDataKey('competencyTable'))!);
-     const history = JSON.parse(localStorage.getItem(getPlayerDataKey('answerHistory')) || '[]');
+     const table = StorageService.getCompetencyTable(player);
+     const history = StorageService.getAnswerHistory(player);
 
      // Simulate "before" state
      const oldTable = JSON.parse(JSON.stringify(table));
@@ -46,9 +49,9 @@ export default class SummaryScene extends Phaser.Scene {
      const newMastery = calculateMastery(table, history);
 
      // Track highest mastery
-     const currentHighest = parseFloat(localStorage.getItem(getPlayerDataKey('highestMastery')) || '0');
+     const currentHighest = StorageService.getHighestMastery(player);
      if (newMastery.masteryScore > currentHighest) {
-       localStorage.setItem(getPlayerDataKey('highestMastery'), newMastery.masteryScore.toString());
+       StorageService.saveHighestMastery(player, newMastery.masteryScore);
      }
 
      const highestMastery = Math.max(currentHighest, newMastery.masteryScore);

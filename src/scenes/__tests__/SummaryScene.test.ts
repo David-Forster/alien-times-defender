@@ -1,7 +1,8 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import SummaryScene from '../SummaryScene';
 import { calculateMastery } from '../../utils/mastery';
-import { getPlayerDataKey, getActivePlayer } from '../../utils/player';
+import { getActivePlayer } from '../../utils/player';
+import { StorageService } from '../../services/StorageService';
 
 // Mock utils
 vi.mock('../../utils/mastery', () => ({
@@ -9,8 +10,16 @@ vi.mock('../../utils/mastery', () => ({
 }));
 
 vi.mock('../../utils/player', () => ({
-  getPlayerDataKey: vi.fn(),
   getActivePlayer: vi.fn()
+}));
+
+vi.mock('../../services/StorageService', () => ({
+  StorageService: {
+    getCompetencyTable: vi.fn(),
+    getAnswerHistory: vi.fn(),
+    getHighestMastery: vi.fn(),
+    saveHighestMastery: vi.fn()
+  }
 }));
 
 vi.mock('../../utils/KeyboardNavigation', () => ({
@@ -83,34 +92,23 @@ vi.mock('phaser', () => ({
   }
 }));
 
-// Mock localStorage
-const localStorageMock = {
-  getItem: vi.fn(),
-  setItem: vi.fn(),
-  removeItem: vi.fn(),
-  clear: vi.fn()
-};
-Object.defineProperty(window, 'localStorage', { value: localStorageMock });
 
 describe('SummaryScene', () => {
   let scene: SummaryScene;
   const mockCalculateMastery = vi.mocked(calculateMastery);
-  const mockGetPlayerDataKey = vi.mocked(getPlayerDataKey);
   const mockGetActivePlayer = vi.mocked(getActivePlayer);
+  const mockStorageService = vi.mocked(StorageService);
 
   beforeEach(() => {
     vi.clearAllMocks();
     mockGetActivePlayer.mockReturnValue('Test Player');
-    mockGetPlayerDataKey.mockImplementation((key: string) => `player_Test Player_${key}`);
-    localStorageMock.getItem.mockImplementation((key: string) => {
-      if (key === 'player_Test Player_competencyTable') return JSON.stringify([
-        { puzzle: '1 x 2', userRating: 50 },
-        { puzzle: '1 x 3', userRating: 60 },
-        { puzzle: '2 x 2', userRating: 70 }
-      ]);
-      if (key === 'player_Test Player_answerHistory') return JSON.stringify([]);
-      return null;
-    });
+    (StorageService.getCompetencyTable as any).mockReturnValue([
+      { puzzle: '1 x 2', userRating: 50, rating: 50 },
+      { puzzle: '1 x 3', userRating: 60, rating: 60 },
+      { puzzle: '2 x 2', userRating: 70, rating: 70 }
+    ]);
+    (StorageService.getAnswerHistory as any).mockReturnValue([]);
+    (StorageService.getHighestMastery as any).mockReturnValue(0);
     scene = new SummaryScene();
   });
 
@@ -262,15 +260,11 @@ describe('SummaryScene', () => {
 
   it('should group puzzles by multiplier correctly', () => {
     // Test with multiple puzzles per multiplier
-    localStorageMock.getItem.mockImplementation((key: string) => {
-      if (key === 'player_Test Player_competencyTable') return JSON.stringify([
-        { puzzle: '1 x 2', userRating: 50 },
-        { puzzle: '2 x 2', userRating: 60 },
-        { puzzle: '1 x 3', userRating: 70 }
-      ]);
-      if (key === 'player_Test Player_answerHistory') return JSON.stringify([]);
-      return null;
-    });
+    (StorageService.getCompetencyTable as any).mockReturnValue([
+      { puzzle: '1 x 2', userRating: 50, rating: 50 },
+      { puzzle: '2 x 2', userRating: 60, rating: 60 },
+      { puzzle: '1 x 3', userRating: 70, rating: 70 }
+    ]);
     scene.create(testData);
     // Should have groups for 1, 2
     expect(scene.add.text).toHaveBeenCalledWith(expect.any(Number), 360, '1x', { fontSize: '16px', color: '#ffffff', fontFamily: 'Orbitron' });

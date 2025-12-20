@@ -2,17 +2,18 @@
 import { initialTable } from '../constants';
 import { playerStatePersistence } from './playerStatePersistence';
 import { calculateMastery } from './mastery';
+import { StorageService } from '../services/StorageService';
 
 export type Player = {
   name: string;
 };
 
 export const getPlayerList = (): string[] => {
-  return playerStatePersistence.getPlayerList();
+  return StorageService.getPlayerList();
 };
 
 export const savePlayerList = (players: string[]) => {
-  playerStatePersistence.savePlayerList(players);
+  StorageService.savePlayerList(players);
 };
 
 export const addPlayer = (name: string): boolean => {
@@ -27,22 +28,29 @@ export const addPlayer = (name: string): boolean => {
 };
 
 export const setActivePlayer = (name: string) => {
-  playerStatePersistence.setActivePlayer(name);
+  StorageService.setActivePlayer(name);
 };
 
 export const getActivePlayer = (): string | null => {
-  return playerStatePersistence.getActivePlayer();
+  return StorageService.getActivePlayer();
 };
 
 export const initializePlayerData = (name: string) => {
-  playerStatePersistence.initializePlayerData(name);
+  // Initialize with defaults if not exist
+  if (StorageService.getCompetencyTable(name).length === 0) {
+    StorageService.saveCompetencyTable(name, initialTable);
+  }
+  if (StorageService.getAnswerHistory(name).length === 0) {
+    StorageService.saveAnswerHistory(name, []);
+  }
+  if (StorageService.getPlayCount(name) === 0) {
+    StorageService.savePlayCount(name, 0);
+  }
+  if (StorageService.getHighestMastery(name) === 0) {
+    StorageService.saveHighestMastery(name, 0);
+  }
 };
 
-export const getPlayerDataKey = (suffix: string): string => {
-  const player = getActivePlayer();
-  if (!player) throw new Error('No active player');
-  return `player_${player}_${suffix}`;
-};
 
 export const renamePlayer = (oldName: string, newName: string): boolean => {
   if (!newName.trim() || newName.length > 20) return false;
@@ -54,16 +62,7 @@ export const renamePlayer = (oldName: string, newName: string): boolean => {
   savePlayerList(players);
 
   // Update localStorage keys
-  const suffixes = ['competencyTable', 'answerHistory', 'playCount', 'highestMastery'];
-  suffixes.forEach(suffix => {
-    const oldKey = `player_${oldName}_${suffix}`;
-    const newKey = `player_${newName}_${suffix}`;
-    const value = localStorage.getItem(oldKey);
-    if (value) {
-      localStorage.setItem(newKey, value);
-      localStorage.removeItem(oldKey);
-    }
-  });
+  StorageService.renamePlayerData(oldName, newName);
 
   // Handle active player
   const active = getActivePlayer();
@@ -82,11 +81,7 @@ export const deletePlayer = (name: string): boolean => {
   savePlayerList(players);
 
   // Delete localStorage data
-  const suffixes = ['competencyTable', 'answerHistory', 'playCount', 'highestMastery'];
-  suffixes.forEach(suffix => {
-    const key = `player_${name}_${suffix}`;
-    localStorage.removeItem(key);
-  });
+  StorageService.removePlayerData(name);
 
   // Handle active player
   const active = getActivePlayer();
@@ -102,14 +97,11 @@ export const deletePlayer = (name: string): boolean => {
 };
 
 export const getPlayerMastery = (name: string) => {
-  const competencyKey = `player_${name}_competencyTable`;
-  const historyKey = `player_${name}_answerHistory`;
-  const competencies = JSON.parse(localStorage.getItem(competencyKey) || '[]');
-  const history = JSON.parse(localStorage.getItem(historyKey) || '[]');
+  const competencies = StorageService.getCompetencyTable(name);
+  const history = StorageService.getAnswerHistory(name);
   return calculateMastery(competencies, history);
 };
 
 export const getPlayerHighestMastery = (name: string): number => {
-  const key = `player_${name}_highestMastery`;
-  return parseInt(localStorage.getItem(key) || '0');
+  return StorageService.getHighestMastery(name);
 };

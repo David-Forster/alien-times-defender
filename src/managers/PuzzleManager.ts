@@ -1,5 +1,6 @@
 import { initialTable, GAME_LENGTH, EARLY_SESSION_THRESHOLD, MIN_RATING, MAX_RATING, TIMEOUT_TIME, TIME_THRESHOLDS, TimeThreshold } from '../constants';
-import { getPlayerDataKey, initializePlayerData } from '../utils/player';
+import { getActivePlayer, initializePlayerData } from '../utils/player';
+import { StorageService } from '../services/StorageService';
 
 export type PuzzleEntry = { puzzle: string; rating: number; userRating: number };
 
@@ -12,6 +13,7 @@ export class PuzzleManager {
   times: number[];
   correctness: boolean[];
   answerHistory: { puzzle: string; time: number; correct: boolean }[];
+  player: string | null = null;
 
   constructor() {
     this.competencyTable = [];
@@ -25,15 +27,18 @@ export class PuzzleManager {
   }
 
   loadData() {
-    const tableKey = getPlayerDataKey('competencyTable');
-    const historyKey = getPlayerDataKey('answerHistory');
-    const playCountKey = getPlayerDataKey('playCount');
+    const player = getActivePlayer();
+    if (!player) throw new Error('No active player');
+    this.player = player;
 
-    this.competencyTable = JSON.parse(localStorage.getItem(tableKey) || JSON.stringify(initialTable));
-    this.answerHistory = JSON.parse(localStorage.getItem(historyKey) || '[]');
-    this.playCount = parseInt(localStorage.getItem(playCountKey) || '0');
+    this.competencyTable = StorageService.getCompetencyTable(player);
+    if (this.competencyTable.length === 0) {
+      this.competencyTable = [...initialTable];
+    }
+    this.answerHistory = StorageService.getAnswerHistory(player);
+    this.playCount = StorageService.getPlayCount(player);
     this.playCount++;
-    localStorage.setItem(playCountKey, this.playCount.toString());
+    StorageService.savePlayCount(player, this.playCount);
 
     this.puzzles = [];
 
@@ -121,8 +126,10 @@ export class PuzzleManager {
     this.correctness.push(correct);
     this.answerHistory.push({ puzzle, time, correct });
     if (this.answerHistory.length > 50) this.answerHistory.shift();
-    localStorage.setItem(getPlayerDataKey('answerHistory'), JSON.stringify(this.answerHistory));
-    localStorage.setItem(getPlayerDataKey('competencyTable'), JSON.stringify(this.competencyTable));
+    if (this.player) {
+      StorageService.saveAnswerHistory(this.player, this.answerHistory);
+      StorageService.saveCompetencyTable(this.player, this.competencyTable);
+    }
   }
 
   getCurrentPuzzle(): PuzzleEntry {

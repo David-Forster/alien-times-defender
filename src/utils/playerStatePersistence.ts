@@ -1,5 +1,6 @@
 import { initialTable } from '../constants';
-import { getPlayerDataKey } from './player';
+import { getActivePlayer } from './player';
+import { StorageService } from '../services/StorageService';
 
 export type CompetencyEntry = {
   puzzle: string;
@@ -37,27 +38,23 @@ export interface PlayerStatePersistence {
 
 export class LocalStoragePlayerStatePersistence implements PlayerStatePersistence {
   savePlayerState(state: PlayerState): void {
-    const competencyKey = getPlayerDataKey('competencyTable');
-    const historyKey = getPlayerDataKey('answerHistory');
-    const globalKey = getPlayerDataKey('playCount');
-    const highestKey = getPlayerDataKey('highestMastery');
+    const player = getActivePlayer();
+    if (!player) throw new Error('No active player');
 
-    localStorage.setItem(competencyKey, JSON.stringify(state.competencies));
-    localStorage.setItem(historyKey, JSON.stringify(state.answerHistory));
-    localStorage.setItem(globalKey, state.globalState.playCount.toString());
-    localStorage.setItem(highestKey, state.highestMastery.toString());
+    StorageService.saveCompetencyTable(player, state.competencies);
+    StorageService.saveAnswerHistory(player, state.answerHistory);
+    StorageService.savePlayCount(player, state.globalState.playCount);
+    StorageService.saveHighestMastery(player, state.highestMastery);
   }
 
   loadPlayerState(): PlayerState {
-    const competencyKey = getPlayerDataKey('competencyTable');
-    const historyKey = getPlayerDataKey('answerHistory');
-    const globalKey = getPlayerDataKey('playCount');
-    const highestKey = getPlayerDataKey('highestMastery');
+    const player = getActivePlayer();
+    if (!player) throw new Error('No active player');
 
-    const competencies: CompetencyEntry[] = JSON.parse(localStorage.getItem(competencyKey) || '[]');
-    const answerHistory: AnswerHistoryEntry[] = JSON.parse(localStorage.getItem(historyKey) || '[]');
-    const playCount = parseInt(localStorage.getItem(globalKey) || '0');
-    const highestMastery = parseInt(localStorage.getItem(highestKey) || '0');
+    const competencies = StorageService.getCompetencyTable(player);
+    const answerHistory = StorageService.getAnswerHistory(player);
+    const playCount = StorageService.getPlayCount(player);
+    const highestMastery = StorageService.getHighestMastery(player);
 
     return {
       competencies,
@@ -80,36 +77,33 @@ export class LocalStoragePlayerStatePersistence implements PlayerStatePersistenc
   }
 
   getPlayerList(): string[] {
-    const list = localStorage.getItem('playerList');
-    return list ? JSON.parse(list) : [];
+    return StorageService.getPlayerList();
   }
 
   savePlayerList(players: string[]): void {
-    localStorage.setItem('playerList', JSON.stringify(players));
+    StorageService.savePlayerList(players);
   }
 
   setActivePlayer(name: string): void {
-    localStorage.setItem('activePlayer', name);
+    StorageService.setActivePlayer(name);
   }
 
   getActivePlayer(): string | null {
-    return localStorage.getItem('activePlayer');
+    return StorageService.getActivePlayer();
   }
 
   initializePlayerData(name: string): void {
-    const key = (suffix: string) => `player_${name}_${suffix}`;
-
-    if (!localStorage.getItem(key('competencyTable'))) {
-      localStorage.setItem(key('competencyTable'), JSON.stringify(initialTable));
+    if (StorageService.getCompetencyTable(name).length === 0) {
+      StorageService.saveCompetencyTable(name, initialTable);
     }
-    if (!localStorage.getItem(key('answerHistory'))) {
-      localStorage.setItem(key('answerHistory'), JSON.stringify([]));
+    if (StorageService.getAnswerHistory(name).length === 0) {
+      StorageService.saveAnswerHistory(name, []);
     }
-    if (!localStorage.getItem(key('playCount'))) {
-      localStorage.setItem(key('playCount'), '0');
+    if (StorageService.getPlayCount(name) === 0) {
+      StorageService.savePlayCount(name, 0);
     }
-    if (!localStorage.getItem(key('highestMastery'))) {
-      localStorage.setItem(key('highestMastery'), '0');
+    if (StorageService.getHighestMastery(name) === 0) {
+      StorageService.saveHighestMastery(name, 0);
     }
   }
 }
