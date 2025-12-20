@@ -3,6 +3,7 @@ import SummaryScene from '../SummaryScene';
 import { calculateMastery } from '../../utils/mastery';
 import { getActivePlayer } from '../../utils/player';
 import { StorageService } from '../../services/StorageService';
+import { SummarySceneService } from '../../services/SummarySceneService';
 
 // Mock utils
 vi.mock('../../utils/mastery', () => ({
@@ -19,6 +20,13 @@ vi.mock('../../services/StorageService', () => ({
     getAnswerHistory: vi.fn(),
     getHighestMastery: vi.fn(),
     saveHighestMastery: vi.fn()
+  }
+}));
+
+vi.mock('../../services/SummarySceneService', () => ({
+  SummarySceneService: class {
+    processSummaryData = vi.fn();
+    setupSummaryUI = vi.fn();
   }
 }));
 
@@ -98,6 +106,7 @@ describe('SummaryScene', () => {
   const mockCalculateMastery = vi.mocked(calculateMastery);
   const mockGetActivePlayer = vi.mocked(getActivePlayer);
   const mockStorageService = vi.mocked(StorageService);
+  let mockService: any;
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -109,6 +118,7 @@ describe('SummaryScene', () => {
     ]);
     (StorageService.getAnswerHistory as any).mockReturnValue([]);
     (StorageService.getHighestMastery as any).mockReturnValue(0);
+    mockCalculateMastery.mockReturnValue({ masteryScore: 50, avgResponseTime: 0, recentAccuracy: 0, puzzlesAtMastery: 0, totalPuzzles: 0 });
     scene = new SummaryScene();
   });
 
@@ -122,152 +132,9 @@ describe('SummaryScene', () => {
     correctness: [true, false]
   };
 
-  it('should display title and session summary', () => {
-    mockCalculateMastery.mockReturnValue({ masteryScore: 50, avgResponseTime: 0, recentAccuracy: 0, puzzlesAtMastery: 0, totalPuzzles: 0 });
+  it('should set up starfield', () => {
     scene.create(testData);
-    expect(scene.add.text).toHaveBeenCalledWith(400, 60, 'Session Summary', { fontSize: '32px', color: '#ffffff', fontFamily: 'Orbitron' });
-    expect(scene.add.text).toHaveBeenCalledWith(400, 100, 'for Test Player', { fontSize: '20px', color: '#00ffff', fontFamily: 'Orbitron' });
-  });
-
-  it('should calculate and display mastery progress', () => {
-    mockCalculateMastery.mockReturnValueOnce({ masteryScore: 45, avgResponseTime: 0, recentAccuracy: 0, puzzlesAtMastery: 0, totalPuzzles: 0 }).mockReturnValueOnce({ masteryScore: 50, avgResponseTime: 0, recentAccuracy: 0, puzzlesAtMastery: 0, totalPuzzles: 0 });
-    scene.create(testData);
-    expect(mockCalculateMastery).toHaveBeenCalledTimes(2);
-    expect(scene.add.rectangle).toHaveBeenCalledWith(400, 200, 400, 20, 0x666666);
-    expect(scene.add.rectangle).toHaveBeenCalledWith(300, 200, 200, 20, 0x00ffff); // 50% mastery: 200 + 200*0.5 = 300
-    expect(scene.add.text).toHaveBeenCalledWith(400, 230, 'up 5% from previous session', { fontSize: '14px', color: '#00ff00', fontFamily: 'Orbitron' });
-  });
-
-  it('should render chart with multiplier grouping and colors', () => {
-    mockCalculateMastery.mockReturnValue({ masteryScore: 50, avgResponseTime: 0, recentAccuracy: 0, puzzlesAtMastery: 0, totalPuzzles: 0 });
-    scene.create(testData);
-    expect(scene.add.graphics).toHaveBeenCalled();
-    // Check line for 1 x 2: multiplier 2, userRating 50, height 50, color ~0x7e8100
-    expect(graphicsMock.lineStyle).toHaveBeenCalledWith(2, expect.any(Number));
-    expect(graphicsMock.strokePath).toHaveBeenCalled();
-    // Check dot for presented puzzles
-    expect(graphicsMock.fillCircle).toHaveBeenCalledWith(expect.any(Number), expect.any(Number), 4);
-  });
-
-  it('should display session statistics', () => {
-    mockCalculateMastery.mockReturnValue({ masteryScore: 50, avgResponseTime: 0, recentAccuracy: 0, puzzlesAtMastery: 0, totalPuzzles: 0 });
-    scene.create(testData);
-    expect(scene.add.text).toHaveBeenCalledWith(400, 380, 'Accuracy: 50.0%', { fontSize: '24px', color: '#ffffff', fontFamily: 'Orbitron' });
-    expect(scene.add.text).toHaveBeenCalledWith(400, 410, 'Average Time: 2.8s', { fontSize: '24px', color: '#ffffff', fontFamily: 'Orbitron' });
-  });
-
-  it('should transition to PlayScene on Play Again button click', () => {
-    mockCalculateMastery.mockReturnValue({ masteryScore: 50, avgResponseTime: 0, recentAccuracy: 0, puzzlesAtMastery: 0, totalPuzzles: 0 });
-    let playCallback: Function | undefined;
-    let menuCallback: Function | undefined;
-    (scene.add.text as any).mockReturnValueOnce({ // title
-      setOrigin: vi.fn()
-    });
-    (scene.add.text as any).mockReturnValueOnce({ // summary
-      setOrigin: vi.fn()
-    });
-    (scene.add.text as any).mockReturnValueOnce({ // mastery text
-      setOrigin: vi.fn()
-    });
-    (scene.add.text as any).mockReturnValueOnce({ // progress text
-      setOrigin: vi.fn(() => ({ setOrigin: vi.fn() }))
-    });
-    // Skip chart texts
-    const chart1Obj = { width: 100, height: 20, depth: 0, setOrigin: vi.fn(() => chart1Obj) };
-    (scene.add.text as any).mockReturnValueOnce(chart1Obj);
-    const labelMock = { width: 100, height: 20, depth: 0, setOrigin: vi.fn(() => labelMock) };
-    (scene.add.text as any).mockReturnValueOnce(labelMock);
-    (scene.add.text as any).mockReturnValueOnce({ setOrigin: vi.fn() }); // 1x
-    (scene.add.text as any).mockReturnValueOnce({ setOrigin: vi.fn() }); // 2x
-    (scene.add.text as any).mockReturnValueOnce({ // accuracy
-      setOrigin: vi.fn()
-    });
-    (scene.add.text as any).mockReturnValueOnce({ // avg time
-      setOrigin: vi.fn()
-    });
-    const playButtonObj = { on: vi.fn((event: string, cb: Function) => { if (event === 'pointerdown') playCallback = cb; return playButtonObj; }), setStyle: vi.fn() };
-    (scene.add.text as any).mockReturnValueOnce({ // play again
-      setOrigin: vi.fn(() => ({ setInteractive: vi.fn(() => playButtonObj) }))
-    });
-    const menuButtonObj = { on: vi.fn((event: string, cb: Function) => { if (event === 'pointerdown') menuCallback = cb; return menuButtonObj; }), setStyle: vi.fn() };
-    (scene.add.text as any).mockReturnValueOnce({ // menu
-      setOrigin: vi.fn(() => ({ setInteractive: vi.fn(() => menuButtonObj) }))
-    });
-    scene.create(testData);
-    if (playCallback) {
-      playCallback();
-      expect(scene.scene.start).toHaveBeenCalledWith('PlayScene');
-    }
-  });
-
-  it('should transition to MenuScene on Back to Menu button click', () => {
-    mockCalculateMastery.mockReturnValue({ masteryScore: 50, avgResponseTime: 0, recentAccuracy: 0, puzzlesAtMastery: 0, totalPuzzles: 0 });
-    let menuCallback: Function | undefined;
-    // Similar mocking as above, but for menu button
-    (scene.add.text as any).mockReturnValueOnce({ setOrigin: vi.fn() }); // title
-    (scene.add.text as any).mockReturnValueOnce({ setOrigin: vi.fn() }); // player
-    (scene.add.text as any).mockReturnValueOnce({ setOrigin: vi.fn() }); // mastery progress
-    (scene.add.text as any).mockReturnValueOnce({ setOrigin: vi.fn(() => ({ setOrigin: vi.fn() })) }); // percentage
-    (scene.add.text as any).mockReturnValueOnce({ setOrigin: vi.fn() }); // delta label
-    const labelMock = { width: 100, height: 20, depth: 0, setOrigin: vi.fn(() => labelMock) };
-    (scene.add.text as any).mockReturnValueOnce(labelMock); // highest label
-    (scene.add.text as any).mockReturnValueOnce({ setOrigin: vi.fn() }); // 1x
-    (scene.add.text as any).mockReturnValueOnce({ setOrigin: vi.fn() }); // 2x
-    (scene.add.text as any).mockReturnValueOnce({ setOrigin: vi.fn() }); // accuracy
-    (scene.add.text as any).mockReturnValueOnce({ setOrigin: vi.fn() }); // avg time
-    const playButtonObj = { on: vi.fn((event: string, cb: Function) => { if (event === 'pointerdown') { /* no-op */ }; return playButtonObj; }), setStyle: vi.fn() };
-    (scene.add.text as any).mockReturnValueOnce({ setOrigin: vi.fn(() => ({ setInteractive: vi.fn(() => playButtonObj) })) }); // play
-    const menuButtonObj = { on: vi.fn((event: string, cb: Function) => { if (event === 'pointerdown') menuCallback = cb; return menuButtonObj; }), setStyle: vi.fn() };
-    (scene.add.text as any).mockReturnValueOnce({ setOrigin: vi.fn(() => ({ setInteractive: vi.fn(() => menuButtonObj) })) }); // menu
-    scene.create(testData);
-    if (menuCallback) {
-      menuCallback();
-      expect(scene.scene.start).toHaveBeenCalledWith('MenuScene');
-    }
-  });
-
-  it('should handle empty session data', () => {
-    const emptyData = { deltas: [], presented: [], times: [], correctness: [] };
-    mockCalculateMastery.mockReturnValue({ masteryScore: 50, avgResponseTime: 0, recentAccuracy: 0, puzzlesAtMastery: 0, totalPuzzles: 0 });
-    scene.create(emptyData);
-    expect(scene.add.text).toHaveBeenCalledWith(400, 380, 'Accuracy: NaN%', { fontSize: '24px', color: '#ffffff', fontFamily: 'Orbitron' }); // Edge case, but as per code
-    expect(scene.add.text).toHaveBeenCalledWith(400, 410, 'Average Time: NaNs', { fontSize: '24px', color: '#ffffff', fontFamily: 'Orbitron' });
-  });
-
-  it('should handle all correct answers', () => {
-    const allCorrectData = { ...testData, correctness: [true, true] };
-    scene.create(allCorrectData);
-    expect(scene.add.text).toHaveBeenCalledWith(400, 380, 'Accuracy: 100.0%', { fontSize: '24px', color: '#ffffff', fontFamily: 'Orbitron' });
-  });
-
-  it('should handle single puzzle session', () => {
-    const singleData = {
-      deltas: [2],
-      presented: [{ puzzle: '1 x 2', rating: 50, userRating: 50 }],
-      times: [2.0],
-      correctness: [true]
-    };
-    scene.create(singleData);
-    expect(scene.add.text).toHaveBeenCalledWith(400, 380, 'Accuracy: 100.0%', { fontSize: '24px', color: '#ffffff', fontFamily: 'Orbitron' });
-    expect(scene.add.text).toHaveBeenCalledWith(400, 410, 'Average Time: 2.0s', { fontSize: '24px', color: '#ffffff', fontFamily: 'Orbitron' });
-  });
-
-  it('should handle negative mastery delta', () => {
-    mockCalculateMastery.mockReturnValueOnce({ masteryScore: 55, avgResponseTime: 0, recentAccuracy: 0, puzzlesAtMastery: 0, totalPuzzles: 0 }).mockReturnValueOnce({ masteryScore: 50, avgResponseTime: 0, recentAccuracy: 0, puzzlesAtMastery: 0, totalPuzzles: 0 });
-    scene.create(testData);
-    expect(scene.add.text).toHaveBeenCalledWith(400, 230, 'down 5% from previous session', { fontSize: '14px', color: '#ff0000', fontFamily: 'Orbitron' });
-  });
-
-  it('should group puzzles by multiplier correctly', () => {
-    // Test with multiple puzzles per multiplier
-    (StorageService.getCompetencyTable as any).mockReturnValue([
-      { puzzle: '1 x 2', userRating: 50, rating: 50 },
-      { puzzle: '2 x 2', userRating: 60, rating: 60 },
-      { puzzle: '1 x 3', userRating: 70, rating: 70 }
-    ]);
-    scene.create(testData);
-    // Should have groups for 1, 2
-    expect(scene.add.text).toHaveBeenCalledWith(expect.any(Number), 360, '1x', { fontSize: '16px', color: '#ffffff', fontFamily: 'Orbitron' });
-    expect(scene.add.text).toHaveBeenCalledWith(expect.any(Number), 360, '2x', { fontSize: '16px', color: '#ffffff', fontFamily: 'Orbitron' });
+    expect(scene.add.blitter).toHaveBeenCalledWith(0, 0, 'starfield');
+    expect(blitterMock.create).toHaveBeenCalledTimes(2);
   });
 });

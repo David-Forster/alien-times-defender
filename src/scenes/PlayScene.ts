@@ -6,6 +6,9 @@ import { IUIManager } from '../interfaces/IUIManager';
 import { IGameMechanics } from '../interfaces/IGameMechanics';
 import { IInputHandler } from '../interfaces/IInputHandler';
 import { SoundManager } from '../managers/SoundManager';
+import { UIManager } from '../managers/UIManager';
+import { GameMechanics } from '../managers/GameMechanics';
+import { InputHandler } from '../managers/InputHandler';
 import { getRandomStarfieldPath } from '../utils/starfieldSelector';
 
 export default class PlayScene extends Phaser.Scene {
