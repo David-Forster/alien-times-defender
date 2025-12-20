@@ -10,6 +10,7 @@ import { UIManager } from '../managers/UIManager';
 import { GameMechanics } from '../managers/GameMechanics';
 import { InputHandler } from '../managers/InputHandler';
 import { getRandomStarfieldPath } from '../utils/starfieldSelector';
+import { testMode } from '../utils/testMode';
 
 export default class PlayScene extends Phaser.Scene {
     puzzleManager!: PuzzleManager;
@@ -87,6 +88,32 @@ export default class PlayScene extends Phaser.Scene {
 
     this.timerWarningPlayed = false;
     this.warningActive = false;
+
+    // Expose game state and functions for testing
+    testMode.exposeGameState({
+      player,
+      puzzleManager: this.puzzleManager,
+      uiManager: this.uiManager,
+      gameMechanics: this.gameMechanics,
+      inputHandler: this.inputHandler,
+      soundManager: this.soundManager,
+      scene: this
+    });
+
+    testMode.addTestFunctions({
+      resetGame: () => this.scene.restart(),
+      simulateKey: (key: string, action: string) => {
+        if (action === 'down') {
+          this.input.keyboard.emit(`keydown-${key}`, { key });
+        } else if (action === 'up') {
+          this.input.keyboard.emit(`keyup-${key}`, { key });
+        }
+      },
+      fastForwardTimers: (ms: number) => {
+        // Advance the scene's time by ms
+        this.time.now += ms;
+      }
+    });
 
     this.inputHandler.presentPuzzle();
   }

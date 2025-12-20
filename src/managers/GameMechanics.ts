@@ -4,6 +4,7 @@ import { IGameMechanics } from '../interfaces/IGameMechanics';
 import { IInputHandler } from '../interfaces/IInputHandler';
 import { SoundManager } from './SoundManager';
 import { GT_X, GT_Y, MISSILE_SPEED, EXPLOSION_INSTANT_DURATION, EXPLOSION_INSTANT_PARTICLES, EXPLOSION_INSTANT_COLOR, EXPLOSION_VERY_FAST_DURATION, EXPLOSION_VERY_FAST_PARTICLES, EXPLOSION_VERY_FAST_COLOR, EXPLOSION_FAST_DURATION, EXPLOSION_FAST_PARTICLES, EXPLOSION_FAST_COLOR, EXPLOSION_MEDIUM_DURATION, EXPLOSION_MEDIUM_PARTICLES, EXPLOSION_MEDIUM_COLOR, EXPLOSION_SLOW_DURATION, EXPLOSION_SLOW_PARTICLES, EXPLOSION_SLOW_COLOR, OVERHEAT_DURATION, OVERHEAT_PARTICLES, OVERHEAT_COLOR, COLLISION_DURATION, COLLISION_PARTICLES, COLLISION_COLOR, LIVES_COUNT } from '../constants';
+import { testMode } from '../utils/testMode';
 
 const BOMB_SPEED = 0.25 * MISSILE_SPEED;
 
@@ -117,6 +118,10 @@ export class GameMechanics implements IGameMechanics {
     console.log('misile', missile);
     console.log('puzzleShip', puzzleShip);
     console.log('delta', delta);
+
+    // Emit event for testing
+    testMode.emit('missileHit', { puzzleShip, missile, delta, timeTaken: this.lastTimeTaken });
+
     missile.destroy();
     this.soundManager.explosionSound.play();
     this.destroyPuzzleShip(puzzleShip as Phaser.GameObjects.Container, this.lastTimeTaken);
@@ -124,6 +129,9 @@ export class GameMechanics implements IGameMechanics {
   }
 
   onGunshipCollision(puzzleShip: any, gunship: any) {
+    // Emit event for testing
+    testMode.emit('gunshipCollision', { puzzleShip, gunship });
+
     this.uiManager.isSwooping = false;
     this.soundManager.explosionSound.play();
     this.destroyPuzzleShip(puzzleShip as Phaser.GameObjects.Container, -2);
@@ -147,6 +155,9 @@ export class GameMechanics implements IGameMechanics {
   }
 
   onBombHit(puzzleShip: any, bomb: any) {
+    // Emit event for testing
+    testMode.emit('bombHit', { puzzleShip, bomb });
+
     bomb.destroy();
     this.soundManager.explosionSound.play();
     this.destroyPuzzleShip(puzzleShip as Phaser.GameObjects.Container, 0);
@@ -154,6 +165,10 @@ export class GameMechanics implements IGameMechanics {
 
   onBombHitGunship(gunship: any, bomb: any) {
     console.log('onBombHitGunship called, bomb position:', bomb.x, bomb.y, 'hitThisFrame:', this.hitThisFrame);
+
+    // Emit event for testing
+    testMode.emit('bombHitGunship', { gunship, bomb, hitThisFrame: this.hitThisFrame });
+
     bomb.destroy();
     this.soundManager.explosionSound.play();
     this.createExplosion(gunship.x, gunship.y, -2);

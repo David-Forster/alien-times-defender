@@ -73,7 +73,7 @@ async function getLivesCount(page: any): Promise<number> {
 
 // Basic functionality
 Given('I am on the home page', async function (this: CustomWorld) {
-  await this.page.goto('http://localhost:5173/');
+  await this.page.goto('http://localhost:5173/?testMode=true');
   await waitForScene(this.page, 'MenuScene');
 });
 
@@ -136,7 +136,7 @@ Then('I should be in PlayScene', async function (this: CustomWorld) {
 });
 
 Given('I am in PlayScene with an active puzzle', async function (this: CustomWorld) {
-  await this.page.goto('http://localhost:5173/');
+  await this.page.goto('http://localhost:5173/?testMode=true');
   await waitForScene(this.page, 'MenuScene');
   await this.page.waitForTimeout(500); // Wait for UI to load
 
@@ -153,7 +153,7 @@ Given('I am in PlayScene with an active puzzle', async function (this: CustomWor
 
 Given('I am in PlayScene with 3 lives', async function (this: CustomWorld) {
   // Same as above - PlayScene starts with 3 lives by default
-  await this.page.goto('http://localhost:5173/');
+  await this.page.goto('http://localhost:5173/?testMode=true');
   await waitForScene(this.page, 'MenuScene');
   await this.page.waitForTimeout(500);
 

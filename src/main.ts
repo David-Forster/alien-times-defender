@@ -3,6 +3,10 @@ import MenuScene from './scenes/MenuScene';
 import PlayScene from './scenes/PlayScene';
 import SummaryScene from './scenes/SummaryScene';
 import ManagePlayersScene from './scenes/ManagePlayersScene';
+import { testMode } from './utils/testMode';
+
+// Initialize test mode
+testMode.initialize();
 
 const config: Phaser.Types.Core.GameConfig = {
   type: Phaser.AUTO,
@@ -22,7 +26,8 @@ const config: Phaser.Types.Core.GameConfig = {
   },
   dom: {
     createContainer: true
-  }
+  },
+  seed: testMode.isTestMode() ? (window as any).testSeed || [12345] : undefined
 };
 
 const game = new Phaser.Game(config);

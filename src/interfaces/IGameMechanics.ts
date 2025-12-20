@@ -1,11 +1,13 @@
 import Phaser from 'phaser';
 import { IUIManager } from './IUIManager';
 import { SoundManager } from '../managers/SoundManager';
+import { IInputHandler } from './IInputHandler';
 
 export interface IGameMechanics {
   scene: Phaser.Scene;
   uiManager: IUIManager;
   soundManager: SoundManager;
+  inputHandler: IInputHandler | undefined;
   missiles: Phaser.Physics.Arcade.Group;
   bombs: Phaser.Physics.Arcade.Group;
   lives: number;

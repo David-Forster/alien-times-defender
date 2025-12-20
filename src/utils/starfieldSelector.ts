@@ -1,3 +1,5 @@
+import Phaser from 'phaser';
+
 export function getRandomStarfieldPath(): string {
   const paths = [
     'assets/starfields/Blue Nebula 1 - 1024x1024.png',
@@ -32,6 +34,6 @@ export function getRandomStarfieldPath(): string {
     'assets/starfields/Starfield 7 - 1024x1024.png',
     'assets/starfields/Starfield 8 - 1024x1024.png'
   ];
-  const randomIndex = Math.floor(Math.random() * paths.length);
+  const randomIndex = Phaser.Math.RND.between(0, paths.length - 1);
   return paths[randomIndex];
 }
