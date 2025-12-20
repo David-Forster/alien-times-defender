@@ -123,7 +123,7 @@ export default class PlayScene extends Phaser.Scene {
   }
 
   puzzleShipTethered() {
-    return this.uiManager && this.uiManager.timerEvent && this.uiManager.timerEvent.getRemaining() > 0;
+    return !!(this.uiManager && this.uiManager.timerEvent && this.uiManager.timerEvent.getRemaining() > 0);
   }
 
   updateTetheredUi() {
