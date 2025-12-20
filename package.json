@@ -11,10 +11,7 @@
     "test": "vitest run",
     "test:watch": "vitest --watch",
     "test:ui": "vitest --ui",
-    "test:e2e": "playwright test",
-    "test:e2e:ui": "playwright test --ui",
-    "test:e2e:debug": "playwright test --debug",
-    "test:cucumber": "tsx node_modules/@cucumber/cucumber/bin/cucumber-js --require-module tsx/esm --require tests/step-definitions/steps.ts --require tests/step-definitions/world.ts tests/features/",
+    "test:e2e": "tsx node_modules/@cucumber/cucumber/bin/cucumber-js --require-module tsx/esm --require tests/step-definitions/steps.ts --require tests/step-definitions/world.ts tests/features/",
     "collate": "node tools/collate.js",
     "bundle": "pnpm build && rm -f alien-times-defender.zip && zip -r alien-times-defender.zip dist/"
   },

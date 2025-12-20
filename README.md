@@ -45,10 +45,7 @@ A Phaser 3 web game to train multiplication tables (2×2 to 12×12) with adaptiv
 - `pnpm run test` - Run unit tests with Vitest
 - `pnpm run test:watch` - Run unit tests in watch mode
 - `pnpm run test:ui` - Run unit tests with UI
-- `pnpm run test:e2e` - Run Playwright e2e tests
-- `pnpm run test:e2e:ui` - Run Playwright e2e tests with UI
-- `pnpm run test:e2e:debug` - Debug Playwright e2e tests
-- `pnpm run test:cucumber` - Run Cucumber e2e tests
+- `pnpm run test:e2e` - Run Cucumber e2e tests
 - `pnpm run bundle` - Build and create distribution bundle
 
 ## Testing
@@ -70,39 +67,20 @@ pnpm run test:ui
 
 ### End-to-End Tests
 
-The project includes two types of e2e tests:
+The project includes e2e tests using Cucumber BDD with Gherkin syntax.
 
-#### Playwright Tests
-
-Standard Playwright tests are located in `tests/` directory.
-
-```bash
-# Run Playwright e2e tests
-pnpm run test:e2e
-
-# Run with UI for debugging
-pnpm run test:e2e:ui
-
-# Debug tests
-pnpm run test:e2e:debug
-```
-
-#### Cucumber BDD Tests
-
-Behavior-Driven Development tests using Cucumber with Gherkin syntax.
-
-**Prerequisites for Cucumber tests:**
+**Prerequisites for e2e tests:**
 - Development server must be running: `pnpm run dev`
 - Tests use Playwright for browser automation
 
-**Running Cucumber tests:**
+**Running e2e tests:**
 
 ```bash
-# Run all Cucumber e2e tests
-pnpm run test:cucumber
+# Run all e2e tests
+pnpm run test:e2e
 
 # Run specific feature file
-pnpm run test:cucumber tests/features/basic.feature
+pnpm run test:e2e tests/features/basic.feature
 ```
 
 **Current test scenarios:**
@@ -145,9 +123,9 @@ src/
     └── __tests__/      # Utility unit tests
 
 tests/
-├── basic.spec.ts       # Playwright e2e test
 ├── features/           # Cucumber feature files
-│   └── basic.feature
+│   ├── basic.feature
+│   └── play_scene.feature
 └── step-definitions/   # Cucumber step definitions
     ├── steps.ts
     └── world.ts
@@ -172,7 +150,7 @@ src-tauri/             # Tauri desktop app configuration
 2. Create a feature branch
 3. Make your changes
 4. Add tests for new functionality
-5. Run tests: `pnpm run test && pnpm run test:cucumber`
+5. Run tests: `pnpm run test && pnpm run test:e2e`
 6. Submit a pull request
 
 ## License

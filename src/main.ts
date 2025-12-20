@@ -26,9 +26,11 @@ const config: Phaser.Types.Core.GameConfig = {
   },
   dom: {
     createContainer: true
-  },
-  seed: testMode.isTestMode() ? (window as any).testSeed || [12345] : undefined
+  }
 };
 
 const game = new Phaser.Game(config);
 (window as any).game = game;
+
+// Seed RNG for test mode after game creation
+testMode.seedRNG();

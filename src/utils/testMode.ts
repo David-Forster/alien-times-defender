@@ -25,19 +25,25 @@ export class TestMode {
     this.isEnabled = urlParams.has('testMode');
 
     if (this.isEnabled) {
-      // Seed RNG for deterministic behavior
-      const testSeed = (window as any).testSeed || [12345];
-      Phaser.Math.RND.sow(testSeed.map(String));
-
-      // Expose reseed function
-      (window as any).reseedRNG = (seeds: number[]) => {
-        Phaser.Math.RND.sow(seeds.map(String));
-      };
-
       // Create event emitter for test events
       this.eventEmitter = new Phaser.Events.EventEmitter();
       (window as any).gameEvents = this.eventEmitter;
     }
+  }
+
+  /**
+   * Seed the RNG for deterministic test behavior
+   */
+  seedRNG(): void {
+    if (!this.isEnabled) return;
+
+    const testSeed = (window as any).testSeed || [12345];
+    Phaser.Math.RND.sow(testSeed.map(String));
+
+    // Expose reseed function
+    (window as any).reseedRNG = (seeds: number[]) => {
+      Phaser.Math.RND.sow(seeds.map(String));
+    };
   }
 
   /**
