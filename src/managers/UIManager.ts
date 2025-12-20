@@ -4,8 +4,10 @@ import { GameMechanics } from './GameMechanics';
 import { PuzzleShipManager } from './PuzzleShipManager';
 import { InputUIManager } from './InputUIManager';
 import { FeedbackManager } from './FeedbackManager';
+import { IUIManager } from '../interfaces/IUIManager';
+import { IGameMechanics } from '../interfaces/IGameMechanics';
 
-export class UIManager {
+export class UIManager implements IUIManager {
   scene: Phaser.Scene;
   puzzleShipManager: PuzzleShipManager;
   inputUIManager: InputUIManager;
@@ -17,6 +19,14 @@ export class UIManager {
     this.inputUIManager = new InputUIManager(scene);
     this.feedbackManager = new FeedbackManager(scene);
   }
+
+  get gunship() { return this.puzzleShipManager.gunship; }
+  get puzzleShip() { return this.puzzleShipManager.puzzleShip; }
+  get isSwooping() { return this.puzzleShipManager.isSwooping; }
+  get isActivated() { return this.puzzleShipManager.isActivated; }
+  get reserveShips() { return this.feedbackManager.reserveShips; }
+  get timerEvent() { return this.inputUIManager.timerEvent; }
+  get lightningBolt() { return this.puzzleShipManager.lightningBolt; }
 
   // Delegated methods
   launchBomb(x: number, y: number) {
@@ -43,7 +53,7 @@ export class UIManager {
     this.feedbackManager.createReserveShips();
   }
 
-  presentPuzzle(puzzle: string, gameMechanics: GameMechanics, initialX: number = 400, initialY: number = 100, initialScale: number = 0.5, initialFontSize: string = '48px') {
+  presentPuzzle(puzzle: string, gameMechanics: IGameMechanics, initialX: number = 400, initialY: number = 100, initialScale: number = 0.5, initialFontSize: string = '48px') {
     this.puzzleShipManager.presentPuzzle(puzzle, gameMechanics, initialX, initialY, initialScale, initialFontSize);
   }
 

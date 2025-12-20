@@ -2,18 +2,18 @@ import Phaser from 'phaser';
 import { getActivePlayer } from '../utils/player';
 import { TIMER_DELAY_MS, GAME_LENGTH } from '../constants';
 import { PuzzleManager } from '../managers/PuzzleManager';
-import { UIManager } from '../managers/UIManager';
-import { GameMechanics } from '../managers/GameMechanics';
-import { InputHandler } from '../managers/InputHandler';
+import { IUIManager } from '../interfaces/IUIManager';
+import { IGameMechanics } from '../interfaces/IGameMechanics';
+import { IInputHandler } from '../interfaces/IInputHandler';
 import { SoundManager } from '../managers/SoundManager';
 import { getRandomStarfieldPath } from '../utils/starfieldSelector';
 
 export default class PlayScene extends Phaser.Scene {
-   puzzleManager!: PuzzleManager;
-   uiManager!: UIManager;
-   gameMechanics!: GameMechanics;
-   inputHandler!: InputHandler;
-   soundManager!: SoundManager;
+    puzzleManager!: PuzzleManager;
+    uiManager!: IUIManager;
+    gameMechanics!: IGameMechanics;
+    inputHandler!: IInputHandler;
+    soundManager!: SoundManager;
    stars!: Phaser.GameObjects.Blitter;
    starfieldHeight!: number;
    timerWarningPlayed: boolean;

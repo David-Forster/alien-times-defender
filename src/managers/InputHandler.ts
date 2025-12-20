@@ -1,22 +1,23 @@
 import Phaser from 'phaser';
 import { CORRECT_FEEDBACK_DELAY_MS, TIMEOUT_TIME, GT_X, GT_Y, INPUT_Y, SCREEN_CENTER_X, FEEDBACK_Y, INCORRECT_FEEDBACK_DELAY_MS } from '../constants';
 import { PuzzleManager } from './PuzzleManager';
-import { UIManager } from './UIManager';
-import { GameMechanics } from './GameMechanics';
+import { IUIManager } from '../interfaces/IUIManager';
+import { IGameMechanics } from '../interfaces/IGameMechanics';
+import { IInputHandler } from '../interfaces/IInputHandler';
 import { SoundManager } from './SoundManager';
 
-export class InputHandler {
-   scene: Phaser.Scene;
-   puzzleManager: PuzzleManager;
-   uiManager: UIManager;
-   gameMechanics: GameMechanics;
-   soundManager: SoundManager;
+export class InputHandler implements IInputHandler {
+    scene: Phaser.Scene;
+    puzzleManager: PuzzleManager;
+    uiManager: IUIManager;
+    gameMechanics: IGameMechanics;
+    soundManager: SoundManager;
    answer: string;
    startTime: number;
    keyA: Phaser.Input.Keyboard.Key;
    keyD: Phaser.Input.Keyboard.Key;
 
-   constructor(scene: Phaser.Scene, puzzleManager: PuzzleManager, uiManager: UIManager, gameMechanics: GameMechanics, soundManager: SoundManager) {
+   constructor(scene: Phaser.Scene, puzzleManager: PuzzleManager, uiManager: IUIManager, gameMechanics: IGameMechanics, soundManager: SoundManager) {
      this.scene = scene;
      this.puzzleManager = puzzleManager;
      this.uiManager = uiManager;

@@ -1,15 +1,17 @@
 import Phaser from 'phaser';
-import { UIManager } from './UIManager';
+import { IUIManager } from '../interfaces/IUIManager';
+import { IGameMechanics } from '../interfaces/IGameMechanics';
+import { IInputHandler } from '../interfaces/IInputHandler';
 import { SoundManager } from './SoundManager';
 import { GT_X, GT_Y, MISSILE_SPEED, EXPLOSION_INSTANT_DURATION, EXPLOSION_INSTANT_PARTICLES, EXPLOSION_INSTANT_COLOR, EXPLOSION_VERY_FAST_DURATION, EXPLOSION_VERY_FAST_PARTICLES, EXPLOSION_VERY_FAST_COLOR, EXPLOSION_FAST_DURATION, EXPLOSION_FAST_PARTICLES, EXPLOSION_FAST_COLOR, EXPLOSION_MEDIUM_DURATION, EXPLOSION_MEDIUM_PARTICLES, EXPLOSION_MEDIUM_COLOR, EXPLOSION_SLOW_DURATION, EXPLOSION_SLOW_PARTICLES, EXPLOSION_SLOW_COLOR, OVERHEAT_DURATION, OVERHEAT_PARTICLES, OVERHEAT_COLOR, COLLISION_DURATION, COLLISION_PARTICLES, COLLISION_COLOR, LIVES_COUNT } from '../constants';
 
 const BOMB_SPEED = 0.25 * MISSILE_SPEED;
 
-export class GameMechanics {
+export class GameMechanics implements IGameMechanics {
    scene: Phaser.Scene;
-   uiManager: UIManager;
-   soundManager: SoundManager;
-   inputHandler: any; // To avoid circular import
+    uiManager: IUIManager;
+    soundManager: SoundManager;
+    inputHandler: IInputHandler | undefined; // To avoid circular import
    missiles!: Phaser.Physics.Arcade.Group;
    bombs!: Phaser.Physics.Arcade.Group;
    lives: number;
@@ -17,7 +19,7 @@ export class GameMechanics {
    hitThisFrame: boolean = false;
    onGameOver?: (deltas: number[], presented: any[], times: number[], correctness: boolean[]) => void;
 
-   constructor(scene: Phaser.Scene, uiManager: UIManager, soundManager: SoundManager, inputHandler?: any, onGameOver?: (deltas: number[], presented: any[], times: number[], correctness: boolean[]) => void) {
+   constructor(scene: Phaser.Scene, uiManager: IUIManager, soundManager: SoundManager, inputHandler?: IInputHandler, onGameOver?: (deltas: number[], presented: any[], times: number[], correctness: boolean[]) => void) {
      this.scene = scene;
      this.uiManager = uiManager;
      this.soundManager = soundManager;
@@ -219,7 +221,7 @@ export class GameMechanics {
     this.scene.time.delayedCall(duration, () => explosion.destroy());
   }
 
-  loseLife(uiManager: any) {
+  loseLife(uiManager: IUIManager) {
     console.log('loseLife called, lives before:', this.lives);
     this.lives--;
     console.log('lives after decrement:', this.lives);

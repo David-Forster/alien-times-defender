@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { SCREEN_CENTER_X, PS_START_Y, GT_X, GT_Y, TIMER_DELAY_MS } from '../constants';
 import { SoundManager } from './SoundManager';
-import { GameMechanics } from './GameMechanics';
+import { IGameMechanics } from '../interfaces/IGameMechanics';
 import { BombDropper } from './BombDropper';
 
 export class PuzzleShipManager {
@@ -17,7 +17,7 @@ export class PuzzleShipManager {
   movementStartTime: number;
   isTethered: boolean;
   isActivated: boolean;
-  gameMechanics: GameMechanics | null = null;
+  gameMechanics: IGameMechanics | null = null;
   bombDropper: BombDropper | null = null;
 
   constructor(scene: Phaser.Scene) {
@@ -54,7 +54,7 @@ export class PuzzleShipManager {
     this.gunship.play('thrust');
   }
 
-  presentPuzzle(puzzle: string, gameMechanics: GameMechanics, initialX: number = 400, initialY: number = 100, initialScale: number = 0.5, initialFontSize: string = '48px') {
+  presentPuzzle(puzzle: string, gameMechanics: IGameMechanics, initialX: number = 400, initialY: number = 100, initialScale: number = 0.5, initialFontSize: string = '48px') {
     this.gunship.setVisible(true);
     this.puzzleShip = this.scene.add.container(initialX, initialY);
     const psSprite = this.scene.add.sprite(0, 0, 'enemy', 0);
