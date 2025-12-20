@@ -65,7 +65,8 @@ export class StorageService {
     try {
       const key = `player_${playerName}_playCount`;
       const data = localStorage.getItem(key);
-      return data ? parseInt(data, 10) : 0;
+      const parsed = data ? parseInt(data, 10) : 0;
+      return isNaN(parsed) ? 0 : parsed;
     } catch (error) {
       console.error('Error getting play count:', error);
       return 0;
@@ -92,7 +93,8 @@ export class StorageService {
     try {
       const key = `player_${playerName}_highestMastery`;
       const data = localStorage.getItem(key);
-      return data ? parseFloat(data) : 0;
+      const parsed = data ? parseFloat(data) : 0;
+      return isNaN(parsed) ? 0 : parsed;
     } catch (error) {
       console.error('Error getting highest mastery:', error);
       return 0;
