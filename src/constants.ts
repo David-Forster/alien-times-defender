@@ -202,3 +202,118 @@ export const OVERHEAT_COLOR = 0xff0000; // red
 export const COLLISION_DURATION = 800;
 export const COLLISION_PARTICLES = 40;
 export const COLLISION_COLOR = 0xff4500; // orange-red
+
+// Wave-related interfaces
+export interface WaveConfiguration {
+  id: string;
+  name: string;
+  puzzleCount: number;
+  timeLimit: number; // seconds
+  difficultyMultiplier: number;
+  enemySpeedMultiplier: number;
+  bombSpawnRate: number; // bombs per second
+  specialRules?: WaveSpecialRule[];
+  unlockRequirements?: WaveUnlockRequirement;
+}
+
+export interface WaveSpecialRule {
+  type: 'timePressure' | 'bombStorm' | 'movingTargets' | 'comboRequired';
+  parameters: Record<string, any>;
+}
+
+export interface WaveUnlockRequirement {
+  minAccuracy: number;
+  maxTimePerPuzzle: number;
+  minScore: number;
+}
+
+export interface WaveProgress {
+  currentWave: number;
+  totalWaves: number;
+  puzzlesCompleted: number;
+  puzzlesRequired: number;
+}
+
+// Scoring-related interfaces
+export interface ScoreBreakdown {
+  puzzleScores: number[];
+  waveBonuses: number[];
+  totalScore: number;
+  waveReached: number;
+}
+
+export interface HighScoreEntry {
+  playerName: string;
+  score: number;
+  wavesCompleted: number;
+  accuracy: number;
+  averageTime: number;
+  date: Date;
+}
+
+// Scoring constants
+export const BASE_SCORE = 100;
+export const TIME_BONUS_MAX = 50;
+export const TIME_BONUS_FACTOR = 2; // timeTaken * 2 subtracted from TIME_BONUS_MAX
+export const WAVE_BONUS_BASE = 500; // waveNumber * WAVE_BONUS_BASE * accuracy + timeBonus
+
+// High score constants
+export const MAX_HIGH_SCORES = 10;
+export const HIGH_SCORE_STORAGE_KEY = 'mathMaster_highScores';
+
+// Default wave configurations
+export const DEFAULT_WAVE_CONFIGS: WaveConfiguration[] = [
+  {
+    id: 'wave1',
+    name: 'Wave 1: Getting Started',
+    puzzleCount: 8,
+    timeLimit: 25,
+    difficultyMultiplier: 1.0,
+    enemySpeedMultiplier: 1.0,
+    bombSpawnRate: 0.5
+  },
+  {
+    id: 'wave2',
+    name: 'Wave 2: Building Momentum',
+    puzzleCount: 10,
+    timeLimit: 22,
+    difficultyMultiplier: 1.2,
+    enemySpeedMultiplier: 1.1,
+    bombSpawnRate: 0.7
+  },
+  {
+    id: 'wave3',
+    name: 'Wave 3: Rising Challenge',
+    puzzleCount: 12,
+    timeLimit: 20,
+    difficultyMultiplier: 1.4,
+    enemySpeedMultiplier: 1.2,
+    bombSpawnRate: 0.9,
+    specialRules: [{ type: 'timePressure', parameters: { warningAt: 15 } }]
+  },
+  {
+    id: 'wave4',
+    name: 'Wave 4: Master Level',
+    puzzleCount: 15,
+    timeLimit: 18,
+    difficultyMultiplier: 1.6,
+    enemySpeedMultiplier: 1.3,
+    bombSpawnRate: 1.1,
+    specialRules: [
+      { type: 'bombStorm', parameters: { interval: 30, duration: 5 } }
+    ]
+  },
+  {
+    id: 'wave5',
+    name: 'Wave 5: Ultimate Challenge',
+    puzzleCount: 20,
+    timeLimit: 16,
+    difficultyMultiplier: 2.0,
+    enemySpeedMultiplier: 1.5,
+    bombSpawnRate: 1.3,
+    specialRules: [
+      { type: 'movingTargets', parameters: { speed: 50 } },
+      { type: 'comboRequired', parameters: { required: 3 } }
+    ]
+  }
+];
