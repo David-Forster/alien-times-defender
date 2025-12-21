@@ -6,6 +6,7 @@ import { InputUIManager } from './InputUIManager';
 import { FeedbackManager } from './FeedbackManager';
 import { IUIManager } from '../interfaces/IUIManager';
 import { IGameMechanics } from '../interfaces/IGameMechanics';
+import { WaveProgress, WaveTransitionStats, WaveSpecialRule, WaveConfiguration, ScoreBreakdown } from '../interfaces/IWaveTypes';
 
 export class UIManager implements IUIManager {
   scene: Phaser.Scene;
@@ -138,5 +139,29 @@ export class UIManager implements IUIManager {
 
   showWaveComplete(waveNumber: number, bonus: number) {
     this.feedbackManager.showWaveComplete(waveNumber, bonus);
+  }
+
+  showWaveProgress(progress: WaveProgress) {
+    this.feedbackManager.showWaveProgress(progress);
+  }
+
+  showScoreDisplay(score: number) {
+    this.feedbackManager.showScoreDisplay(score);
+  }
+
+  showWaveTransition(waveNumber: number, stats: WaveTransitionStats) {
+    this.feedbackManager.showWaveTransition(waveNumber, stats);
+  }
+
+  showWaveSpecialRules(rules: WaveSpecialRule[]) {
+    this.feedbackManager.showWaveSpecialRules(rules);
+  }
+
+  updateWaveUI(config: WaveConfiguration) {
+    this.feedbackManager.updateWaveUI(config);
+  }
+
+  showScoreBreakdown(breakdown: ScoreBreakdown) {
+    this.feedbackManager.showScoreBreakdown(breakdown);
   }
 }

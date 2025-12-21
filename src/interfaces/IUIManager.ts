@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { IGameMechanics } from './IGameMechanics';
 import { SoundManager } from '../managers/SoundManager';
+import { WaveProgress, WaveTransitionStats, WaveSpecialRule, WaveConfiguration, ScoreBreakdown } from './IWaveTypes';
 
 export interface IUIManager {
   scene: Phaser.Scene;
@@ -38,4 +39,10 @@ export interface IUIManager {
   startWarning(soundManager: any): void;
   showPuzzleScore(score: number): void;
   showWaveComplete(waveNumber: number, bonus: number): void;
+  showWaveProgress(progress: WaveProgress): void;
+  showScoreDisplay(score: number): void;
+  showWaveTransition(waveNumber: number, stats: WaveTransitionStats): void;
+  showWaveSpecialRules(rules: WaveSpecialRule[]): void;
+  updateWaveUI(config: WaveConfiguration): void;
+  showScoreBreakdown(breakdown: ScoreBreakdown): void;
 }

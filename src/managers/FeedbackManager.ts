@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { FEEDBACK_Y, PROGRESS_X, PROGRESS_Y, LIVES_COUNT, LIFE_ICON_SIZE, LIFE_ICON_SPACING, GAME_LENGTH } from '../constants';
+import { WaveProgress, WaveTransitionStats, WaveSpecialRule, WaveConfiguration, ScoreBreakdown } from '../interfaces/IWaveTypes';
 
 export class FeedbackManager {
   scene: Phaser.Scene;
@@ -134,5 +135,79 @@ export class FeedbackManager {
         bonusText.destroy();
       }
     });
+  }
+
+  showWaveProgress(progress: WaveProgress) {
+    // Update progress text to show wave progress
+    if (this.progressText) {
+      this.progressText.setText(`Wave ${progress.currentWave}/${progress.totalWaves}: ${progress.puzzlesCompleted}/${progress.puzzlesRequired}`);
+    }
+  }
+
+  showScoreDisplay(score: number) {
+    // Display current total score
+    const scoreText = this.scene.add.text(700, 50, `Score: ${score}`, { fontSize: '24px', color: '#ffffff', fontFamily: 'Orbitron' }).setOrigin(1, 0);
+    // Keep it persistent, update when called again
+    if (this.scene.data.get('scoreText')) {
+      this.scene.data.get('scoreText').destroy();
+    }
+    this.scene.data.set('scoreText', scoreText);
+  }
+
+  showWaveTransition(waveNumber: number, stats: WaveTransitionStats) {
+    // Show wave transition screen with stats
+    const transitionContainer = this.scene.add.container(400, 300);
+    const titleText = this.scene.add.text(0, -100, `Wave ${waveNumber} Complete!`, { fontSize: '48px', color: '#00ff00', fontFamily: 'Orbitron' }).setOrigin(0.5);
+    const accuracyText = this.scene.add.text(0, -50, `Accuracy: ${(stats.accuracy * 100).toFixed(1)}%`, { fontSize: '24px', color: '#ffffff', fontFamily: 'Orbitron' }).setOrigin(0.5);
+    const timeBonusText = this.scene.add.text(0, 0, `Time Bonus: ${stats.timeBonus}`, { fontSize: '24px', color: '#ffffff', fontFamily: 'Orbitron' }).setOrigin(0.5);
+    const bonusText = this.scene.add.text(0, 50, `Wave Bonus: ${stats.bonus}`, { fontSize: '24px', color: '#ffff00', fontFamily: 'Orbitron' }).setOrigin(0.5);
+    const continueText = this.scene.add.text(0, 100, 'Press SPACE to continue', { fontSize: '18px', color: '#cccccc', fontFamily: 'Orbitron' }).setOrigin(0.5);
+
+    transitionContainer.add([titleText, accuracyText, timeBonusText, bonusText, continueText]);
+    transitionContainer.setDepth(20);
+
+    // Store reference for cleanup
+    this.scene.data.set('waveTransition', transitionContainer);
+  }
+
+  showWaveSpecialRules(rules: WaveSpecialRule[]) {
+    // Display special rules for the current wave
+    const rulesContainer = this.scene.add.container(50, 100);
+    rules.forEach((rule, index) => {
+      const ruleText = this.scene.add.text(0, index * 30, `${rule.type}: ${JSON.stringify(rule.parameters)}`, { fontSize: '16px', color: '#ffaa00', fontFamily: 'Orbitron' });
+      rulesContainer.add(ruleText);
+    });
+    rulesContainer.setDepth(10);
+
+    // Store reference for cleanup
+    this.scene.data.set('waveRules', rulesContainer);
+  }
+
+  updateWaveUI(config: WaveConfiguration) {
+    // Update UI elements based on wave configuration
+    // For example, update timer bar color or show wave name
+    const waveNameText = this.scene.add.text(400, 20, config.name, { fontSize: '20px', color: '#ffffff', fontFamily: 'Orbitron' }).setOrigin(0.5);
+    if (this.scene.data.get('waveNameText')) {
+      this.scene.data.get('waveNameText').destroy();
+    }
+    this.scene.data.set('waveNameText', waveNameText);
+  }
+
+  showScoreBreakdown(breakdown: ScoreBreakdown) {
+    // Show detailed score breakdown
+    const breakdownContainer = this.scene.add.container(400, 300);
+    const titleText = this.scene.add.text(0, -150, 'Score Breakdown', { fontSize: '36px', color: '#ffffff', fontFamily: 'Orbitron' }).setOrigin(0.5);
+    const totalText = this.scene.add.text(0, -100, `Total Score: ${breakdown.totalScore}`, { fontSize: '28px', color: '#00ff00', fontFamily: 'Orbitron' }).setOrigin(0.5);
+    const wavesText = this.scene.add.text(0, -50, `Waves Completed: ${breakdown.waveReached}`, { fontSize: '24px', color: '#ffffff', fontFamily: 'Orbitron' }).setOrigin(0.5);
+    const puzzleTotal = breakdown.puzzleScores.reduce((sum, score) => sum + score, 0);
+    const puzzleText = this.scene.add.text(0, 0, `Puzzle Scores: ${puzzleTotal}`, { fontSize: '20px', color: '#ffffff', fontFamily: 'Orbitron' }).setOrigin(0.5);
+    const bonusTotal = breakdown.waveBonuses.reduce((sum, bonus) => sum + bonus, 0);
+    const bonusText = this.scene.add.text(0, 50, `Wave Bonuses: ${bonusTotal}`, { fontSize: '20px', color: '#ffff00', fontFamily: 'Orbitron' }).setOrigin(0.5);
+
+    breakdownContainer.add([titleText, totalText, wavesText, puzzleText, bonusText]);
+    breakdownContainer.setDepth(25);
+
+    // Store reference for cleanup
+    this.scene.data.set('scoreBreakdown', breakdownContainer);
   }
 }
