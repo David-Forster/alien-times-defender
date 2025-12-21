@@ -1,6 +1,7 @@
 import { initialTable, GAME_LENGTH, EARLY_SESSION_THRESHOLD, MIN_RATING, MAX_RATING, TIMEOUT_TIME, TIME_THRESHOLDS, TimeThreshold } from '../constants';
 import { getActivePlayer, initializePlayerData } from '../utils/player';
 import { StorageService } from '../services/StorageService';
+import { WaveConfiguration } from './WaveManager';
 
 export type PuzzleEntry = { puzzle: string; rating: number; userRating: number };
 
@@ -143,6 +144,29 @@ export class PuzzleManager {
 
   getProgress(): { current: number; total: number } {
     return { current: this.currentIndex + 1, total: GAME_LENGTH };
+  }
+
+  private calculateAverageRating(): number {
+    if (this.competencyTable.length === 0) return 0;
+    const sum = this.competencyTable.reduce((acc, entry) => acc + entry.userRating, 0);
+    return sum / this.competencyTable.length;
+  }
+
+  selectPuzzlesForWave(waveConfig: WaveConfiguration): PuzzleEntry[] {
+    const { difficultyMultiplier } = waveConfig;
+    const targetDifficulty = this.calculateAverageRating() * difficultyMultiplier;
+
+    // Select puzzles appropriate for wave difficulty
+    return this.selectPuzzlesByDifficulty(targetDifficulty, waveConfig.puzzleCount);
+  }
+
+  private selectPuzzlesByDifficulty(targetDifficulty: number, count: number): PuzzleEntry[] {
+    // Implementation for difficulty-based selection
+    const candidates = this.competencyTable.filter(p =>
+      Math.abs(p.userRating - targetDifficulty) < 20
+    );
+
+    return this.shuffle(candidates).slice(0, count);
   }
 
   private shuffle(array: any[]): any[] {
