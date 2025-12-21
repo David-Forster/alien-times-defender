@@ -262,6 +262,8 @@ describe('PlayScene', () => {
         inputHandler: scene.inputHandler,
         soundManager: scene.soundManager,
         highScoreManager: scene.highScoreManager,
+        waveManager: scene.waveManager,
+        scoringSystem: scene.scoringSystem,
         scene: scene
       });
     });

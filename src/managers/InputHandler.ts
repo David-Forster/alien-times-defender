@@ -119,9 +119,10 @@ export class InputHandler implements IInputHandler {
     } else {
       this.soundManager.incorrectAnswerSound.play();
       this.gameMechanics.explodeGunship();
+      this.gameMechanics.destroyPuzzleShip(this.uiManager.puzzleShip, timeTaken);
       this.gameMechanics.loseLife(this.uiManager);
       this.uiManager.showFeedback(`Overheated!! Correct sequence was: ${correct}`, '#ffffff', INPUT_Y);
-      this.uiManager.showDeltaText(delta, this.uiManager.gunship.x + 130, this.uiManager.gunship.y);
+      this.uiManager.showDeltaText(delta, this.uiManager.puzzleShip.x + 130, this.uiManager.puzzleShip.y);
       this.scene.time.delayedCall(INCORRECT_FEEDBACK_DELAY_MS, this.nextPuzzle, [], this);
     }
 

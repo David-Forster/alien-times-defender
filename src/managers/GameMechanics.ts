@@ -104,6 +104,7 @@ export class GameMechanics implements IGameMechanics {
 
   destroyPuzzleShip(puzzleShip: Phaser.GameObjects.Container, timeTaken: number) {
     this.soundManager.tetheredSound.stop();
+    this.uiManager.collapseForceField();
     if (timeTaken > 10) {
       // Hits wing/edge; PS spins off-screen out of control
       this.scene.physics.world.disable(puzzleShip);

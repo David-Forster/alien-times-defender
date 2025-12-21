@@ -45,7 +45,8 @@ const mockUIManager = {
   destroyLifeIcon: vi.fn(),
   showDeltaText: vi.fn(),
   activatePuzzleShip: vi.fn(),
-  isMissileCollidingWithForceField: vi.fn(() => false)
+  isMissileCollidingWithForceField: vi.fn(() => false),
+  collapseForceField: vi.fn()
 };
 
 // Mock IInputHandler
