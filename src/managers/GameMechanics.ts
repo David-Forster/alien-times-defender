@@ -20,13 +20,14 @@ export class GameMechanics implements IGameMechanics {
     lives: number;
     lastTimeTaken: number;
     hitThisFrame: boolean = false;
-    onGameOver?: (deltas: number[], presented: any[], times: number[], correctness: boolean[]) => void;
+    onGameOver?: (deltas: number[], presented: any[], times: number[], correctness: boolean[], scoreBreakdown?: any, wavesCompleted?: number, totalWaves?: number, isMultiWave?: boolean) => void;
     waveConfig?: WaveConfiguration;
     scoringSystem?: IScoringSystem;
     onWaveComplete?: (waveNumber: number, score: number) => void;
     onGameComplete?: (finalScore: number, wavesCompleted: number) => void;
+    waveManager?: any;
 
-    // Wave-specific state
+   // Wave-specific state
     private bombDropTimer?: Phaser.Time.TimerEvent;
     private bombStormActive: boolean = false;
     private bombStormEndTime: number = 0;
@@ -34,7 +35,7 @@ export class GameMechanics implements IGameMechanics {
     private consecutiveCorrect: number = 0;
     private comboRequiredCount: number = 0;
 
-   constructor(scene: Phaser.Scene, uiManager: IUIManager, soundManager: SoundManager, inputHandler?: IInputHandler, onGameOver?: (deltas: number[], presented: any[], times: number[], correctness: boolean[]) => void, waveConfig?: WaveConfiguration, scoringSystem?: IScoringSystem, onWaveComplete?: (waveNumber: number, score: number) => void, onGameComplete?: (finalScore: number, wavesCompleted: number) => void) {
+   constructor(scene: Phaser.Scene, uiManager: IUIManager, soundManager: SoundManager, inputHandler?: IInputHandler, onGameOver?: (deltas: number[], presented: any[], times: number[], correctness: boolean[], scoreBreakdown?: any, wavesCompleted?: number, totalWaves?: number, isMultiWave?: boolean) => void, waveConfig?: WaveConfiguration, scoringSystem?: IScoringSystem, onWaveComplete?: (waveNumber: number, score: number) => void, onGameComplete?: (finalScore: number, wavesCompleted: number) => void, waveManager?: any) {
      this.scene = scene;
      this.uiManager = uiManager;
      this.soundManager = soundManager;
@@ -46,6 +47,7 @@ export class GameMechanics implements IGameMechanics {
      this.scoringSystem = scoringSystem;
      this.onWaveComplete = onWaveComplete;
      this.onGameComplete = onGameComplete;
+     this.waveManager = waveManager;
    }
 
   createMissiles() {
@@ -161,7 +163,12 @@ export class GameMechanics implements IGameMechanics {
     gunship.setActive(false);
     this.loseLife(this.uiManager);
     if (this.lives < 0) {
-      this.onGameOver(this.inputHandler.puzzleManager.deltas, this.inputHandler.puzzleManager.puzzles.slice(0, this.inputHandler.puzzleManager.currentIndex), this.inputHandler.puzzleManager.times, this.inputHandler.puzzleManager.correctness);
+      const isMultiWave = this.waveManager && this.waveManager.totalWaves > 1;
+      if (isMultiWave) {
+        this.onGameOver(this.inputHandler.puzzleManager.deltas, this.inputHandler.puzzleManager.puzzles.slice(0, this.inputHandler.puzzleManager.currentIndex), this.inputHandler.puzzleManager.times, this.inputHandler.puzzleManager.correctness, this.scoringSystem.getScoreBreakdown(), this.waveManager.currentWave, this.waveManager.totalWaves, true);
+      } else {
+        this.onGameOver(this.inputHandler.puzzleManager.deltas, this.inputHandler.puzzleManager.puzzles.slice(0, this.inputHandler.puzzleManager.currentIndex), this.inputHandler.puzzleManager.times, this.inputHandler.puzzleManager.correctness);
+      }
     } else {
       // Respawn gunship after 1 second
       this.scene.time.delayedCall(1000, () => {
@@ -200,7 +207,12 @@ export class GameMechanics implements IGameMechanics {
       this.hitThisFrame = true;
     }
     if (this.lives < 0) {
-      this.onGameOver(this.inputHandler.puzzleManager.deltas, this.inputHandler.puzzleManager.puzzles.slice(0, this.inputHandler.puzzleManager.currentIndex), this.inputHandler.puzzleManager.times, this.inputHandler.puzzleManager.correctness);
+      const isMultiWave = this.waveManager && this.waveManager.totalWaves > 1;
+      if (isMultiWave) {
+        this.onGameOver(this.inputHandler.puzzleManager.deltas, this.inputHandler.puzzleManager.puzzles.slice(0, this.inputHandler.puzzleManager.currentIndex), this.inputHandler.puzzleManager.times, this.inputHandler.puzzleManager.correctness, this.scoringSystem.getScoreBreakdown(), this.waveManager.currentWave, this.waveManager.totalWaves, true);
+      } else {
+        this.onGameOver(this.inputHandler.puzzleManager.deltas, this.inputHandler.puzzleManager.puzzles.slice(0, this.inputHandler.puzzleManager.currentIndex), this.inputHandler.puzzleManager.times, this.inputHandler.puzzleManager.correctness);
+      }
     } else {
       // Respawn gunship after 1 second
       this.scene.time.delayedCall(1000, () => {

@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { getActivePlayer } from '../utils/player';
-import { TIMER_DELAY_MS, GAME_LENGTH } from '../constants';
+import { TIMER_DELAY_MS, GAME_LENGTH, SCREEN_CENTER_X } from '../constants';
 import { PuzzleManager } from '../managers/PuzzleManager';
 import { IUIManager } from '../interfaces/IUIManager';
 import { IGameMechanics } from '../interfaces/IGameMechanics';
@@ -78,7 +78,7 @@ export default class PlayScene extends Phaser.Scene {
     this.stars.create(0, -this.starfieldHeight);
 
     this.puzzleManager = new PuzzleManager();
-    this.puzzleManager.loadData();
+    this.puzzleManager.loadData(gameMode, waveConfigs);
 
     this.uiManager = new UIManager(this);
     this.uiManager.createAnimations();
@@ -95,9 +95,9 @@ export default class PlayScene extends Phaser.Scene {
     this.waveManager = waveManager;
     this.scoringSystem = scoringSystem;
 
-    const onGameover = (deltas, presented, times, correctness) =>
-      this.scene.start('SummaryScene', { deltas, presented, times, correctness });
-    this.gameMechanics = new GameMechanics(this, this.uiManager, this.soundManager, undefined, onGameover);
+    const onGameover = (deltas, presented, times, correctness, scoreBreakdown?, wavesCompleted?, totalWaves?, isMultiWave?) =>
+      this.scene.start('SummaryScene', { deltas, presented, times, correctness, scoreBreakdown, wavesCompleted, totalWaves, isMultiWave });
+    this.gameMechanics = new GameMechanics(this, this.uiManager, this.soundManager, undefined, onGameover, waveManager.waveConfig, scoringSystem, undefined, undefined, waveManager);
     this.gameMechanics.createMissiles();
     this.gameMechanics.createBombs();
     this.gameMechanics.setupBombGunshipCollision();
@@ -155,6 +155,23 @@ export default class PlayScene extends Phaser.Scene {
       const elapsed = (Date.now() - this.inputHandler.startTime) / 1000;
       const color = this.puzzleManager.getTimeTakenColor(elapsed);
       this.uiManager.updateTimerBarColor(color);
+  }
+
+  showWaveEntryOverlay(waveNumber: number) {
+    const text = this.add.text(SCREEN_CENTER_X, 300, `Entering wave ${waveNumber}`, {
+      fontSize: '48px',
+      color: '#ffffff',
+      stroke: '#000000',
+      strokeThickness: 4,
+    }).setOrigin(0.5);
+
+    this.tweens.add({
+      targets: text,
+      alpha: 0,
+      duration: 2500,
+      ease: 'Power2',
+      onComplete: () => text.destroy()
+    });
   }
 
   update() {

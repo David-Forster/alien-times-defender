@@ -47,9 +47,11 @@ export interface IWaveManager {
   currentWave: number;
   totalWaves: number;
   waveConfig: WaveConfiguration;
+  puzzlesCompletedInWave: number;
   isWaveComplete(): boolean;
   incrementPuzzleCount(): void;
   nextWave(): boolean;
+  hasMoreWaves(): boolean;
   getWaveProgress(): WaveProgress;
   reset(): void;
 }
@@ -57,7 +59,7 @@ export interface IWaveManager {
 export class WaveManager implements IWaveManager {
   private waveConfigs: WaveConfiguration[];
   private currentWaveIndex: number;
-  private puzzlesCompletedInWave: number;
+  puzzlesCompletedInWave: number;
   private scoringSystem: IScoringSystem;
 
   constructor(waveConfigs: WaveConfiguration[], scoringSystem: IScoringSystem) {
@@ -95,6 +97,10 @@ export class WaveManager implements IWaveManager {
       return true;
     }
     return false;
+  }
+
+  hasMoreWaves(): boolean {
+    return this.currentWaveIndex < this.waveConfigs.length - 1;
   }
 
   getWaveProgress(): WaveProgress {

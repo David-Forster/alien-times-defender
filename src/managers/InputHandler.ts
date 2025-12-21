@@ -8,6 +8,8 @@ import { SoundManager } from './SoundManager';
 import { IWaveManager } from './WaveManager';
 import { IScoringSystem } from './ScoringSystem';
 import { IHighScoreManager } from './HighScoreManager';
+import { SummaryData } from '../services/SummarySceneService';
+import { ScoreBreakdown } from '../interfaces/IWaveTypes';
 
 export class InputHandler implements IInputHandler {
     scene: Phaser.Scene;
@@ -144,6 +146,11 @@ export class InputHandler implements IInputHandler {
 
     // Increment wave puzzle count
     this.waveManager.incrementPuzzleCount();
+
+    // Check for wave completion and transition
+    if (this.waveManager.isWaveComplete()) {
+      this.completeWave();
+    }
   }
 
   onTimeout() {
@@ -188,23 +195,50 @@ export class InputHandler implements IInputHandler {
     this.gameMechanics.clearMissiles();
     this.gameMechanics.clearBombs();
     const hasNext = this.puzzleManager.nextPuzzle();
-    const progress = this.puzzleManager.getProgress();
-    this.uiManager.updateProgress(progress.current, progress.total);
-    if (hasNext && this.gameMechanics.lives >= 0) {
+
+    // Show wave-specific progress in wave challenge mode
+    if (this.waveManager.totalWaves > 1) {
+      const waveProgress = this.waveManager.getWaveProgress();
+      // Update puzzlesCompleted to reflect current puzzle (since we just completed one)
+      const updatedProgress = { ...waveProgress, puzzlesCompleted: waveProgress.puzzlesCompleted + 1 };
+      this.uiManager.showWaveProgress(updatedProgress);
+    } else {
+      const progress = this.puzzleManager.getProgress();
+      this.uiManager.updateProgress(progress.current, progress.total);
+    }
+
+    // Check if game should continue: more puzzles available AND (lives remaining OR more waves available)
+    const moreWavesAvailable = this.waveManager.hasMoreWaves();
+
+    if (hasNext && (this.gameMechanics.lives >= 0 || moreWavesAvailable)) {
       this.presentPuzzle();
     } else {
       this.soundManager.sessionEndSound.play();
-      this.scene.scene.start('SummaryScene', {
+      const isMultiWave = this.waveManager.totalWaves > 1;
+      const data: SummaryData = {
         deltas: this.puzzleManager.deltas,
         presented: this.puzzleManager.puzzles.slice(0, this.puzzleManager.currentIndex),
         times: this.puzzleManager.times,
         correctness: this.puzzleManager.correctness
-      });
+      };
+      if (isMultiWave) {
+        data.scoreBreakdown = this.scoringSystem.getScoreBreakdown();
+        data.wavesCompleted = this.waveManager.currentWave;
+        data.totalWaves = this.waveManager.totalWaves;
+        data.isMultiWave = true;
+      }
+      this.scene.scene.start('SummaryScene', data);
     }
   }
 
   presentPuzzle() {
     console.log('InputHandler.presentPuzzle called');
+
+    // Show wave entry overlay for multi mode at start of each wave
+    if (this.waveManager.totalWaves > 1 && this.waveManager.puzzlesCompletedInWave === 0) {
+      (this.scene as any).showWaveEntryOverlay(this.waveManager.currentWave);
+    }
+
     const puzzle = this.puzzleManager.getCurrentPuzzle();
     let initialX = 400;
     let initialY = 100;
@@ -265,11 +299,19 @@ export class InputHandler implements IInputHandler {
   private completeGame() {
     // Implementation for completing the game
     this.soundManager.sessionEndSound.play();
-    this.scene.scene.start('SummaryScene', {
+    const isMultiWave = this.waveManager.totalWaves > 1;
+    const data: SummaryData = {
       deltas: this.puzzleManager.deltas,
       presented: this.puzzleManager.puzzles.slice(0, this.puzzleManager.currentIndex),
       times: this.puzzleManager.times,
       correctness: this.puzzleManager.correctness
-    });
+    };
+    if (isMultiWave) {
+      data.scoreBreakdown = this.scoringSystem.getScoreBreakdown();
+      data.wavesCompleted = this.waveManager.currentWave;
+      data.totalWaves = this.waveManager.totalWaves;
+      data.isMultiWave = true;
+    }
+    this.scene.scene.start('SummaryScene', data);
   }
 }

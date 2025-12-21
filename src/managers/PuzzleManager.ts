@@ -27,7 +27,7 @@ export class PuzzleManager {
     this.answerHistory = [];
   }
 
-  loadData() {
+  loadData(gameMode: 'single' | 'multi' = 'single', waveConfigs?: WaveConfiguration[]) {
     const player = getActivePlayer();
     if (!player) throw new Error('No active player');
     this.player = player;
@@ -43,10 +43,15 @@ export class PuzzleManager {
 
     this.puzzles = [];
 
+    // Calculate total puzzles based on game mode
+    const totalPuzzles = gameMode === 'multi' && waveConfigs
+      ? waveConfigs.reduce((sum, config) => sum + config.puzzleCount, 0)
+      : GAME_LENGTH;
+
     if (this.playCount <= EARLY_SESSION_THRESHOLD) {
-      this.puzzles = this.shuffle([...this.competencyTable]).slice(0, GAME_LENGTH);
+      this.puzzles = this.shuffle([...this.competencyTable]).slice(0, totalPuzzles);
     } else {
-      this.puzzles = this.selectPuzzlesAdaptive(this.competencyTable, GAME_LENGTH);
+      this.puzzles = this.selectPuzzlesAdaptive(this.competencyTable, totalPuzzles);
     }
 
     this.deltas = [];

@@ -87,9 +87,25 @@ const mockLoad = {
   image: vi.fn()
 };
 
+const mockAdd = {
+  blitter: vi.fn(() => ({
+    create: vi.fn(),
+    y: 0
+  })),
+  text: vi.fn(() => ({
+    setOrigin: vi.fn().mockReturnThis(),
+    destroy: vi.fn()
+  })),
+  tweens: vi.fn()
+};
+
 const mockScene = {
   start: vi.fn(),
-  key: undefined as string | undefined
+  key: undefined as string | undefined,
+  add: mockAdd,
+  tweens: {
+    add: vi.fn()
+  }
 };
 
 const mockInput = {
@@ -109,13 +125,6 @@ const mockTime = {
   now: 0
 };
 
-const mockAdd = {
-  blitter: vi.fn(() => ({
-    create: vi.fn(),
-    y: 0
-  }))
-};
-
 vi.mock('phaser', () => ({
   default: {
     Scene: class MockScene {
@@ -125,6 +134,7 @@ vi.mock('phaser', () => ({
       textures = mockTextures;
       time = mockTime;
       add = mockAdd;
+      tweens = mockScene.tweens;
 
       constructor(key?: string) {
         this.scene.key = key || 'MockScene';
@@ -350,6 +360,53 @@ describe('PlayScene', () => {
 
       expect(mockPuzzleManager.getTimeTakenColor).toHaveBeenCalledWith(2);
       expect(mockUIManager.updateTimerBarColor).toHaveBeenCalledWith('green');
+    });
+  });
+
+  describe('showWaveEntryOverlay', () => {
+    it('should create and display wave entry text with correct styling', () => {
+      scene.showWaveEntryOverlay(2);
+
+      expect(mockAdd.text).toHaveBeenCalledWith(400, 300, 'Entering wave 2', {
+        fontSize: '48px',
+        color: '#ffffff',
+        stroke: '#000000',
+        strokeThickness: 4,
+      });
+    });
+
+    it('should fade out the overlay text over 2.5 seconds', () => {
+      const mockText = {
+        setOrigin: vi.fn().mockReturnThis(),
+        destroy: vi.fn(),
+        alpha: 1
+      };
+      mockAdd.text.mockReturnValue(mockText);
+
+      scene.showWaveEntryOverlay(1);
+
+      expect(mockScene.tweens.add).toHaveBeenCalledWith({
+        targets: mockText,
+        alpha: 0,
+        duration: 2500,
+        ease: 'Power2',
+        onComplete: expect.any(Function)
+      });
+    });
+
+    it('should destroy the text when fade completes', () => {
+      const mockText = {
+        setOrigin: vi.fn().mockReturnThis(),
+        destroy: vi.fn()
+      };
+      mockAdd.text.mockReturnValue(mockText);
+
+      scene.showWaveEntryOverlay(3);
+
+      const tweenConfig = (mockScene.tweens.add as any).mock.calls[0][0];
+      tweenConfig.onComplete();
+
+      expect(mockText.destroy).toHaveBeenCalled();
     });
   });
 

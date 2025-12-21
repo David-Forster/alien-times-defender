@@ -23,12 +23,7 @@ vi.mock('../../services/StorageService', () => ({
   }
 }));
 
-vi.mock('../../services/SummarySceneService', () => ({
-  SummarySceneService: class {
-    processSummaryData = vi.fn();
-    setupSummaryUI = vi.fn();
-  }
-}));
+// Don't mock SummarySceneService so we can test the real UI setup
 
 vi.mock('../../utils/KeyboardNavigation', () => ({
   KeyboardNavigation: class MockKeyboardNavigation {
@@ -132,9 +127,110 @@ describe('SummaryScene', () => {
     correctness: [true, false]
   };
 
-  it('should set up starfield', () => {
-    scene.create(testData);
+  it('should set up starfield', async () => {
+    await scene.create(testData);
     expect(scene.add.blitter).toHaveBeenCalledWith(0, 0, 'starfield');
     expect(blitterMock.create).toHaveBeenCalledTimes(2);
+  });
+
+  describe('multi-wave summary display', () => {
+    const multiWaveData = {
+      ...testData,
+      scoreBreakdown: {
+        puzzleScores: [100, 150],
+        waveBonuses: [200, 250],
+        totalScore: 700,
+        waveReached: 2
+      },
+      wavesCompleted: 2,
+      totalWaves: 3,
+      isMultiWave: true
+    };
+
+    it('should display wave completion statistics for multi-wave games', async () => {
+      await scene.create(multiWaveData);
+
+      // Check that wave completion text is displayed
+      expect(scene.add.text).toHaveBeenCalledWith(400, expect.any(Number), 'Waves Completed: 2/3', {
+        fontSize: '24px',
+        color: '#ffffff',
+        fontFamily: 'Orbitron'
+      });
+    });
+
+    it('should display final score for multi-wave games', async () => {
+      await scene.create(multiWaveData);
+
+      expect(scene.add.text).toHaveBeenCalledWith(400, expect.any(Number), 'Final Score: 700', {
+        fontSize: '26px',
+        color: '#00ffff',
+        fontFamily: 'Orbitron'
+      });
+    });
+
+    it('should display score breakdown when wave bonuses exist', async () => {
+      await scene.create(multiWaveData);
+
+      expect(scene.add.text).toHaveBeenCalledWith(400, expect.any(Number), 'Puzzle Points: 250', {
+        fontSize: '20px',
+        color: '#ffffff',
+        fontFamily: 'Orbitron'
+      });
+      expect(scene.add.text).toHaveBeenCalledWith(400, expect.any(Number), 'Wave Bonuses: 450', {
+        fontSize: '20px',
+        color: '#ffffff',
+        fontFamily: 'Orbitron'
+      });
+    });
+
+    it('should show high score notification for new high scores', async () => {
+      const highScoreData = {
+        ...multiWaveData,
+        highScoreSubmitted: true,
+        isNewHighScore: true
+      };
+
+      await scene.create(highScoreData);
+
+      expect(scene.add.text).toHaveBeenCalledWith(400, expect.any(Number), '🎉 NEW HIGH SCORE! 🎉', {
+        fontSize: '28px',
+        color: '#ffff00',
+        fontFamily: 'Orbitron',
+        fontStyle: 'bold'
+      });
+    });
+
+    it('should show high score submitted notification for existing high scores', async () => {
+      const highScoreData = {
+        ...multiWaveData,
+        highScoreSubmitted: true,
+        isNewHighScore: false
+      };
+
+      await scene.create(highScoreData);
+
+      expect(scene.add.text).toHaveBeenCalledWith(400, expect.any(Number), 'High Score Submitted!', {
+        fontSize: '28px',
+        color: '#00ff00',
+        fontFamily: 'Orbitron',
+        fontStyle: 'bold'
+      });
+    });
+
+    it('should not display wave statistics for single wave games', async () => {
+      const singleWaveData = {
+        ...testData,
+        isMultiWave: false
+      };
+
+      await scene.create(singleWaveData);
+
+      // Should not call add.text with wave completion text
+      const textCalls = (scene.add.text as any).mock.calls;
+      const waveCompletionCalls = textCalls.filter(([x, y, text]: [number, number, string]) =>
+        text.includes('Waves Completed')
+      );
+      expect(waveCompletionCalls).toHaveLength(0);
+    });
   });
 });
