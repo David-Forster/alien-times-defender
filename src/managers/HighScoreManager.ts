@@ -1,4 +1,4 @@
-interface HighScoreEntry {
+export interface HighScoreEntry {
   playerName: string;
   score: number;
   wavesCompleted: number;
@@ -7,14 +7,14 @@ interface HighScoreEntry {
   date: Date;
 }
 
-interface IHighScoreManager {
+export interface IHighScoreManager {
   submitScore(entry: Omit<HighScoreEntry, 'date'>): Promise<boolean>;
   getTopScores(limit?: number): HighScoreEntry[];
   getPlayerBest(playerName: string): HighScoreEntry | null;
   isNewHighScore(score: number): boolean;
 }
 
-class HighScoreManager implements IHighScoreManager {
+export class HighScoreManager implements IHighScoreManager {
   private readonly MAX_SCORES = 10;
   private storageKey = 'mathMaster_highScores';
 

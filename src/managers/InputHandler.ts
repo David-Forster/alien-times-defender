@@ -7,6 +7,7 @@ import { IInputHandler } from '../interfaces/IInputHandler';
 import { SoundManager } from './SoundManager';
 import { IWaveManager } from './WaveManager';
 import { IScoringSystem } from './ScoringSystem';
+import { IHighScoreManager } from './HighScoreManager';
 
 export class InputHandler implements IInputHandler {
     scene: Phaser.Scene;
@@ -16,6 +17,7 @@ export class InputHandler implements IInputHandler {
     soundManager: SoundManager;
     waveManager: IWaveManager;
     scoringSystem: IScoringSystem;
+    highScoreManager: IHighScoreManager;
     answer: string;
     startTime: number;
     keyA: Phaser.Input.Keyboard.Key;
@@ -23,7 +25,7 @@ export class InputHandler implements IInputHandler {
     private waveCorrectAnswers: number;
     private waveTotalAnswers: number;
 
-   constructor(scene: Phaser.Scene, puzzleManager: PuzzleManager, uiManager: IUIManager, gameMechanics: IGameMechanics, soundManager: SoundManager, waveManager: IWaveManager, scoringSystem: IScoringSystem) {
+   constructor(scene: Phaser.Scene, puzzleManager: PuzzleManager, uiManager: IUIManager, gameMechanics: IGameMechanics, soundManager: SoundManager, waveManager: IWaveManager, scoringSystem: IScoringSystem, highScoreManager: IHighScoreManager) {
      this.scene = scene;
      this.puzzleManager = puzzleManager;
      this.uiManager = uiManager;
@@ -31,6 +33,7 @@ export class InputHandler implements IInputHandler {
      this.soundManager = soundManager;
      this.waveManager = waveManager;
      this.scoringSystem = scoringSystem;
+     this.highScoreManager = highScoreManager;
      this.answer = '';
      this.startTime = 0;
      this.waveCorrectAnswers = 0;

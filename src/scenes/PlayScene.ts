@@ -11,6 +11,7 @@ import { GameMechanics } from '../managers/GameMechanics';
 import { InputHandler } from '../managers/InputHandler';
 import { WaveManager, DEFAULT_WAVE_CONFIGS } from '../managers/WaveManager';
 import { ScoringSystem } from '../managers/ScoringSystem';
+import { HighScoreManager } from '../managers/HighScoreManager';
 import { getRandomStarfieldPath } from '../utils/starfieldSelector';
 import { testMode } from '../utils/testMode';
 
@@ -20,10 +21,11 @@ export default class PlayScene extends Phaser.Scene {
     gameMechanics!: IGameMechanics;
     inputHandler!: IInputHandler;
     soundManager!: SoundManager;
-   stars!: Phaser.GameObjects.Blitter;
-   starfieldHeight!: number;
-   timerWarningPlayed: boolean;
-   warningActive: boolean;
+    highScoreManager!: HighScoreManager;
+    stars!: Phaser.GameObjects.Blitter;
+    starfieldHeight!: number;
+    timerWarningPlayed: boolean;
+    warningActive: boolean;
 
   constructor() {
     super('PlayScene');
@@ -79,6 +81,8 @@ export default class PlayScene extends Phaser.Scene {
     // Create wave and scoring systems
     const scoringSystem = new ScoringSystem();
     const waveManager = new WaveManager(DEFAULT_WAVE_CONFIGS, scoringSystem);
+    const highScoreManager = new HighScoreManager();
+    this.highScoreManager = highScoreManager;
 
     const onGameover = (deltas, presented, times, correctness) =>
       this.scene.start('SummaryScene', { deltas, presented, times, correctness });
@@ -87,7 +91,7 @@ export default class PlayScene extends Phaser.Scene {
     this.gameMechanics.createBombs();
     this.gameMechanics.setupBombGunshipCollision();
 
-    this.inputHandler = new InputHandler(this, this.puzzleManager, this.uiManager, this.gameMechanics, this.soundManager, waveManager, scoringSystem);
+    this.inputHandler = new InputHandler(this, this.puzzleManager, this.uiManager, this.gameMechanics, this.soundManager, waveManager, scoringSystem, highScoreManager);
     this.gameMechanics.inputHandler = this.inputHandler;
 
     this.soundManager.create();
@@ -103,6 +107,7 @@ export default class PlayScene extends Phaser.Scene {
       gameMechanics: this.gameMechanics,
       inputHandler: this.inputHandler,
       soundManager: this.soundManager,
+      highScoreManager: this.highScoreManager,
       scene: this
     });
 
