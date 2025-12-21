@@ -13,7 +13,7 @@ interface ScoreBreakdown {
   waveReached: number;
 }
 
-class ScoringSystem implements IScoringSystem {
+export class ScoringSystem implements IScoringSystem {
   private puzzleScores: number[] = [];
   private waveBonuses: number[] = [];
   private currentScore: number = 0;

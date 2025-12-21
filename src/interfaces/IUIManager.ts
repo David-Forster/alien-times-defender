@@ -36,4 +36,6 @@ export interface IUIManager {
   drawLightningBolt(): void;
   collapseForceField(): void;
   startWarning(soundManager: any): void;
+  showPuzzleScore(score: number): void;
+  showWaveComplete(waveNumber: number, bonus: number): void;
 }

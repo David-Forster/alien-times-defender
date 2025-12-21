@@ -9,6 +9,8 @@ import { SoundManager } from '../managers/SoundManager';
 import { UIManager } from '../managers/UIManager';
 import { GameMechanics } from '../managers/GameMechanics';
 import { InputHandler } from '../managers/InputHandler';
+import { WaveManager, DEFAULT_WAVE_CONFIGS } from '../managers/WaveManager';
+import { ScoringSystem } from '../managers/ScoringSystem';
 import { getRandomStarfieldPath } from '../utils/starfieldSelector';
 import { testMode } from '../utils/testMode';
 
@@ -74,6 +76,10 @@ export default class PlayScene extends Phaser.Scene {
     this.uiManager.createLives();
     this.uiManager.createReserveShips();
 
+    // Create wave and scoring systems
+    const scoringSystem = new ScoringSystem();
+    const waveManager = new WaveManager(DEFAULT_WAVE_CONFIGS, scoringSystem);
+
     const onGameover = (deltas, presented, times, correctness) =>
       this.scene.start('SummaryScene', { deltas, presented, times, correctness });
     this.gameMechanics = new GameMechanics(this, this.uiManager, this.soundManager, undefined, onGameover);
@@ -81,7 +87,7 @@ export default class PlayScene extends Phaser.Scene {
     this.gameMechanics.createBombs();
     this.gameMechanics.setupBombGunshipCollision();
 
-    this.inputHandler = new InputHandler(this, this.puzzleManager, this.uiManager, this.gameMechanics, this.soundManager);
+    this.inputHandler = new InputHandler(this, this.puzzleManager, this.uiManager, this.gameMechanics, this.soundManager, waveManager, scoringSystem);
     this.gameMechanics.inputHandler = this.inputHandler;
 
     this.soundManager.create();

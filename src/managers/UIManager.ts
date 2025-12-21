@@ -131,4 +131,12 @@ export class UIManager implements IUIManager {
   startWarning(soundManager: any) {
     this.inputUIManager.startWarning(soundManager);
   }
+
+  showPuzzleScore(score: number) {
+    this.feedbackManager.showPuzzleScore(score);
+  }
+
+  showWaveComplete(waveNumber: number, bonus: number) {
+    this.feedbackManager.showWaveComplete(waveNumber, bonus);
+  }
 }

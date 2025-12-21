@@ -5,6 +5,8 @@ import { IUIManager } from '../interfaces/IUIManager';
 import { IGameMechanics } from '../interfaces/IGameMechanics';
 import { IInputHandler } from '../interfaces/IInputHandler';
 import { SoundManager } from './SoundManager';
+import { IWaveManager } from './WaveManager';
+import { IScoringSystem } from './ScoringSystem';
 
 export class InputHandler implements IInputHandler {
     scene: Phaser.Scene;
@@ -12,19 +14,27 @@ export class InputHandler implements IInputHandler {
     uiManager: IUIManager;
     gameMechanics: IGameMechanics;
     soundManager: SoundManager;
-   answer: string;
-   startTime: number;
-   keyA: Phaser.Input.Keyboard.Key;
-   keyD: Phaser.Input.Keyboard.Key;
+    waveManager: IWaveManager;
+    scoringSystem: IScoringSystem;
+    answer: string;
+    startTime: number;
+    keyA: Phaser.Input.Keyboard.Key;
+    keyD: Phaser.Input.Keyboard.Key;
+    private waveCorrectAnswers: number;
+    private waveTotalAnswers: number;
 
-   constructor(scene: Phaser.Scene, puzzleManager: PuzzleManager, uiManager: IUIManager, gameMechanics: IGameMechanics, soundManager: SoundManager) {
+   constructor(scene: Phaser.Scene, puzzleManager: PuzzleManager, uiManager: IUIManager, gameMechanics: IGameMechanics, soundManager: SoundManager, waveManager: IWaveManager, scoringSystem: IScoringSystem) {
      this.scene = scene;
      this.puzzleManager = puzzleManager;
      this.uiManager = uiManager;
      this.gameMechanics = gameMechanics;
      this.soundManager = soundManager;
+     this.waveManager = waveManager;
+     this.scoringSystem = scoringSystem;
      this.answer = '';
      this.startTime = 0;
+     this.waveCorrectAnswers = 0;
+     this.waveTotalAnswers = 0;
    }
 
   setupInput() {
@@ -95,6 +105,8 @@ export class InputHandler implements IInputHandler {
     const delta = this.puzzleManager.updateRating(puzzle.puzzle, isCorrect, timeTaken);
     this.puzzleManager.recordAnswer(puzzle.puzzle, timeTaken, isCorrect);
 
+    this.waveTotalAnswers++;
+
     this.uiManager.stopPuzzleShipTween();
 
     if (isCorrect) {
@@ -109,7 +121,22 @@ export class InputHandler implements IInputHandler {
       this.uiManager.showDeltaText(delta, this.uiManager.gunship.x + 130, this.uiManager.gunship.y);
     }
 
-    this.scene.time.delayedCall(isCorrect ? CORRECT_FEEDBACK_DELAY_MS : INCORRECT_FEEDBACK_DELAY_MS, this.nextPuzzle, [], this);
+    const waveMultiplier = this.waveManager.waveConfig.difficultyMultiplier;
+    const puzzleScore = this.scoringSystem.calculatePuzzleScore(
+      isCorrect,
+      timeTaken,
+      waveMultiplier
+    );
+
+    // Update UI with score
+    this.uiManager.showPuzzleScore(puzzleScore);
+
+    // Check wave completion
+    if (this.puzzleManager.nextPuzzle()) {
+      this.presentPuzzle();
+    } else {
+      this.completeWave();
+    }
   }
 
   onTimeout() {
@@ -122,6 +149,9 @@ export class InputHandler implements IInputHandler {
     const puzzle = this.puzzleManager.getCurrentPuzzle();
     const delta = this.puzzleManager.updateRating(puzzle.puzzle, isCorrect, timeTaken);
     this.puzzleManager.recordAnswer(puzzle.puzzle, timeTaken, isCorrect);
+
+    this.waveTotalAnswers++;
+    if (isCorrect) this.waveCorrectAnswers++;
 
     this.uiManager.stopPuzzleShipTween();
 
@@ -187,5 +217,46 @@ export class InputHandler implements IInputHandler {
     // Play puzzle presentation sound
     this.soundManager.puzzlePresentationSound.play();
     (this.scene as any).timerWarningPlayed = false;
+  }
+
+  private completeWave() {
+    const waveNumber = this.waveManager.currentWave;
+    const waveBonus = this.scoringSystem.calculateWaveBonus(
+      waveNumber,
+      this.calculateWaveAccuracy(),
+      this.calculateTimeBonus()
+    );
+
+    this.uiManager.showWaveComplete(waveNumber, waveBonus);
+
+    if (this.waveManager.nextWave()) {
+      this.startNextWave();
+    } else {
+      this.completeGame();
+    }
+  }
+
+  private calculateWaveAccuracy(): number {
+    return this.waveTotalAnswers > 0 ? this.waveCorrectAnswers / this.waveTotalAnswers : 0;
+  }
+
+  private calculateTimeBonus(): number {
+    // Simple implementation - could be average time bonus
+    return 0; // Placeholder for now
+  }
+
+  private startNextWave() {
+    // Reset wave counters
+    this.waveCorrectAnswers = 0;
+    this.waveTotalAnswers = 0;
+    // Implementation for starting next wave
+    this.presentPuzzle();
+  }
+
+  private completeGame() {
+    // Implementation for completing the game
+    this.scene.scene.start('SummaryScene', {
+      // Pass wave data
+    });
   }
 }

@@ -3,6 +3,8 @@ import { PuzzleManager } from '../managers/PuzzleManager';
 import { IUIManager } from './IUIManager';
 import { IGameMechanics } from './IGameMechanics';
 import { SoundManager } from '../managers/SoundManager';
+import { IWaveManager } from '../managers/WaveManager';
+import { IScoringSystem } from '../managers/ScoringSystem';
 
 export interface IInputHandler {
   scene: Phaser.Scene;
@@ -10,6 +12,8 @@ export interface IInputHandler {
   uiManager: IUIManager;
   gameMechanics: IGameMechanics;
   soundManager: SoundManager;
+  waveManager: IWaveManager;
+  scoringSystem: IScoringSystem;
   answer: string;
   startTime: number;
   keyA: Phaser.Input.Keyboard.Key;

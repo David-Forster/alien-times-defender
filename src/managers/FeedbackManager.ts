@@ -108,4 +108,31 @@ export class FeedbackManager {
     }
     // Note: progressText, reserveShips, and lifeIcons are not destroyed as they persist across puzzles
   }
+
+  showPuzzleScore(score: number) {
+    // Simple implementation - show score text
+    const scoreText = this.scene.add.text(400, 300, `Score: ${score}`, { fontSize: '32px', color: '#ffffff', fontFamily: 'Orbitron' }).setOrigin(0.5);
+    this.scene.tweens.add({
+      targets: scoreText,
+      alpha: 0,
+      duration: 2000,
+      onComplete: () => scoreText.destroy()
+    });
+  }
+
+  showWaveComplete(waveNumber: number, bonus: number) {
+    // Simple implementation - show wave complete message
+    const waveText = this.scene.add.text(400, 250, `Wave ${waveNumber} Complete!`, { fontSize: '48px', color: '#00ff00', fontFamily: 'Orbitron' }).setOrigin(0.5);
+    const bonusText = this.scene.add.text(400, 320, `Bonus: ${bonus}`, { fontSize: '32px', color: '#ffff00', fontFamily: 'Orbitron' }).setOrigin(0.5);
+    this.scene.tweens.add({
+      targets: [waveText, bonusText],
+      alpha: 0,
+      duration: 3000,
+      delay: 1000,
+      onComplete: () => {
+        waveText.destroy();
+        bonusText.destroy();
+      }
+    });
+  }
 }

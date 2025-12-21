@@ -43,7 +43,7 @@ interface ScoreBreakdown {
   waveReached: number;
 }
 
-interface IWaveManager {
+export interface IWaveManager {
   currentWave: number;
   totalWaves: number;
   waveConfig: WaveConfiguration;
@@ -53,7 +53,7 @@ interface IWaveManager {
   reset(): void;
 }
 
-class WaveManager implements IWaveManager {
+export class WaveManager implements IWaveManager {
   private waveConfigs: WaveConfiguration[];
   private currentWaveIndex: number;
   private puzzlesCompletedInWave: number;
@@ -105,7 +105,7 @@ class WaveManager implements IWaveManager {
   }
 }
 
-const DEFAULT_WAVE_CONFIGS: WaveConfiguration[] = [
+export const DEFAULT_WAVE_CONFIGS: WaveConfiguration[] = [
   {
     id: 'wave1',
     name: 'Wave 1: Getting Started',
