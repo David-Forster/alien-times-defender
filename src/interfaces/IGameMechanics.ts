@@ -29,8 +29,8 @@ export interface IGameMechanics {
   launchBomb(x: number, y: number): void;
   destroyPuzzleShip(puzzleShip: Phaser.GameObjects.Container, timeTaken: number): void;
   setupBombGunshipCollision(): void;
-  setupCollision(puzzleShip: Phaser.GameObjects.Container, delta: number): void;
-  onMissileHit(puzzleShip: any, missile: any, delta: number): void;
+  setupCollision(puzzleShip: Phaser.GameObjects.Container, delta: number, onHit?: () => void): void;
+  onMissileHit(puzzleShip: any, missile: any, delta: number, onHit?: () => void): void;
   onGunshipCollision(puzzleShip: any, gunship: any): void;
   onBombHit(puzzleShip: any, bomb: any): void;
   onBombHitGunship(gunship: any, bomb: any): void;

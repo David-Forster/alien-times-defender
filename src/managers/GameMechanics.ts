@@ -128,13 +128,13 @@ export class GameMechanics implements IGameMechanics {
     this.scene.physics.add.overlap(this.bombs, this.uiManager.gunship, this.onBombHitGunship, null, this);
   }
 
-  setupCollision(puzzleShip: Phaser.GameObjects.Container, delta: number) {
-    const onMissileHit = (p, m) => this.onMissileHit(p, m, delta);
+  setupCollision(puzzleShip: Phaser.GameObjects.Container, delta: number, onHit?: () => void) {
+    const onMissileHit = (p, m) => this.onMissileHit(p, m, delta, onHit);
     this.scene.physics.add.overlap(this.missiles, puzzleShip, onMissileHit, null, this);
     this.scene.physics.add.overlap(puzzleShip, this.uiManager.gunship, this.onGunshipCollision, null, this);
   }
 
-  onMissileHit(puzzleShip: any, missile: any, delta: number) {
+  onMissileHit(puzzleShip: any, missile: any, delta: number, onHit?: () => void) {
     console.log('misile', missile);
     console.log('puzzleShip', puzzleShip);
     console.log('delta', delta);
@@ -146,6 +146,7 @@ export class GameMechanics implements IGameMechanics {
     this.soundManager.explosionSound.play();
     this.destroyPuzzleShip(puzzleShip as Phaser.GameObjects.Container, this.lastTimeTaken);
     this.uiManager.showDeltaText(delta, this.uiManager.puzzleShip.x + 130, this.uiManager.puzzleShip.y);
+    if (onHit) onHit();
   }
 
   onGunshipCollision(puzzleShip: any, gunship: any) {

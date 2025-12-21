@@ -41,12 +41,14 @@ export class InputHandler implements IInputHandler {
    }
 
   setupInput() {
+    console.log('InputHandler.setupInput: adding keydown listener');
     this.scene.input.keyboard.on('keydown', this.handleKey, this);
     this.keyA = this.scene.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.A);
     this.keyD = this.scene.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.D);
   }
 
   removeInput() {
+    console.log('InputHandler.removeInput: removing keydown listener');
     this.scene.input.keyboard.off('keydown', this.handleKey, this);
   }
 
@@ -55,6 +57,7 @@ export class InputHandler implements IInputHandler {
   }
 
   handleKey(event: KeyboardEvent) {
+    console.log('InputHandler.handleKey: key pressed:', event.key, 'current answer length:', this.answer.length);
     if (event.key >= '0' && event.key <= '9') {
       this.answer += event.key;
       this.uiManager.setInputText(this.answer);
@@ -95,7 +98,9 @@ export class InputHandler implements IInputHandler {
   }
 
   submitAnswer() {
+    console.log('InputHandler.submitAnswer called, answer:', this.answer);
     this.removeInput();
+    this.uiManager.setInputText(''); // Clear input text immediately
     this.uiManager.stopTimer();
     this.uiManager.collapseForceField();
     const timeTaken = (Date.now() - this.startTime) / 1000;
@@ -105,6 +110,7 @@ export class InputHandler implements IInputHandler {
     const correct = a * b;
     const userAnswer = parseInt(this.answer) || 0;
     const isCorrect = userAnswer === correct;
+    console.log('InputHandler.submitAnswer: isCorrect:', isCorrect, 'userAnswer:', userAnswer, 'correct:', correct);
     const delta = this.puzzleManager.updateRating(puzzle.puzzle, isCorrect, timeTaken);
     this.puzzleManager.recordAnswer(puzzle.puzzle, timeTaken, isCorrect);
 
@@ -115,7 +121,7 @@ export class InputHandler implements IInputHandler {
     if (isCorrect) {
       this.soundManager.correctAnswerSound.play();
       this.gameMechanics.fireMissile(this.uiManager.puzzleShip, timeTaken);
-      this.gameMechanics.setupCollision(this.uiManager.puzzleShip, delta);
+      this.gameMechanics.setupCollision(this.uiManager.puzzleShip, delta, () => this.nextPuzzle());
     } else {
       this.soundManager.incorrectAnswerSound.play();
       this.gameMechanics.explodeGunship();
@@ -138,13 +144,6 @@ export class InputHandler implements IInputHandler {
 
     // Increment wave puzzle count
     this.waveManager.incrementPuzzleCount();
-
-    // Check wave completion
-    if (this.puzzleManager.nextPuzzle()) {
-      this.presentPuzzle();
-    } else {
-      this.completeWave();
-    }
   }
 
   onTimeout() {
@@ -184,6 +183,7 @@ export class InputHandler implements IInputHandler {
   }
 
   nextPuzzle() {
+    console.log('InputHandler.nextPuzzle called');
     this.uiManager.clearUI(this.soundManager);
     this.gameMechanics.clearMissiles();
     this.gameMechanics.clearBombs();
@@ -204,6 +204,7 @@ export class InputHandler implements IInputHandler {
   }
 
   presentPuzzle() {
+    console.log('InputHandler.presentPuzzle called');
     const puzzle = this.puzzleManager.getCurrentPuzzle();
     let initialX = 400;
     let initialY = 100;

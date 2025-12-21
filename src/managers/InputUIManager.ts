@@ -88,9 +88,17 @@ export class InputUIManager {
   clearInputUI() {
     if (this.inputContainer) {
       this.inputContainer.destroy();
+      this.inputContainer = null!;
+    }
+    if (this.inputText) {
+      this.inputText = null!;
+    }
+    if (this.inputPanelSprite) {
+      this.inputPanelSprite = null!;
     }
     if (this.timerBar) {
       this.timerBar.destroy();
+      this.timerBar = null!;
     }
   }
 
