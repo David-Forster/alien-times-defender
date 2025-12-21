@@ -1,4 +1,4 @@
-interface IScoringSystem {
+export interface IScoringSystem {
   calculatePuzzleScore(correct: boolean, timeTaken: number, waveMultiplier: number): number;
   calculateWaveBonus(waveNumber: number, accuracy: number, timeBonus: number): number;
   getTotalScore(): number;

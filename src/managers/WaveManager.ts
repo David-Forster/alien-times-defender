@@ -1,4 +1,4 @@
-interface WaveConfiguration {
+export interface WaveConfiguration {
   id: string;
   name: string;
   puzzleCount: number;

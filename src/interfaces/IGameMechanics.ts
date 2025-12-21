@@ -2,6 +2,8 @@ import Phaser from 'phaser';
 import { IUIManager } from './IUIManager';
 import { SoundManager } from '../managers/SoundManager';
 import { IInputHandler } from './IInputHandler';
+import { WaveConfiguration } from '../managers/WaveManager';
+import { IScoringSystem } from '../managers/ScoringSystem';
 
 export interface IGameMechanics {
   scene: Phaser.Scene;
@@ -14,6 +16,10 @@ export interface IGameMechanics {
   lastTimeTaken: number;
   hitThisFrame: boolean;
   onGameOver?: (deltas: number[], presented: any[], times: number[], correctness: boolean[]) => void;
+  waveConfig?: WaveConfiguration;
+  scoringSystem?: IScoringSystem;
+  onWaveComplete?: (waveNumber: number, score: number) => void;
+  onGameComplete?: (finalScore: number, wavesCompleted: number) => void;
 
   createMissiles(): void;
   createBombs(): void;
