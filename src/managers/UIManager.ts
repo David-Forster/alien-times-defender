@@ -23,6 +23,7 @@ export class UIManager implements IUIManager {
   get gunship() { return this.puzzleShipManager.gunship; }
   get puzzleShip() { return this.puzzleShipManager.puzzleShip; }
   get isSwooping() { return this.puzzleShipManager.isSwooping; }
+  set isSwooping(value: boolean) { this.puzzleShipManager.isSwooping = value; }
   get isActivated() { return this.puzzleShipManager.isActivated; }
   get reserveShips() { return this.feedbackManager.reserveShips; }
   get timerEvent() { return this.inputUIManager.timerEvent; }
