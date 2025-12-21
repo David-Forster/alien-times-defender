@@ -62,25 +62,25 @@ export class MenuUIManager implements IUIManager {
     }
 
     // Add button
-    const addBtn = this.scene.add.rectangle(250, 525, 200, 50, 0x0066cc)
+    const addBtn = this.scene.add.rectangle(150, 580, 170, 20, 0x0066cc)
       .setInteractive()
       .on('pointerdown', () => this.onAddPlayer());
-    const addText = this.scene.add.text(250, 525, '+ Add New Player', { fontSize: '20px', color: '#ffffff', fontFamily: 'Orbitron' }).setOrigin(0.5);
+    const addText = this.scene.add.text(150, 580, '+ Add New Player', { fontSize: '16px', color: '#ffffff', fontFamily: 'Orbitron' }).setOrigin(0.5);
     this.focusableElements.push({ obj: addBtn, type: 'add', action: () => this.onAddPlayer(), originalColor: 0x0066cc });
 
     // About button
-    const aboutBtn = this.scene.add.rectangle(250, 580, 120, 20, 0x333333)
+    const aboutBtn = this.scene.add.rectangle(320, 580, 140, 20, 0x333333)
       .setInteractive()
       .on('pointerdown', () => this.onShowAbout());
-    const aboutText = this.scene.add.text(250, 580, 'About', { fontSize: '16px', color: '#ffffff', fontFamily: 'Orbitron' }).setOrigin(0.5);
-    this.focusableElements.push({ obj: aboutBtn, type: 'button', action: () => this.onShowAbout(), originalColor: 0x000000 });
+    const aboutText = this.scene.add.text(320, 580, 'About', { fontSize: '16px', color: '#ffffff', fontFamily: 'Orbitron' }).setOrigin(0.5);
+    this.focusableElements.push({ obj: aboutBtn, type: 'button', action: () => this.onShowAbout(), originalColor: 0x333333 });
 
     // Manage button
-    const manageBtn = this.scene.add.rectangle(380, 580, 120, 20, 0x333333)
+    const manageBtn = this.scene.add.rectangle(480, 580, 140, 20, 0x333333)
       .setInteractive()
       .on('pointerdown', () => this.onShowManage());
-    const manageText = this.scene.add.text(380, 580, 'Manage', { fontSize: '16px', color: '#ffffff', fontFamily: 'Orbitron' }).setOrigin(0.5);
-    this.focusableElements.push({ obj: manageBtn, type: 'button', action: () => this.onShowManage(), originalColor: 0x000000 });
+    const manageText = this.scene.add.text(480, 580, 'Manage', { fontSize: '16px', color: '#ffffff', fontFamily: 'Orbitron' }).setOrigin(0.5);
+    this.focusableElements.push({ obj: manageBtn, type: 'button', action: () => this.onShowManage(), originalColor: 0x333333 });
 
     // Stats and start button if active player
     const activePlayer = getActivePlayer();
@@ -95,15 +95,15 @@ export class MenuUIManager implements IUIManager {
       }).setOrigin(0.5);
 
       // Mode selection
-      this.scene.add.text(400, 460, 'Game Mode:', { fontSize: '18px', color: '#ffffff', fontFamily: 'Orbitron' }).setOrigin(0.5);
+      this.scene.add.text(400, 480, 'Game Mode:', { fontSize: '18px', color: '#ffffff', fontFamily: 'Orbitron' }).setOrigin(0.5);
 
-      const singleWaveBtn = this.scene.add.text(300, 485, 'Classic Mode', { fontSize: '20px', color: '#ffffff', backgroundColor: this.selectedMode === 'single' ? '#006600' : '#333333', padding: { x: 15, y: 8 }, fontFamily: 'Orbitron' })
+      const singleWaveBtn = this.scene.add.text(300, 515, 'Classic Mode', { fontSize: '16px', color: '#ffffff', backgroundColor: this.selectedMode === 'single' ? '#006600' : '#333333', padding: { x: 15, y: 8 }, fontFamily: 'Orbitron' })
         .setOrigin(0.5).setInteractive()
         .on('pointerover', () => singleWaveBtn.setStyle({ backgroundColor: '#00aa00' }))
         .on('pointerout', () => singleWaveBtn.setStyle({ backgroundColor: this.selectedMode === 'single' ? '#006600' : '#333333' }))
         .on('pointerdown', () => this.selectMode('single'));
 
-      const multiWaveBtn = this.scene.add.text(500, 485, 'Wave Challenge', { fontSize: '20px', color: '#ffffff', backgroundColor: this.selectedMode === 'multi' ? '#006600' : '#333333', padding: { x: 15, y: 8 }, fontFamily: 'Orbitron' })
+      const multiWaveBtn = this.scene.add.text(500, 515, 'Wave Challenge', { fontSize: '16px', color: '#ffffff', backgroundColor: this.selectedMode === 'multi' ? '#006600' : '#333333', padding: { x: 15, y: 8 }, fontFamily: 'Orbitron' })
         .setOrigin(0.5).setInteractive()
         .on('pointerover', () => multiWaveBtn.setStyle({ backgroundColor: '#00aa00' }))
         .on('pointerout', () => multiWaveBtn.setStyle({ backgroundColor: this.selectedMode === 'multi' ? '#006600' : '#333333' }))
@@ -112,13 +112,15 @@ export class MenuUIManager implements IUIManager {
       this.focusableElements.push({ obj: singleWaveBtn, type: 'mode', action: () => this.selectMode('single'), originalColor: this.selectedMode === 'single' ? '#006600' : '#333333' });
       this.focusableElements.push({ obj: multiWaveBtn, type: 'mode', action: () => this.selectMode('multi'), originalColor: this.selectedMode === 'multi' ? '#006600' : '#333333' });
 
-      const startButton = this.scene.add.text(550, 525, 'Start Game', { fontSize: '28px', color: '#ffffff', backgroundColor: '#006600', padding: { x: 20, y: 10 }, fontFamily: 'Orbitron' })
-        .setOrigin(0.5).setInteractive()
-        .on('pointerover', () => startButton.setStyle({ backgroundColor: '#00aa00' }))
-        .on('pointerout', () => startButton.setStyle({ backgroundColor: '#006600' }))
+      const startBtn = this.scene.add.rectangle(640, 580, 140, 20, 0x006600)
+        .setInteractive()
+        .on('pointerover', () => startBtn.setFillStyle(0x00aa00))
+        .on('pointerout', () => startBtn.setFillStyle(0x006600))
         .on('pointerdown', () => this.onStartGame(this.selectedMode));
 
-      this.focusableElements.push({ obj: startButton, type: 'start', action: () => this.onStartGame(this.selectedMode), originalColor: '#006600' });
+      const startText = this.scene.add.text(640, 580, 'Start Game', { fontSize: '16px', color: '#ffffff', fontFamily: 'Orbitron' }).setOrigin(0.5);
+
+      this.focusableElements.push({ obj: startBtn, type: 'start', action: () => this.onStartGame(this.selectedMode), originalColor: 0x006600 });
     } else {
       this.scene.add.text(400, 425, 'Create or select a player to begin', { fontSize: '18px', color: '#aaaaaa', fontFamily: 'Orbitron' }).setOrigin(0.5);
     }

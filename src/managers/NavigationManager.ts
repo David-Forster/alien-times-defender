@@ -156,12 +156,13 @@ export class NavigationManager {
 
   private highlightMain() {
     this.focusableElements.forEach((el, i) => {
-      if (el.type === 'player' || el.type === 'add') {
-        const rect = el.obj as Phaser.GameObjects.Rectangle;
-        rect.setFillStyle(i === this.currentFocusIndex ? 0x666666 : el.originalColor as number);
-      } else if (el.type === 'start') {
-        const text = el.obj as Phaser.GameObjects.Text;
-        text.setStyle({ backgroundColor: i === this.currentFocusIndex ? '#00aa00' : el.originalColor as string });
+      const isFocused = i === this.currentFocusIndex;
+      let color = isFocused ? (el.type === 'start' ? 0x00aa00 : 0x666666) : (el.originalColor as number | string);
+
+      if (el.obj instanceof Phaser.GameObjects.Rectangle) {
+        (el.obj as Phaser.GameObjects.Rectangle).setFillStyle(color as number);
+      } else if (el.obj instanceof Phaser.GameObjects.Text) {
+        (el.obj as Phaser.GameObjects.Text).setStyle({ backgroundColor: color as string });
       }
     });
   }
