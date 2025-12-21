@@ -45,4 +45,6 @@ export interface IUIManager {
   showWaveSpecialRules(rules: WaveSpecialRule[]): void;
   updateWaveUI(config: WaveConfiguration): void;
   showScoreBreakdown(breakdown: ScoreBreakdown): void;
+  showIntermission(waveNumber: number, stats: WaveTransitionStats, canRefillLives: boolean): void;
+  showWaveIndicators(config: WaveConfiguration): void;
 }

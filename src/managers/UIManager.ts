@@ -164,4 +164,12 @@ export class UIManager implements IUIManager {
   showScoreBreakdown(breakdown: ScoreBreakdown) {
     this.feedbackManager.showScoreBreakdown(breakdown);
   }
+
+  showIntermission(waveNumber: number, stats: WaveTransitionStats, canRefillLives: boolean) {
+    this.feedbackManager.showIntermission(waveNumber, stats, canRefillLives);
+  }
+
+  showWaveIndicators(config: WaveConfiguration) {
+    this.feedbackManager.showWaveIndicators(config);
+  }
 }

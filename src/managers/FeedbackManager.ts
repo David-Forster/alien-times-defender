@@ -210,4 +210,55 @@ export class FeedbackManager {
     // Store reference for cleanup
     this.scene.data.set('scoreBreakdown', breakdownContainer);
   }
+
+  showIntermission(waveNumber: number, stats: WaveTransitionStats, canRefillLives: boolean) {
+    // Create intermission display with life refill option
+    const intermissionContainer = this.scene.add.container(400, 300);
+    const background = this.scene.add.rectangle(0, 0, 600, 400, 0x000000, 0.8).setOrigin(0.5);
+    const titleText = this.scene.add.text(0, -150, `Wave ${waveNumber} Complete!`, { fontSize: '48px', color: '#00ff00', fontFamily: 'Orbitron' }).setOrigin(0.5);
+    const accuracyText = this.scene.add.text(0, -100, `Accuracy: ${(stats.accuracy * 100).toFixed(1)}%`, { fontSize: '24px', color: '#ffffff', fontFamily: 'Orbitron' }).setOrigin(0.5);
+    const timeBonusText = this.scene.add.text(0, -60, `Time Bonus: ${stats.timeBonus}`, { fontSize: '24px', color: '#ffffff', fontFamily: 'Orbitron' }).setOrigin(0.5);
+    const bonusText = this.scene.add.text(0, -20, `Wave Bonus: ${stats.bonus}`, { fontSize: '24px', color: '#ffff00', fontFamily: 'Orbitron' }).setOrigin(0.5);
+
+    intermissionContainer.add([background, titleText, accuracyText, timeBonusText, bonusText]);
+
+    if (canRefillLives) {
+      const refillText = this.scene.add.text(0, 40, 'Refill Lives? (Y/N)', { fontSize: '20px', color: '#ffaa00', fontFamily: 'Orbitron' }).setOrigin(0.5);
+      intermissionContainer.add(refillText);
+    }
+
+    const continueText = this.scene.add.text(0, 80, 'Press SPACE to continue', { fontSize: '18px', color: '#cccccc', fontFamily: 'Orbitron' }).setOrigin(0.5);
+    intermissionContainer.add(continueText);
+
+    intermissionContainer.setDepth(20);
+
+    // Store reference for cleanup
+    this.scene.data.set('intermission', intermissionContainer);
+  }
+
+  showWaveIndicators(config: WaveConfiguration) {
+    // Show wave-specific UI elements like difficulty indicators, special rules
+    const indicatorsContainer = this.scene.add.container(50, 50);
+
+    // Wave name
+    const waveNameText = this.scene.add.text(0, 0, config.name, { fontSize: '20px', color: '#ffffff', fontFamily: 'Orbitron' });
+    indicatorsContainer.add(waveNameText);
+
+    // Difficulty indicator
+    const difficultyText = this.scene.add.text(0, 30, `Difficulty: ${config.difficultyMultiplier.toFixed(1)}x`, { fontSize: '16px', color: '#ffaa00', fontFamily: 'Orbitron' });
+    indicatorsContainer.add(difficultyText);
+
+    // Special rules indicators
+    if (config.specialRules && config.specialRules.length > 0) {
+      config.specialRules.forEach((rule, index) => {
+        const ruleText = this.scene.add.text(0, 60 + index * 20, `${rule.type}`, { fontSize: '14px', color: '#ff6666', fontFamily: 'Orbitron' });
+        indicatorsContainer.add(ruleText);
+      });
+    }
+
+    indicatorsContainer.setDepth(10);
+
+    // Store reference for cleanup
+    this.scene.data.set('waveIndicators', indicatorsContainer);
+  }
 }
