@@ -215,6 +215,7 @@ export class GameMechanics implements IGameMechanics {
   explodeGunship() {
     this.createExplosion(GT_X, GT_Y, -1);
     this.uiManager.gunship.setVisible(false);
+    this.uiManager.gunship.setActive(false);
   }
 
   createExplosion(x: number, y: number, timeTaken: number) {

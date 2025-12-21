@@ -122,6 +122,7 @@ export class InputHandler implements IInputHandler {
       this.gameMechanics.loseLife(this.uiManager);
       this.uiManager.showFeedback(`Overheated!! Correct sequence was: ${correct}`, '#ffffff', INPUT_Y);
       this.uiManager.showDeltaText(delta, this.uiManager.gunship.x + 130, this.uiManager.gunship.y);
+      this.scene.time.delayedCall(INCORRECT_FEEDBACK_DELAY_MS, this.nextPuzzle, [], this);
     }
 
     const waveMultiplier = this.waveManager.waveConfig.difficultyMultiplier;
@@ -258,8 +259,12 @@ export class InputHandler implements IInputHandler {
 
   private completeGame() {
     // Implementation for completing the game
+    this.soundManager.sessionEndSound.play();
     this.scene.scene.start('SummaryScene', {
-      // Pass wave data
+      deltas: this.puzzleManager.deltas,
+      presented: this.puzzleManager.puzzles.slice(0, this.puzzleManager.currentIndex),
+      times: this.puzzleManager.times,
+      correctness: this.puzzleManager.correctness
     });
   }
 }

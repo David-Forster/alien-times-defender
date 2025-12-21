@@ -105,6 +105,18 @@ export class WaveManager implements IWaveManager {
   }
 }
 
+export const SINGLE_WAVE_CONFIG: WaveConfiguration[] = [
+  {
+    id: 'single-wave',
+    name: 'Classic Mode',
+    puzzleCount: 10,
+    timeLimit: 25,
+    difficultyMultiplier: 1.0,
+    enemySpeedMultiplier: 1.0,
+    bombSpawnRate: 0.5
+  }
+];
+
 export const DEFAULT_WAVE_CONFIGS: WaveConfiguration[] = [
   {
     id: 'wave1',

@@ -9,7 +9,7 @@ import { SoundManager } from '../managers/SoundManager';
 import { UIManager } from '../managers/UIManager';
 import { GameMechanics } from '../managers/GameMechanics';
 import { InputHandler } from '../managers/InputHandler';
-import { WaveManager, DEFAULT_WAVE_CONFIGS } from '../managers/WaveManager';
+import { WaveManager, SINGLE_WAVE_CONFIG } from '../managers/WaveManager';
 import { ScoringSystem } from '../managers/ScoringSystem';
 import { HighScoreManager } from '../managers/HighScoreManager';
 import { getRandomStarfieldPath } from '../utils/starfieldSelector';
@@ -80,7 +80,7 @@ export default class PlayScene extends Phaser.Scene {
 
     // Create wave and scoring systems
     const scoringSystem = new ScoringSystem();
-    const waveManager = new WaveManager(DEFAULT_WAVE_CONFIGS, scoringSystem);
+    const waveManager = new WaveManager(SINGLE_WAVE_CONFIG, scoringSystem);
     const highScoreManager = new HighScoreManager();
     this.highScoreManager = highScoreManager;
 
