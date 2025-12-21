@@ -3,24 +3,38 @@ import { IUIManager } from '../interfaces/IUIManager';
 import { IGameMechanics } from '../interfaces/IGameMechanics';
 import { IInputHandler } from '../interfaces/IInputHandler';
 import { SoundManager } from './SoundManager';
+import { WaveConfiguration } from '../interfaces/IWaveTypes';
+import { IScoringSystem } from './ScoringSystem';
 import { GT_X, GT_Y, MISSILE_SPEED, EXPLOSION_INSTANT_DURATION, EXPLOSION_INSTANT_PARTICLES, EXPLOSION_INSTANT_COLOR, EXPLOSION_VERY_FAST_DURATION, EXPLOSION_VERY_FAST_PARTICLES, EXPLOSION_VERY_FAST_COLOR, EXPLOSION_FAST_DURATION, EXPLOSION_FAST_PARTICLES, EXPLOSION_FAST_COLOR, EXPLOSION_MEDIUM_DURATION, EXPLOSION_MEDIUM_PARTICLES, EXPLOSION_MEDIUM_COLOR, EXPLOSION_SLOW_DURATION, EXPLOSION_SLOW_PARTICLES, EXPLOSION_SLOW_COLOR, OVERHEAT_DURATION, OVERHEAT_PARTICLES, OVERHEAT_COLOR, COLLISION_DURATION, COLLISION_PARTICLES, COLLISION_COLOR, LIVES_COUNT } from '../constants';
 import { testMode } from '../utils/testMode';
 
 const BOMB_SPEED = 0.25 * MISSILE_SPEED;
 
 export class GameMechanics implements IGameMechanics {
-   scene: Phaser.Scene;
-    uiManager: IUIManager;
-    soundManager: SoundManager;
-    inputHandler: IInputHandler | undefined; // To avoid circular import
-   missiles!: Phaser.Physics.Arcade.Group;
-   bombs!: Phaser.Physics.Arcade.Group;
-   lives: number;
-   lastTimeTaken: number;
-   hitThisFrame: boolean = false;
-   onGameOver?: (deltas: number[], presented: any[], times: number[], correctness: boolean[]) => void;
+    scene: Phaser.Scene;
+     uiManager: IUIManager;
+     soundManager: SoundManager;
+     inputHandler: IInputHandler | undefined; // To avoid circular import
+    missiles!: Phaser.Physics.Arcade.Group;
+    bombs!: Phaser.Physics.Arcade.Group;
+    lives: number;
+    lastTimeTaken: number;
+    hitThisFrame: boolean = false;
+    onGameOver?: (deltas: number[], presented: any[], times: number[], correctness: boolean[]) => void;
+    waveConfig?: WaveConfiguration;
+    scoringSystem?: IScoringSystem;
+    onWaveComplete?: (waveNumber: number, score: number) => void;
+    onGameComplete?: (finalScore: number, wavesCompleted: number) => void;
 
-   constructor(scene: Phaser.Scene, uiManager: IUIManager, soundManager: SoundManager, inputHandler?: IInputHandler, onGameOver?: (deltas: number[], presented: any[], times: number[], correctness: boolean[]) => void) {
+    // Wave-specific state
+    private bombDropTimer?: Phaser.Time.TimerEvent;
+    private bombStormActive: boolean = false;
+    private bombStormEndTime: number = 0;
+    private movingTargetsActive: boolean = false;
+    private consecutiveCorrect: number = 0;
+    private comboRequiredCount: number = 0;
+
+   constructor(scene: Phaser.Scene, uiManager: IUIManager, soundManager: SoundManager, inputHandler?: IInputHandler, onGameOver?: (deltas: number[], presented: any[], times: number[], correctness: boolean[]) => void, waveConfig?: WaveConfiguration, scoringSystem?: IScoringSystem, onWaveComplete?: (waveNumber: number, score: number) => void, onGameComplete?: (finalScore: number, wavesCompleted: number) => void) {
      this.scene = scene;
      this.uiManager = uiManager;
      this.soundManager = soundManager;
@@ -28,6 +42,10 @@ export class GameMechanics implements IGameMechanics {
      this.lives = LIVES_COUNT;
      this.lastTimeTaken = 0;
      this.onGameOver = onGameOver;
+     this.waveConfig = waveConfig;
+     this.scoringSystem = scoringSystem;
+     this.onWaveComplete = onWaveComplete;
+     this.onGameComplete = onGameComplete;
    }
 
   createMissiles() {
@@ -255,13 +273,163 @@ export class GameMechanics implements IGameMechanics {
     this.bombs.clear(true, true);
   }
 
+  private updateSpecialRules() {
+    if (!this.waveConfig?.specialRules) return;
+
+    const currentTime = this.scene.time.now;
+
+    // Handle special rules
+    for (const rule of this.waveConfig.specialRules) {
+      switch (rule.type) {
+        case 'bombStorm':
+          this.handleBombStorm(rule, currentTime);
+          break;
+        case 'timePressure':
+          this.handleTimePressure(rule);
+          break;
+        case 'movingTargets':
+          // Moving targets handled in update()
+          break;
+        case 'comboRequired':
+          // Combo logic handled in onAnswerSubmitted
+          break;
+      }
+    }
+  }
+
+  private handleBombStorm(rule: any, currentTime: number) {
+    const { interval, duration } = rule.parameters;
+    if (currentTime % (interval * 1000) < 100) { // Check every interval seconds
+      this.bombStormActive = true;
+      this.bombStormEndTime = currentTime + duration * 1000;
+    }
+
+    if (this.bombStormActive && currentTime > this.bombStormEndTime) {
+      this.bombStormActive = false;
+    }
+  }
+
+  private handleTimePressure(rule: any) {
+    // Time pressure warning logic - placeholder for future UI integration
+    // The warningAt parameter indicates when to show pressure warnings
+    const { warningAt } = rule.parameters;
+    // This would integrate with the timer system to show warnings
+    // For now, this is a placeholder
+  }
+
+  private updateMovingTargets() {
+    if (!this.waveConfig?.specialRules) return;
+
+    const movingRule = this.waveConfig.specialRules.find(r => r.type === 'movingTargets');
+    if (!movingRule) return;
+
+    const { speed } = movingRule.parameters;
+    // Simple horizontal movement for moving targets
+    const puzzleShip = this.uiManager.puzzleShip;
+    if (puzzleShip) {
+      puzzleShip.x += speed * 0.01; // Adjust movement speed
+      // Keep within bounds
+      if (puzzleShip.x > this.scene.cameras.main.width - 50) {
+        puzzleShip.x = this.scene.cameras.main.width - 50;
+      } else if (puzzleShip.x < 50) {
+        puzzleShip.x = 50;
+      }
+    }
+  }
+
+  // Method to start wave-specific bomb dropping
+  startWaveBombDropping() {
+    if (!this.waveConfig) return;
+
+    this.stopWaveBombDropping(); // Clear any existing timer
+
+    const baseInterval = 2000; // 2 seconds base
+    const rateMultiplier = this.waveConfig.bombSpawnRate || 1.0;
+    const interval = baseInterval / rateMultiplier;
+
+    this.bombDropTimer = this.scene.time.addEvent({
+      delay: interval,
+      callback: this.dropBombs,
+      callbackScope: this,
+      loop: true
+    });
+  }
+
+  stopWaveBombDropping() {
+    if (this.bombDropTimer) {
+      this.bombDropTimer.remove();
+      this.bombDropTimer = null;
+    }
+  }
+
+  private dropBombs() {
+    if (!this.uiManager.puzzleShip) return;
+
+    let numBombs = Phaser.Math.Between(1, 3);
+    const currentRate = this.bombStormActive ? 2.0 : 1.0; // Double rate during storm
+    numBombs = Math.floor(numBombs * currentRate);
+
+    for (let i = 0; i < numBombs; i++) {
+      this.launchBomb(this.uiManager.puzzleShip.x + Phaser.Math.Between(-20, 20), this.uiManager.puzzleShip.y);
+    }
+  }
+
+  // Method to handle answer submission for combo tracking
+  onAnswerSubmitted(correct: boolean) {
+    if (correct) {
+      this.consecutiveCorrect++;
+    } else {
+      this.consecutiveCorrect = 0;
+    }
+
+    // Check combo required
+    if (this.waveConfig?.specialRules) {
+      const comboRule = this.waveConfig.specialRules.find(r => r.type === 'comboRequired');
+      if (comboRule) {
+        this.comboRequiredCount = comboRule.parameters.required;
+        // Logic for combo requirement would be handled in InputHandler
+      }
+    }
+  }
+
+  // Method to check if combo requirement is met
+  isComboMet(): boolean {
+    if (!this.waveConfig?.specialRules) return true;
+
+    const comboRule = this.waveConfig.specialRules.find(r => r.type === 'comboRequired');
+    if (!comboRule) return true;
+
+    return this.consecutiveCorrect >= comboRule.parameters.required;
+  }
+
+  // Method to activate moving targets
+  activateMovingTargets() {
+    this.movingTargetsActive = true;
+  }
+
+  // Method to deactivate moving targets
+  deactivateMovingTargets() {
+    this.movingTargetsActive = false;
+  }
+
   update() {
     this.hitThisFrame = false;
-    // Handle swooping puzzleShip
+
+    // Handle wave-specific special rules
+    this.updateSpecialRules();
+
+    // Handle swooping puzzleShip with wave speed multiplier
     if (this.uiManager.isSwooping && this.uiManager.puzzleShip && this.uiManager.puzzleShip.body) {
       const angle = Phaser.Math.Angle.Between(this.uiManager.puzzleShip.x, this.uiManager.puzzleShip.y, this.uiManager.gunship.x, this.uiManager.gunship.y);
-      const speed = 200; // Adjust speed as needed
+      const baseSpeed = 200; // Adjust speed as needed
+      const speedMultiplier = this.waveConfig?.enemySpeedMultiplier || 1.0;
+      const speed = baseSpeed * speedMultiplier;
       (this.uiManager.puzzleShip.body as Phaser.Physics.Arcade.Body).setVelocity(Math.cos(angle) * speed, Math.sin(angle) * speed);
+    }
+
+    // Handle moving targets special rule
+    if (this.movingTargetsActive && this.uiManager.puzzleShip && this.uiManager.puzzleShip.body) {
+      this.updateMovingTargets();
     }
 
     // Check for gunship missile collision with puzzleShip forcefield
