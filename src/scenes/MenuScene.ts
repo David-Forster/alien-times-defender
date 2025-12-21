@@ -34,7 +34,7 @@ export default class MenuScene extends Phaser.Scene {
 
      const uiManager = new MenuUIManager(this, {
        onSetActivePlayer: (name: string) => { setActivePlayer(name); this.scene.restart(); },
-       onStartGame: () => this.scene.start('PlayScene'),
+       onStartGame: (mode: 'single' | 'multi') => this.scene.start('PlayScene', { gameMode: mode }),
        onAddPlayer: () => dialogManager.showAddPlayerDialog(
          (name: string) => {
            if (addPlayer(name)) {

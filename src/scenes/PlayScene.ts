@@ -9,7 +9,7 @@ import { SoundManager } from '../managers/SoundManager';
 import { UIManager } from '../managers/UIManager';
 import { GameMechanics } from '../managers/GameMechanics';
 import { InputHandler } from '../managers/InputHandler';
-import { WaveManager, SINGLE_WAVE_CONFIG } from '../managers/WaveManager';
+import { WaveManager, SINGLE_WAVE_CONFIG, DEFAULT_WAVE_CONFIGS } from '../managers/WaveManager';
 import { ScoringSystem } from '../managers/ScoringSystem';
 import { HighScoreManager } from '../managers/HighScoreManager';
 import { getRandomStarfieldPath } from '../utils/starfieldSelector';
@@ -56,12 +56,16 @@ export default class PlayScene extends Phaser.Scene {
     this.soundManager.preload();
   }
 
-  create() {
+  create(data?: { gameMode?: 'single' | 'multi' }) {
     const player = getActivePlayer();
     if (!player) {
       this.scene.start('MenuScene');
       return;
     }
+
+    // Determine wave configuration based on game mode
+    const gameMode = data?.gameMode || 'single';
+    const waveConfigs = gameMode === 'multi' ? DEFAULT_WAVE_CONFIGS : SINGLE_WAVE_CONFIG;
 
     this.stars = this.add.blitter(0, 0, 'starfield');
     this.starfieldHeight = this.textures.get('starfield').getSourceImage().height;
@@ -80,7 +84,7 @@ export default class PlayScene extends Phaser.Scene {
 
     // Create wave and scoring systems
     const scoringSystem = new ScoringSystem();
-    const waveManager = new WaveManager(SINGLE_WAVE_CONFIG, scoringSystem);
+    const waveManager = new WaveManager(waveConfigs, scoringSystem);
     const highScoreManager = new HighScoreManager();
     this.highScoreManager = highScoreManager;
 

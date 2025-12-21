@@ -12,7 +12,7 @@ export interface IPlayerData {
 export class MenuUIManager implements IUIManager {
   private scene: Phaser.Scene;
   private onSetActivePlayer: (name: string) => void;
-  private onStartGame: () => void;
+  private onStartGame: (mode: 'single' | 'multi') => void;
   private onAddPlayer: () => void;
   private onShowAbout: () => void;
   private onShowManage: () => void;
@@ -23,8 +23,9 @@ export class MenuUIManager implements IUIManager {
   private maxVisible = 5;
   private buttonHeight = 70;
   private containerY = 145;
+  private selectedMode: 'single' | 'multi' = 'single';
 
-  constructor(scene: Phaser.Scene, callbacks: { onSetActivePlayer: (name: string) => void; onStartGame: () => void; onAddPlayer: () => void; onShowAbout: () => void; onShowManage: () => void }) {
+  constructor(scene: Phaser.Scene, callbacks: { onSetActivePlayer: (name: string) => void; onStartGame: (mode: 'single' | 'multi') => void; onAddPlayer: () => void; onShowAbout: () => void; onShowManage: () => void }) {
     this.scene = scene;
     this.onSetActivePlayer = callbacks.onSetActivePlayer;
     this.onStartGame = callbacks.onStartGame;
@@ -93,13 +94,31 @@ export class MenuUIManager implements IUIManager {
         fontSize: '20px', color: mastery.masteryScore >= 90 ? '#00ff00' : '#ffff00', fontFamily: 'Orbitron'
       }).setOrigin(0.5);
 
+      // Mode selection
+      this.scene.add.text(400, 460, 'Game Mode:', { fontSize: '18px', color: '#ffffff', fontFamily: 'Orbitron' }).setOrigin(0.5);
+
+      const singleWaveBtn = this.scene.add.text(300, 485, 'Classic Mode', { fontSize: '20px', color: '#ffffff', backgroundColor: this.selectedMode === 'single' ? '#006600' : '#333333', padding: { x: 15, y: 8 }, fontFamily: 'Orbitron' })
+        .setOrigin(0.5).setInteractive()
+        .on('pointerover', () => singleWaveBtn.setStyle({ backgroundColor: '#00aa00' }))
+        .on('pointerout', () => singleWaveBtn.setStyle({ backgroundColor: this.selectedMode === 'single' ? '#006600' : '#333333' }))
+        .on('pointerdown', () => this.selectMode('single'));
+
+      const multiWaveBtn = this.scene.add.text(500, 485, 'Wave Challenge', { fontSize: '20px', color: '#ffffff', backgroundColor: this.selectedMode === 'multi' ? '#006600' : '#333333', padding: { x: 15, y: 8 }, fontFamily: 'Orbitron' })
+        .setOrigin(0.5).setInteractive()
+        .on('pointerover', () => multiWaveBtn.setStyle({ backgroundColor: '#00aa00' }))
+        .on('pointerout', () => multiWaveBtn.setStyle({ backgroundColor: this.selectedMode === 'multi' ? '#006600' : '#333333' }))
+        .on('pointerdown', () => this.selectMode('multi'));
+
+      this.focusableElements.push({ obj: singleWaveBtn, type: 'mode', action: () => this.selectMode('single'), originalColor: this.selectedMode === 'single' ? '#006600' : '#333333' });
+      this.focusableElements.push({ obj: multiWaveBtn, type: 'mode', action: () => this.selectMode('multi'), originalColor: this.selectedMode === 'multi' ? '#006600' : '#333333' });
+
       const startButton = this.scene.add.text(550, 525, 'Start Game', { fontSize: '28px', color: '#ffffff', backgroundColor: '#006600', padding: { x: 20, y: 10 }, fontFamily: 'Orbitron' })
         .setOrigin(0.5).setInteractive()
         .on('pointerover', () => startButton.setStyle({ backgroundColor: '#00aa00' }))
         .on('pointerout', () => startButton.setStyle({ backgroundColor: '#006600' }))
-        .on('pointerdown', () => this.onStartGame());
+        .on('pointerdown', () => this.onStartGame(this.selectedMode));
 
-      this.focusableElements.push({ obj: startButton, type: 'start', action: () => this.onStartGame(), originalColor: '#006600' });
+      this.focusableElements.push({ obj: startButton, type: 'start', action: () => this.onStartGame(this.selectedMode), originalColor: '#006600' });
     } else {
       this.scene.add.text(400, 425, 'Create or select a player to begin', { fontSize: '18px', color: '#aaaaaa', fontFamily: 'Orbitron' }).setOrigin(0.5);
     }
@@ -196,6 +215,20 @@ export class MenuUIManager implements IUIManager {
   setScrollOffset(offset: number): void {
     this.scrollOffset = offset;
     this.updatePlayerButtons();
+  }
+
+  private selectMode(mode: 'single' | 'multi') {
+    this.selectedMode = mode;
+    // Update button styles by finding and updating the mode buttons
+    this.focusableElements.forEach(element => {
+      if (element.type === 'mode') {
+        const textObj = element.obj as Phaser.GameObjects.Text;
+        const isSelected = (textObj.text.includes('Classic') && mode === 'single') ||
+                          (textObj.text.includes('Wave') && mode === 'multi');
+        textObj.setStyle({ backgroundColor: isSelected ? '#006600' : '#333333' });
+        element.originalColor = isSelected ? '#006600' : '#333333';
+      }
+    });
   }
 
   updateButtons(): void {
