@@ -4,12 +4,20 @@ import { getActivePlayer } from '../utils/player';
 import { CompetencyChartRenderer } from '../utils/CompetencyChartRenderer';
 import { KeyboardNavigation, FocusableElement } from '../utils/KeyboardNavigation';
 import { StorageService } from './StorageService';
+import { HighScoreManager } from '../managers/HighScoreManager';
+
+import { ScoreBreakdown } from '../interfaces/IWaveTypes';
 
 export interface SummaryData {
   deltas: number[];
   presented: Array<{ puzzle: string; rating: number; userRating: number }>;
   times: number[];
   correctness: boolean[];
+  // Multi-wave additions
+  scoreBreakdown?: ScoreBreakdown;
+  wavesCompleted?: number;
+  totalWaves?: number;
+  isMultiWave?: boolean;
 }
 
 export interface ProcessedSummaryData {
@@ -20,11 +28,18 @@ export interface ProcessedSummaryData {
   highestMastery: number;
   accuracy: string;
   avgTime: string;
+  // Multi-wave additions
+  scoreBreakdown?: ScoreBreakdown;
+  wavesCompleted?: number;
+  totalWaves?: number;
+  isMultiWave?: boolean;
+  highScoreSubmitted?: boolean;
+  isNewHighScore?: boolean;
 }
 
 export class SummarySceneService {
-  processSummaryData(data: SummaryData): ProcessedSummaryData {
-    const { deltas, presented, times, correctness } = data;
+  async processSummaryData(data: SummaryData): Promise<ProcessedSummaryData> {
+    const { deltas, presented, times, correctness, scoreBreakdown, wavesCompleted, totalWaves, isMultiWave } = data;
 
     const player = getActivePlayer();
     if (!player) throw new Error('No active player');
@@ -57,6 +72,24 @@ export class SummarySceneService {
     const accuracy = (correctness.filter(Boolean).length / correctness.length * 100).toFixed(1);
     const avgTime = (times.reduce((a, b) => a + b, 0) / times.length).toFixed(1);
 
+    // Handle high score submission for multi-wave games
+    let highScoreSubmitted = false;
+    let isNewHighScore = false;
+    if (isMultiWave && scoreBreakdown && wavesCompleted !== undefined) {
+      const highScoreManager = new HighScoreManager();
+      const accuracyNum = parseFloat(accuracy);
+      const avgTimeNum = parseFloat(avgTime);
+
+      isNewHighScore = highScoreManager.isNewHighScore(scoreBreakdown.totalScore);
+      highScoreSubmitted = await highScoreManager.submitScore({
+        playerName: player,
+        score: scoreBreakdown.totalScore,
+        wavesCompleted,
+        accuracy: accuracyNum,
+        averageTime: avgTimeNum
+      });
+    }
+
     return {
       player,
       oldMastery,
@@ -64,12 +97,31 @@ export class SummarySceneService {
       masteryDelta,
       highestMastery,
       accuracy,
-      avgTime
+      avgTime,
+      scoreBreakdown,
+      wavesCompleted,
+      totalWaves,
+      isMultiWave,
+      highScoreSubmitted,
+      isNewHighScore
     };
   }
 
   setupSummaryUI(scene: Phaser.Scene, processedData: ProcessedSummaryData, data: SummaryData): { restartButton: Phaser.GameObjects.Text; menuButton: Phaser.GameObjects.Text } {
-    const { player, newMastery, masteryDelta, highestMastery, accuracy, avgTime } = processedData;
+    const {
+      player,
+      newMastery,
+      masteryDelta,
+      highestMastery,
+      accuracy,
+      avgTime,
+      scoreBreakdown,
+      wavesCompleted,
+      totalWaves,
+      isMultiWave,
+      highScoreSubmitted,
+      isNewHighScore
+    } = processedData;
     const { presented, correctness } = data;
 
     // Title
@@ -106,12 +158,63 @@ export class SummarySceneService {
     const renderer = new CompetencyChartRenderer();
     renderer.renderChart(scene, StorageService.getCompetencyTable(player), presented, correctness);
 
+    let yOffset = 380;
+
+    // High Score Notification (if applicable)
+    if (isMultiWave && highScoreSubmitted) {
+      const highScoreText = isNewHighScore ? '🎉 NEW HIGH SCORE! 🎉' : 'High Score Submitted!';
+      scene.add.text(400, yOffset, highScoreText, {
+        fontSize: '28px',
+        color: isNewHighScore ? '#ffff00' : '#00ff00',
+        fontFamily: 'Orbitron',
+        fontStyle: 'bold'
+      }).setOrigin(0.5);
+      yOffset += 40;
+    }
+
+    // Wave Statistics (if multi-wave)
+    if (isMultiWave && scoreBreakdown && wavesCompleted !== undefined && totalWaves !== undefined) {
+      scene.add.text(400, yOffset, `Waves Completed: ${wavesCompleted}/${totalWaves}`, {
+        fontSize: '24px',
+        color: '#ffffff',
+        fontFamily: 'Orbitron'
+      }).setOrigin(0.5);
+      yOffset += 30;
+
+      scene.add.text(400, yOffset, `Final Score: ${scoreBreakdown.totalScore.toLocaleString()}`, {
+        fontSize: '26px',
+        color: '#00ffff',
+        fontFamily: 'Orbitron'
+      }).setOrigin(0.5);
+      yOffset += 35;
+
+      // Show breakdown if there are wave bonuses
+      if (scoreBreakdown.waveBonuses.length > 0) {
+        const totalPuzzleScore = scoreBreakdown.puzzleScores.reduce((sum, score) => sum + score, 0);
+        const totalWaveBonus = scoreBreakdown.waveBonuses.reduce((sum, bonus) => sum + bonus, 0);
+        scene.add.text(400, yOffset, `Puzzle Points: ${totalPuzzleScore.toLocaleString()}`, {
+          fontSize: '20px',
+          color: '#ffffff',
+          fontFamily: 'Orbitron'
+        }).setOrigin(0.5);
+        yOffset += 25;
+        scene.add.text(400, yOffset, `Wave Bonuses: ${totalWaveBonus.toLocaleString()}`, {
+          fontSize: '20px',
+          color: '#ffffff',
+          fontFamily: 'Orbitron'
+        }).setOrigin(0.5);
+        yOffset += 35;
+      }
+    }
+
     // Stats
-    scene.add.text(400, 380, `Accuracy: ${accuracy}%`, { fontSize: '24px', color: '#ffffff', fontFamily: 'Orbitron' });
-    scene.add.text(400, 410, `Average Time: ${avgTime}s`, { fontSize: '24px', color: '#ffffff', fontFamily: 'Orbitron' });
+    scene.add.text(400, yOffset, `Accuracy: ${accuracy}%`, { fontSize: '24px', color: '#ffffff', fontFamily: 'Orbitron' });
+    yOffset += 30;
+    scene.add.text(400, yOffset, `Average Time: ${avgTime}s`, { fontSize: '24px', color: '#ffffff', fontFamily: 'Orbitron' });
+    yOffset += 40;
 
     // Buttons
-    const restartButton = scene.add.text(400, 460, 'Play Again', { fontSize: '24px', color: '#ffffff', backgroundColor: '#006600', padding: { x: 20, y: 10 }, fontFamily: 'Orbitron' })
+    const restartButton = scene.add.text(400, yOffset, 'Play Again', { fontSize: '24px', color: '#ffffff', backgroundColor: '#006600', padding: { x: 20, y: 10 }, fontFamily: 'Orbitron' })
       .setOrigin(0.5).setInteractive()
       .on('pointerover', () => restartButton.setStyle({ backgroundColor: '#00aa00' }))
       .on('pointerout', () => restartButton.setStyle({ backgroundColor: '#006600' }))
@@ -119,7 +222,7 @@ export class SummarySceneService {
         scene.scene.start('PlayScene');
       });
 
-    const menuButton = scene.add.text(400, 520, 'Back to Menu', { fontSize: '24px', color: '#ffffff', backgroundColor: '#006600', padding: { x: 20, y: 10 }, fontFamily: 'Orbitron' })
+    const menuButton = scene.add.text(400, yOffset + 60, 'Back to Menu', { fontSize: '24px', color: '#ffffff', backgroundColor: '#006600', padding: { x: 20, y: 10 }, fontFamily: 'Orbitron' })
       .setOrigin(0.5).setInteractive()
       .on('pointerover', () => menuButton.setStyle({ backgroundColor: '#00aa00' }))
       .on('pointerout', () => menuButton.setStyle({ backgroundColor: '#006600' }))

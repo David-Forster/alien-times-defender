@@ -16,7 +16,7 @@ export default class SummaryScene extends Phaser.Scene {
      this.load.image('starfield', path);
    }
 
-   create(data: SummaryData) {
+   async create(data: SummaryData) {
      const player = getActivePlayer();
      if (!player) throw new Error('No active player');
 
@@ -26,7 +26,7 @@ export default class SummaryScene extends Phaser.Scene {
      this.stars.create(0, -this.starfieldHeight);
 
      const service = new SummarySceneService();
-     const processedData = service.processSummaryData(data);
+     const processedData = await service.processSummaryData(data);
      service.setupSummaryUI(this, processedData, data);
    }
     update() {
