@@ -40,7 +40,8 @@ export class HighScoreManager implements IHighScoreManager {
   getPlayerBest(playerName: string): HighScoreEntry | null {
     const scores = this.getStoredScores();
     const playerScores = scores.filter(s => s.playerName === playerName);
-    return playerScores.length > 0 ? playerScores[0] : null;
+    if (playerScores.length === 0) return null;
+    return playerScores.sort((a, b) => b.score - a.score)[0];
   }
 
   isNewHighScore(score: number): boolean {
