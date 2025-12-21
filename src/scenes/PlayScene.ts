@@ -22,6 +22,8 @@ export default class PlayScene extends Phaser.Scene {
     inputHandler!: IInputHandler;
     soundManager!: SoundManager;
     highScoreManager!: HighScoreManager;
+    waveManager!: any; // IWaveManager
+    scoringSystem!: any; // IScoringSystem
     stars!: Phaser.GameObjects.Blitter;
     starfieldHeight!: number;
     timerWarningPlayed: boolean;
@@ -64,7 +66,10 @@ export default class PlayScene extends Phaser.Scene {
     }
 
     // Determine wave configuration based on game mode
-    const gameMode = data?.gameMode || 'single';
+    // Check URL parameter for test mode
+    const urlParams = new URLSearchParams(window.location.search);
+    const urlGameMode = urlParams.get('gameMode') as 'single' | 'multi' | null;
+    const gameMode = data?.gameMode || urlGameMode || 'single';
     const waveConfigs = gameMode === 'multi' ? DEFAULT_WAVE_CONFIGS : SINGLE_WAVE_CONFIG;
 
     this.stars = this.add.blitter(0, 0, 'starfield');
@@ -87,6 +92,8 @@ export default class PlayScene extends Phaser.Scene {
     const waveManager = new WaveManager(waveConfigs, scoringSystem);
     const highScoreManager = new HighScoreManager();
     this.highScoreManager = highScoreManager;
+    this.waveManager = waveManager;
+    this.scoringSystem = scoringSystem;
 
     const onGameover = (deltas, presented, times, correctness) =>
       this.scene.start('SummaryScene', { deltas, presented, times, correctness });
@@ -104,6 +111,7 @@ export default class PlayScene extends Phaser.Scene {
     this.warningActive = false;
 
     // Expose game state and functions for testing
+    console.log('Exposing game state, waveManager:', this.waveManager, 'scoringSystem:', this.scoringSystem);
     testMode.exposeGameState({
       player,
       puzzleManager: this.puzzleManager,
@@ -112,6 +120,8 @@ export default class PlayScene extends Phaser.Scene {
       inputHandler: this.inputHandler,
       soundManager: this.soundManager,
       highScoreManager: this.highScoreManager,
+      waveManager: this.waveManager,
+      scoringSystem: this.scoringSystem,
       scene: this
     });
 
