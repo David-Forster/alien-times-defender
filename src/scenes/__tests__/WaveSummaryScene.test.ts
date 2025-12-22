@@ -123,7 +123,7 @@ describe('WaveSummaryScene', () => {
   describe('create', () => {
     beforeEach(() => {
       vi.clearAllMocks();
-      mockService.processWaveSummaryData.mockResolvedValue({
+      (MockService.prototype.processWaveSummaryData as any).mockResolvedValue({
         player: 'Test Player',
         wave: mockWaveConfig,
         oldMastery: { masteryScore: 45.0 },
