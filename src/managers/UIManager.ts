@@ -51,8 +51,8 @@ export class UIManager implements IUIManager {
     this.feedbackManager.createLives();
   }
 
-  createReserveShips() {
-    this.feedbackManager.createReserveShips();
+  createReserveShips(count: number) {
+    this.feedbackManager.createReserveShips(count);
   }
 
   presentPuzzle(puzzle: string, gameMechanics: IGameMechanics, initialX: number = 400, initialY: number = 100, initialScale: number = 0.5, initialFontSize: string = '48px') {

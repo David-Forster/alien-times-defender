@@ -85,7 +85,7 @@ export default class PlayScene extends Phaser.Scene {
     this.uiManager.createGunship();
     this.uiManager.createProgress();
     this.uiManager.createLives();
-    this.uiManager.createReserveShips();
+    this.uiManager.createReserveShips(gameMode === 'single' ? GAME_LENGTH : waveConfigs[0].puzzleCount);
 
     // Create wave and scoring systems
     const scoringSystem = new ScoringSystem();

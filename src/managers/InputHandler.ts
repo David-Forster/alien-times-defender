@@ -305,6 +305,8 @@ export class InputHandler implements IInputHandler {
     // Reset wave counters
     this.waveCorrectAnswers = 0;
     this.waveTotalAnswers = 0;
+    // Recreate reserve ships for the new wave
+    (this.scene as any).uiManager.createReserveShips(this.waveManager.waveConfig.puzzleCount);
     // Implementation for starting next wave
     this.presentPuzzle();
   }

@@ -131,6 +131,9 @@ const mockScene = {
       on: vi.fn(),
       setStyle: vi.fn()
     }))
+  },
+  uiManager: {
+    createReserveShips: vi.fn()
   }
 };
 

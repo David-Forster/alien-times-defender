@@ -30,8 +30,12 @@ export class FeedbackManager {
     }
   }
 
-  createReserveShips() {
-    for (let i = 0; i <= GAME_LENGTH - 1; i++) {
+  createReserveShips(count: number) {
+    // Clear existing reserve ships
+    this.reserveShips.forEach(ship => ship.destroy());
+    this.reserveShips = [];
+
+    for (let i = 0; i < count; i++) {
       const x = Phaser.Math.Between(100, 700);
       const y = Phaser.Math.Between(50, 100);
       const ship = this.scene.add.sprite(x, y, 'enemy', 0);
