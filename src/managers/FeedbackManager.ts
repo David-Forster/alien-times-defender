@@ -22,8 +22,8 @@ export class FeedbackManager {
     this.progressText = this.scene.add.text(PROGRESS_X, PROGRESS_Y, `1 / ${GAME_LENGTH}`, { fontSize: '24px', color: '#ffffff', fontFamily: 'Orbitron' }).setOrigin(1, 0);
   }
 
-  createLives() {
-    for (let i = 0; i < LIVES_COUNT; i++) {
+  createLives(lives: number) {
+    for (let i = 0; i < lives; i++) {
       const icon = this.scene.add.sprite(50 + i * LIFE_ICON_SPACING, 550, 'ship');
       icon.setScale(1);
       this.lifeIcons.push(icon);

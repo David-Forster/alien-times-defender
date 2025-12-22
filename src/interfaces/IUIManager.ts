@@ -17,7 +17,7 @@ export interface IUIManager {
   createAnimations(): void;
   createGunship(): void;
   createProgress(): void;
-  createLives(): void;
+  createLives(lives: number): void;
   createReserveShips(count: number): void;
   presentPuzzle(puzzle: string, gameMechanics: IGameMechanics, initialX?: number, initialY?: number, initialScale?: number, initialFontSize?: string): void;
   setInputText(text: string): void;

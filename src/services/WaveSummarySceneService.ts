@@ -14,6 +14,7 @@ export interface WaveSummaryData {
   waveBonus?: number;
   currentWaveIndex?: number;
   gameMode?: 'single' | 'multi';
+  lives?: number;
 }
 
 export interface ProcessedWaveSummaryData {

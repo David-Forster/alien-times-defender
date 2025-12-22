@@ -37,7 +37,7 @@ export default class WaveSummaryScene extends Phaser.Scene {
 
       // Auto-transition to next wave after timeout
       this.timeoutTimer = this.time.delayedCall(WAVE_SUMMARY_TIMEOUT_MS, () => {
-        this.scene.start('PlayScene', { currentWaveIndex: this.currentWaveIndex, gameMode: this.gameMode });
+        this.scene.start('PlayScene', { currentWaveIndex: this.currentWaveIndex, gameMode: this.gameMode, lives: data.lives });
       });
     }
 

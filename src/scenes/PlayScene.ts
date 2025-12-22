@@ -57,7 +57,7 @@ export default class PlayScene extends Phaser.Scene {
     this.soundManager = new SoundManager(this);
     this.soundManager.preload();
   }
-create(data?: { gameMode?: 'single' | 'multi'; currentWaveIndex?: number }) {
+create(data?: { gameMode?: 'single' | 'multi'; currentWaveIndex?: number; lives?: number }) {
   const player = getActivePlayer();
   if (!player) {
     this.scene.start('MenuScene');
@@ -83,7 +83,6 @@ create(data?: { gameMode?: 'single' | 'multi'; currentWaveIndex?: number }) {
     this.uiManager.createAnimations();
     this.uiManager.createGunship();
     this.uiManager.createProgress();
-    this.uiManager.createLives();
 
     // Create wave and scoring systems
     const scoringSystem = new ScoringSystem();
@@ -96,7 +95,8 @@ create(data?: { gameMode?: 'single' | 'multi'; currentWaveIndex?: number }) {
 
     const onGameover = (deltas, presented, times, correctness, scoreBreakdown?, wavesCompleted?, totalWaves?, isMultiWave?) =>
       this.scene.start('SummaryScene', { deltas, presented, times, correctness, scoreBreakdown, wavesCompleted, totalWaves, isMultiWave });
-    this.gameMechanics = new GameMechanics(this, this.uiManager, this.soundManager, undefined, onGameover, waveManager.waveConfig, scoringSystem, undefined, undefined, waveManager);
+    this.gameMechanics = new GameMechanics(this, this.uiManager, this.soundManager, undefined, onGameover, waveManager.waveConfig, scoringSystem, undefined, undefined, waveManager, data?.lives);
+    this.uiManager.createLives(this.gameMechanics.lives);
     this.gameMechanics.createMissiles();
     this.gameMechanics.createBombs();
     this.gameMechanics.setupBombGunshipCollision();

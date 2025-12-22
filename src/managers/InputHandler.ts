@@ -325,7 +325,8 @@ export class InputHandler implements IInputHandler {
         correctness: this.waveAnswers.correctness,
         waveBonus: waveBonus,
         currentWaveIndex: this.waveManager.currentWave - 1, // 0-based index
-        gameMode: (this.waveManager as any).gameMode
+        gameMode: (this.waveManager as any).gameMode,
+        lives: this.gameMechanics.lives
       };
 
       this.scene.scene.start('WaveSummaryScene', waveSummaryData);

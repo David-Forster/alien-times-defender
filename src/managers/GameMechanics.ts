@@ -35,12 +35,13 @@ export class GameMechanics implements IGameMechanics {
     private consecutiveCorrect: number = 0;
     private comboRequiredCount: number = 0;
 
-   constructor(scene: Phaser.Scene, uiManager: IUIManager, soundManager: SoundManager, inputHandler?: IInputHandler, onGameOver?: (deltas: number[], presented: any[], times: number[], correctness: boolean[], scoreBreakdown?: any, wavesCompleted?: number, totalWaves?: number, isMultiWave?: boolean) => void, waveConfig?: WaveConfiguration, scoringSystem?: IScoringSystem, onWaveComplete?: (waveNumber: number, score: number) => void, onGameComplete?: (finalScore: number, wavesCompleted: number) => void, waveManager?: any) {
+   constructor(scene: Phaser.Scene, uiManager: IUIManager, soundManager: SoundManager, inputHandler?: IInputHandler, onGameOver?: (deltas: number[], presented: any[], times: number[], correctness: boolean[], scoreBreakdown?: any, wavesCompleted?: number, totalWaves?: number, isMultiWave?: boolean) => void, waveConfig?: WaveConfiguration, scoringSystem?: IScoringSystem, onWaveComplete?: (waveNumber: number, score: number) => void, onGameComplete?: (finalScore: number, wavesCompleted: number) => void, waveManager?: any, initialLives?: number) {
      this.scene = scene;
      this.uiManager = uiManager;
      this.soundManager = soundManager;
      this.inputHandler = inputHandler;
-     this.lives = LIVES_COUNT;
+     this.lives = initialLives !== undefined ? initialLives : LIVES_COUNT;
+     console.log('DMF', this.lives, initialLives)
      this.lastTimeTaken = 0;
      this.onGameOver = onGameOver;
      this.waveConfig = waveConfig;

@@ -47,8 +47,8 @@ export class UIManager implements IUIManager {
     this.feedbackManager.createProgress();
   }
 
-  createLives() {
-    this.feedbackManager.createLives();
+  createLives(lives: number) {
+    this.feedbackManager.createLives(lives);
   }
 
   createReserveShips(count: number) {
