@@ -81,8 +81,10 @@ export class InputHandler implements IInputHandler {
       } else if (event.key === 'Backspace') {
         this.answer = this.answer.slice(0, -1);
         this.uiManager.setInputText(this.answer);
-      } else if (event.key === 'Enter') {
-        this.submitAnswer();
+      } else if (event.key === 'Enter' || event.key === ' ') {
+        if (this.answer.length > 0) {
+          this.submitAnswer();
+        }
       }
     } else if (event.key === ' ') {
       this.gameMechanics.fireGunshipMissile();

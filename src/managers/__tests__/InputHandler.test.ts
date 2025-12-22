@@ -491,7 +491,7 @@ describe('InputHandler', () => {
       expect(mockUIManager.setInputText).not.toHaveBeenCalled();
     });
 
-    it('should process enter when uiManager is activated', () => {
+    it('should process enter when uiManager is activated and answer has digits', () => {
       mockUIManager.isActivated = true;
       inputHandler.answer = '6';
       const submitAnswerSpy = vi.spyOn(inputHandler, 'submitAnswer');
@@ -500,6 +500,17 @@ describe('InputHandler', () => {
       inputHandler.handleKey(event);
 
       expect(submitAnswerSpy).toHaveBeenCalled();
+    });
+
+    it('should not submit answer on enter when answer is empty', () => {
+      mockUIManager.isActivated = true;
+      inputHandler.answer = '';
+      const submitAnswerSpy = vi.spyOn(inputHandler, 'submitAnswer');
+      const event = { key: 'Enter' } as KeyboardEvent;
+
+      inputHandler.handleKey(event);
+
+      expect(submitAnswerSpy).not.toHaveBeenCalled();
     });
 
     it('should ignore enter when uiManager is not activated', () => {
@@ -523,14 +534,43 @@ describe('InputHandler', () => {
       expect(mockSoundManager.gunshipMissileSound.play).toHaveBeenCalled();
     });
 
-    it('should ignore space when uiManager is activated', () => {
+    it('should process space when uiManager is activated and answer has digits', () => {
       mockUIManager.isActivated = true;
+      inputHandler.answer = '6';
+      const submitAnswerSpy = vi.spyOn(inputHandler, 'submitAnswer');
       const event = { key: ' ' } as KeyboardEvent;
 
       inputHandler.handleKey(event);
 
+      expect(submitAnswerSpy).toHaveBeenCalled();
       expect(mockGameMechanics.fireGunshipMissile).not.toHaveBeenCalled();
       expect(mockSoundManager.gunshipMissileSound.play).not.toHaveBeenCalled();
+    });
+
+    it('should not submit answer on space when answer is empty', () => {
+      mockUIManager.isActivated = true;
+      inputHandler.answer = '';
+      const submitAnswerSpy = vi.spyOn(inputHandler, 'submitAnswer');
+      const event = { key: ' ' } as KeyboardEvent;
+
+      inputHandler.handleKey(event);
+
+      expect(submitAnswerSpy).not.toHaveBeenCalled();
+      expect(mockGameMechanics.fireGunshipMissile).not.toHaveBeenCalled();
+      expect(mockSoundManager.gunshipMissileSound.play).not.toHaveBeenCalled();
+    });
+
+    it('should ignore space when uiManager is not activated for input', () => {
+      mockUIManager.isActivated = false;
+      inputHandler.answer = '6';
+      const submitAnswerSpy = vi.spyOn(inputHandler, 'submitAnswer');
+      const event = { key: ' ' } as KeyboardEvent;
+
+      inputHandler.handleKey(event);
+
+      expect(submitAnswerSpy).not.toHaveBeenCalled();
+      expect(mockGameMechanics.fireGunshipMissile).toHaveBeenCalled();
+      expect(mockSoundManager.gunshipMissileSound.play).toHaveBeenCalled();
     });
   });
 });
