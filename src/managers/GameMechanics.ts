@@ -79,6 +79,11 @@ export class GameMechanics implements IGameMechanics {
   }
 
   fireGunshipMissile() {
+    // Check if any gunship missile is currently in-flight
+    if (this.missiles.getChildren().some((m: any) => m.active && m.isGunshipMissile)) {
+      return;
+    }
+
     const missile = this.missiles.get(this.uiManager.gunship.x, this.uiManager.gunship.y);
     if (missile) {
       missile.setActive(true);
@@ -463,6 +468,16 @@ export class GameMechanics implements IGameMechanics {
        this.bombs.getChildren().forEach((bomb: any) => {
          if (bomb.y > this.scene.cameras.main.height) {
            bomb.destroy();
+         }
+       });
+     }
+
+     // Deactivate gunship missiles that have gone off screen
+     if (this.missiles) {
+       this.missiles.getChildren().forEach((missile: any) => {
+         if (missile.active && missile.isGunshipMissile && missile.y < -50) {
+           missile.setActive(false);
+           missile.setVisible(false);
          }
        });
      }

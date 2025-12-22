@@ -221,6 +221,47 @@ describe('GameMechanics', () => {
       expect(gameMechanics.missiles.get).toHaveBeenCalledWith(GT_X, GT_Y);
       // The missile should have isGunshipMissile flag set
     });
+
+    it('should fire missile when no gunship missile is in-flight', () => {
+      // getChildren returns empty array by default, so no missile in-flight
+      gameMechanics.fireGunshipMissile();
+
+      expect(gameMechanics.missiles.get).toHaveBeenCalledWith(GT_X, GT_Y);
+    });
+
+    it('should not fire additional missile when one is already in-flight', () => {
+      // First, fire a missile
+      gameMechanics.fireGunshipMissile();
+      expect(gameMechanics.missiles.get).toHaveBeenCalledTimes(1);
+
+      // Now mock that there's an active gunship missile
+      vi.mocked(gameMechanics.missiles.getChildren).mockReturnValue([
+        { active: true, isGunshipMissile: true, x: 200, y: 300, destroy: vi.fn() } as any
+      ]);
+
+      // Try to fire again - should not fire
+      gameMechanics.fireGunshipMissile();
+
+      // get should still have been called only once
+      expect(gameMechanics.missiles.get).toHaveBeenCalledTimes(1);
+    });
+
+    it('should fire missile after previous one is destroyed', () => {
+      // First, fire a missile
+      gameMechanics.fireGunshipMissile();
+      expect(gameMechanics.missiles.get).toHaveBeenCalledTimes(1);
+
+      // Now mock that the previous gunship missile has been destroyed (inactive and invisible)
+      vi.mocked(gameMechanics.missiles.getChildren).mockReturnValue([
+        { active: false, visible: false, isGunshipMissile: true, x: 200, y: 300, destroy: vi.fn() } as any
+      ]);
+
+      // Fire again - should fire a new missile
+      gameMechanics.fireGunshipMissile();
+
+      // get should have been called twice
+      expect(gameMechanics.missiles.get).toHaveBeenCalledTimes(2);
+    });
   });
 
   describe('launchBomb', () => {
