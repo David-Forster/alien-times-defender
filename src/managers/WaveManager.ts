@@ -61,13 +61,15 @@ export class WaveManager implements IWaveManager {
   private currentWaveIndex: number;
   puzzlesCompletedInWave: number;
   private scoringSystem: IScoringSystem;
+  private gameMode: 'single' | 'multi';
 
-  constructor(waveConfigs: WaveConfiguration[], scoringSystem: IScoringSystem) {
-    console.log('WaveManager constructor called with configs:', waveConfigs);
+  constructor(waveConfigs: WaveConfiguration[], scoringSystem: IScoringSystem, initialWaveIndex: number = 0, gameMode: 'single' | 'multi' = 'single') {
+    console.log('WaveManager constructor called with configs:', waveConfigs, 'initialWaveIndex:', initialWaveIndex, 'gameMode:', gameMode);
     this.waveConfigs = waveConfigs;
     this.scoringSystem = scoringSystem;
-    this.currentWaveIndex = 0;
+    this.currentWaveIndex = initialWaveIndex;
     this.puzzlesCompletedInWave = 0;
+    this.gameMode = gameMode;
   }
 
   get currentWave(): number {

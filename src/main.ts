@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import MenuScene from './scenes/MenuScene';
 import PlayScene from './scenes/PlayScene';
 import SummaryScene from './scenes/SummaryScene';
+import WaveSummaryScene from './scenes/WaveSummaryScene';
 import ManagePlayersScene from './scenes/ManagePlayersScene';
 import { testMode } from './utils/testMode';
 
@@ -17,7 +18,7 @@ const config: Phaser.Types.Core.GameConfig = {
     mode: Phaser.Scale.FIT,
     autoCenter: Phaser.Scale.CENTER_BOTH
   },
-  scene: [MenuScene, PlayScene, SummaryScene, ManagePlayersScene],
+  scene: [MenuScene, PlayScene, SummaryScene, WaveSummaryScene, ManagePlayersScene],
   physics: {
     default: 'arcade',
     arcade: {

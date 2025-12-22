@@ -261,6 +261,9 @@ export const WAVE_BONUS_BASE = 500; // waveNumber * WAVE_BONUS_BASE * accuracy +
 export const MAX_HIGH_SCORES = 10;
 export const HIGH_SCORE_STORAGE_KEY = 'mathMaster_highScores';
 
+// Wave summary constants
+export const WAVE_SUMMARY_TIMEOUT_MS = 5000; // 5 seconds
+
 // Default wave configurations
 export const DEFAULT_WAVE_CONFIGS: WaveConfiguration[] = [
   {

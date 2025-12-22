@@ -355,22 +355,39 @@ describe('InputHandler', () => {
       expect(mockUIManager.showWaveComplete).toHaveBeenCalledWith(1, 500);
     });
 
-    it('should start next wave when nextWave returns true', () => {
+    it('should transition to WaveSummaryScene when there are more waves', () => {
+      mockWaveManager.hasMoreWaves = vi.fn().mockReturnValue(true);
       mockWaveManager.nextWave = vi.fn().mockReturnValue(true);
-      const startNextWaveSpy = vi.spyOn(inputHandler as any, 'startNextWave');
+      (inputHandler as any).waveAnswers = {
+        deltas: [5],
+        presented: [{ puzzle: '2 x 3', rating: 1, userRating: 10 }],
+        times: [2.5],
+        correctness: [true]
+      };
 
       (inputHandler as any).completeWave();
 
+      expect(mockWaveManager.hasMoreWaves).toHaveBeenCalled();
       expect(mockWaveManager.nextWave).toHaveBeenCalled();
-      expect(startNextWaveSpy).toHaveBeenCalled();
+      expect(mockScene.scene.start).toHaveBeenCalledWith('WaveSummaryScene', {
+        wave: mockWaveManager.waveConfig,
+        deltas: [5],
+        presented: [{ puzzle: '2 x 3', rating: 1, userRating: 10 }],
+        times: [2.5],
+        correctness: [true],
+        waveBonus: 500,
+        currentWaveIndex: 0,
+        gameMode: undefined
+      });
     });
 
-    it('should complete game when nextWave returns false', () => {
-      mockWaveManager.nextWave = vi.fn().mockReturnValue(false);
+    it('should complete game when there are no more waves', () => {
+      mockWaveManager.hasMoreWaves = vi.fn().mockReturnValue(false);
       const completeGameSpy = vi.spyOn(inputHandler as any, 'completeGame');
 
       (inputHandler as any).completeWave();
 
+      expect(mockWaveManager.hasMoreWaves).toHaveBeenCalled();
       expect(completeGameSpy).toHaveBeenCalled();
     });
   });

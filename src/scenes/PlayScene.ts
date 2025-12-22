@@ -57,19 +57,18 @@ export default class PlayScene extends Phaser.Scene {
     this.soundManager = new SoundManager(this);
     this.soundManager.preload();
   }
+create(data?: { gameMode?: 'single' | 'multi'; currentWaveIndex?: number }) {
+  const player = getActivePlayer();
+  if (!player) {
+    this.scene.start('MenuScene');
+    return;
+  }
 
-  create(data?: { gameMode?: 'single' | 'multi' }) {
-    const player = getActivePlayer();
-    if (!player) {
-      this.scene.start('MenuScene');
-      return;
-    }
-
-    // Determine wave configuration based on game mode
-    // Check URL parameter for test mode
-    const urlParams = new URLSearchParams(window.location.search);
-    const urlGameMode = urlParams.get('gameMode') as 'single' | 'multi' | null;
-    const gameMode = data?.gameMode || urlGameMode || 'single';
+  // Determine wave configuration based on game mode
+  // Check URL parameter for test mode
+  const urlParams = new URLSearchParams(window.location.search);
+  const urlGameMode = urlParams.get('gameMode') as 'single' | 'multi' | null;
+  const gameMode = data?.gameMode || urlGameMode || 'single';
     const waveConfigs = gameMode === 'multi' ? DEFAULT_WAVE_CONFIGS : SINGLE_WAVE_CONFIG;
 
     this.stars = this.add.blitter(0, 0, 'starfield');
@@ -89,7 +88,7 @@ export default class PlayScene extends Phaser.Scene {
 
     // Create wave and scoring systems
     const scoringSystem = new ScoringSystem();
-    const waveManager = new WaveManager(waveConfigs, scoringSystem);
+    const waveManager = new WaveManager(waveConfigs, scoringSystem, data?.currentWaveIndex || 0, gameMode);
     const highScoreManager = new HighScoreManager();
     this.highScoreManager = highScoreManager;
     this.waveManager = waveManager;

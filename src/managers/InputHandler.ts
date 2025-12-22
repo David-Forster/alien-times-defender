@@ -9,6 +9,7 @@ import { IWaveManager } from './WaveManager';
 import { IScoringSystem } from './ScoringSystem';
 import { IHighScoreManager } from './HighScoreManager';
 import { SummaryData } from '../services/SummarySceneService';
+import { WaveSummaryData } from '../services/WaveSummarySceneService';
 import { ScoreBreakdown } from '../interfaces/IWaveTypes';
 
 export class InputHandler implements IInputHandler {
@@ -26,6 +27,12 @@ export class InputHandler implements IInputHandler {
     keyD: Phaser.Input.Keyboard.Key;
     private waveCorrectAnswers: number;
     private waveTotalAnswers: number;
+    private waveAnswers: {
+        deltas: number[];
+        presented: Array<{ puzzle: string; rating: number; userRating: number }>;
+        times: number[];
+        correctness: boolean[];
+    };
     private isTransitioning: boolean = false;
 
    constructor(scene: Phaser.Scene, puzzleManager: PuzzleManager, uiManager: IUIManager, gameMechanics: IGameMechanics, soundManager: SoundManager, waveManager: IWaveManager, scoringSystem: IScoringSystem, highScoreManager: IHighScoreManager) {
@@ -41,6 +48,12 @@ export class InputHandler implements IInputHandler {
      this.startTime = 0;
      this.waveCorrectAnswers = 0;
      this.waveTotalAnswers = 0;
+     this.waveAnswers = {
+         deltas: [],
+         presented: [],
+         times: [],
+         correctness: []
+     };
    }
 
   setupInput() {
@@ -117,6 +130,12 @@ export class InputHandler implements IInputHandler {
     const delta = this.puzzleManager.updateRating(puzzle.puzzle, isCorrect, timeTaken);
     this.puzzleManager.recordAnswer(puzzle.puzzle, timeTaken, isCorrect);
 
+    // Track wave-specific data
+    this.waveAnswers.deltas.push(delta);
+    this.waveAnswers.presented.push(puzzle);
+    this.waveAnswers.times.push(timeTaken);
+    this.waveAnswers.correctness.push(isCorrect);
+
     this.waveTotalAnswers++;
 
     this.uiManager.stopPuzzleShipTween();
@@ -159,6 +178,12 @@ export class InputHandler implements IInputHandler {
     const puzzle = this.puzzleManager.getCurrentPuzzle();
     const delta = this.puzzleManager.updateRating(puzzle.puzzle, isCorrect, timeTaken);
     this.puzzleManager.recordAnswer(puzzle.puzzle, timeTaken, isCorrect);
+
+    // Track wave-specific data
+    this.waveAnswers.deltas.push(delta);
+    this.waveAnswers.presented.push(puzzle);
+    this.waveAnswers.times.push(timeTaken);
+    this.waveAnswers.correctness.push(isCorrect);
 
     this.waveTotalAnswers++;
     if (isCorrect) this.waveCorrectAnswers++;
@@ -277,6 +302,7 @@ export class InputHandler implements IInputHandler {
 
   private completeWave() {
     const waveNumber = this.waveManager.currentWave;
+    const completedWaveConfig = this.waveManager.waveConfig; // Capture before advancing
     const waveBonus = this.scoringSystem.calculateWaveBonus(
       waveNumber,
       this.calculateWaveAccuracy(),
@@ -285,9 +311,26 @@ export class InputHandler implements IInputHandler {
 
     this.uiManager.showWaveComplete(waveNumber, waveBonus);
 
-    if (this.waveManager.nextWave()) {
-      this.startNextWave();
+    // Check if there are more waves
+    if (this.waveManager.hasMoreWaves()) {
+      // Advance to next wave
+      this.waveManager.nextWave();
+
+      // Transition to WaveSummaryScene with wave data
+      const waveSummaryData: WaveSummaryData = {
+        wave: completedWaveConfig,
+        deltas: this.waveAnswers.deltas,
+        presented: this.waveAnswers.presented,
+        times: this.waveAnswers.times,
+        correctness: this.waveAnswers.correctness,
+        waveBonus: waveBonus,
+        currentWaveIndex: this.waveManager.currentWave - 1, // 0-based index
+        gameMode: (this.waveManager as any).gameMode
+      };
+
+      this.scene.scene.start('WaveSummaryScene', waveSummaryData);
     } else {
+      // No more waves, go to final summary
       this.completeGame();
     }
   }
