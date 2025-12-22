@@ -84,11 +84,11 @@ create(data?: { gameMode?: 'single' | 'multi'; currentWaveIndex?: number }) {
     this.uiManager.createGunship();
     this.uiManager.createProgress();
     this.uiManager.createLives();
-    this.uiManager.createReserveShips(gameMode === 'single' ? GAME_LENGTH : waveConfigs[0].puzzleCount);
 
     // Create wave and scoring systems
     const scoringSystem = new ScoringSystem();
     const waveManager = new WaveManager(waveConfigs, scoringSystem, data?.currentWaveIndex || 0, gameMode);
+    this.uiManager.createReserveShips(gameMode === 'single' ? GAME_LENGTH : waveManager.waveConfig.puzzleCount);
     const highScoreManager = new HighScoreManager();
     this.highScoreManager = highScoreManager;
     this.waveManager = waveManager;
