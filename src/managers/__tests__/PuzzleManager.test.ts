@@ -237,7 +237,7 @@ describe('PuzzleManager', () => {
         const result = puzzleManager.loadData('single', singleWaveConfig);
 
         expect(result).toBe(true);
-        expect(puzzleManager.puzzles).toHaveLength(10);
+        expect(puzzleManager.puzzles).toHaveLength(4);
       });
 
       it('should load sum of all wave puzzle counts for multi-wave mode', () => {

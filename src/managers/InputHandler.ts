@@ -26,6 +26,7 @@ export class InputHandler implements IInputHandler {
     keyD: Phaser.Input.Keyboard.Key;
     private waveCorrectAnswers: number;
     private waveTotalAnswers: number;
+    private isTransitioning: boolean = false;
 
    constructor(scene: Phaser.Scene, puzzleManager: PuzzleManager, uiManager: IUIManager, gameMechanics: IGameMechanics, soundManager: SoundManager, waveManager: IWaveManager, scoringSystem: IScoringSystem, highScoreManager: IHighScoreManager) {
      this.scene = scene;
@@ -43,7 +44,7 @@ export class InputHandler implements IInputHandler {
    }
 
   setupInput() {
-    console.log('InputHandler.setupInput: adding keydown listener');
+    console.log('InputHandler.setupInput: adding keydown listener, isActivated:', this.uiManager.isActivated);
     this.scene.input.keyboard.on('keydown', this.handleKey, this);
     this.keyA = this.scene.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.A);
     this.keyD = this.scene.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.D);
@@ -59,20 +60,20 @@ export class InputHandler implements IInputHandler {
   }
 
   handleKey(event: KeyboardEvent) {
-    console.log('InputHandler.handleKey: key pressed:', event.key, 'current answer length:', this.answer.length);
-    if (event.key >= '0' && event.key <= '9') {
-      this.answer += event.key;
-      this.uiManager.setInputText(this.answer);
-    } else if (event.key === 'Backspace') {
-      this.answer = this.answer.slice(0, -1);
-      this.uiManager.setInputText(this.answer);
-    } else if (event.key === 'Enter') {
-      this.submitAnswer();
-    } else if (event.key === ' ') {
-      if (!this.uiManager.isActivated) {
-        this.gameMechanics.fireGunshipMissile();
-        this.soundManager.gunshipMissileSound.play();
+    console.log('InputHandler.handleKey: key pressed:', event.key, 'current answer length:', this.answer.length, 'isActivated:', this.uiManager.isActivated);
+    if (this.uiManager.isActivated) {
+      if (event.key >= '0' && event.key <= '9') {
+        this.answer += event.key;
+        this.uiManager.setInputText(this.answer);
+      } else if (event.key === 'Backspace') {
+        this.answer = this.answer.slice(0, -1);
+        this.uiManager.setInputText(this.answer);
+      } else if (event.key === 'Enter') {
+        this.submitAnswer();
       }
+    } else if (event.key === ' ') {
+      this.gameMechanics.fireGunshipMissile();
+      this.soundManager.gunshipMissileSound.play();
     }
   }
 
@@ -146,11 +147,6 @@ export class InputHandler implements IInputHandler {
 
     // Increment wave puzzle count
     this.waveManager.incrementPuzzleCount();
-
-    // Check for wave completion and transition
-    if (this.waveManager.isWaveComplete()) {
-      this.completeWave();
-    }
   }
 
   onTimeout() {
@@ -191,6 +187,14 @@ export class InputHandler implements IInputHandler {
 
   nextPuzzle() {
     console.log('InputHandler.nextPuzzle called');
+
+    // Prevent multiple calls during transitions
+    if (this.isTransitioning) {
+      console.log('InputHandler.nextPuzzle: already transitioning, ignoring call');
+      return;
+    }
+    this.isTransitioning = true;
+
     this.uiManager.clearUI(this.soundManager);
     this.gameMechanics.clearMissiles();
     this.gameMechanics.clearBombs();
@@ -205,6 +209,13 @@ export class InputHandler implements IInputHandler {
     } else {
       const progress = this.puzzleManager.getProgress();
       this.uiManager.updateProgress(progress.current, progress.total);
+    }
+
+    // Check for wave completion after animations complete
+    if (this.waveManager.isWaveComplete()) {
+      this.completeWave();
+      this.isTransitioning = false;
+      return;
     }
 
     // Check if game should continue: more puzzles available AND (lives remaining OR more waves available)
@@ -229,6 +240,8 @@ export class InputHandler implements IInputHandler {
       }
       this.scene.scene.start('SummaryScene', data);
     }
+
+    this.isTransitioning = false;
   }
 
   presentPuzzle() {

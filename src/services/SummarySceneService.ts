@@ -51,9 +51,11 @@ export class SummarySceneService {
     // Simulate "before" state
     const oldTable = JSON.parse(JSON.stringify(table));
     data.deltas.forEach((d, i) => {
-      const puzzle = data.presented[i].puzzle;
-      const entry = oldTable.find((e: any) => e.puzzle === puzzle);
-      if (entry) entry.userRating -= d; // reverse delta
+      if (i < data.presented.length) {
+        const puzzle = data.presented[i].puzzle;
+        const entry = oldTable.find((e: any) => e.puzzle === puzzle);
+        if (entry) entry.userRating -= d; // reverse delta
+      }
     });
 
     const oldMastery = calculateMastery(oldTable, history.slice(0, -data.times.length));

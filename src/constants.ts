@@ -123,7 +123,7 @@ export const initialTable = [
 ];
 
 // Game constants
-export const GAME_LENGTH = 10;
+export const GAME_LENGTH = 4;
 export const EARLY_SESSION_THRESHOLD = 3;
 export const TIMER_DELAY_MS = 25000;
 export const TIMER_BAR_WIDTH = 400;

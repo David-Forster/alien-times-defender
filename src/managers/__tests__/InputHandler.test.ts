@@ -41,6 +41,7 @@ vi.mock('../UIManager', () => ({
     this.updateProgress = vi.fn();
     this.showWaveComplete = vi.fn();
     this.presentPuzzle = vi.fn();
+    this.isActivated = true;
     return this;
   })
 }));
@@ -54,6 +55,7 @@ vi.mock('../GameMechanics', () => ({
     this.loseLife = vi.fn();
     this.clearMissiles = vi.fn();
     this.clearBombs = vi.fn();
+    this.fireGunshipMissile = vi.fn();
     return this;
   })
 }));
@@ -64,6 +66,7 @@ vi.mock('../SoundManager', () => ({
     this.incorrectAnswerSound = { play: vi.fn() };
     this.sessionEndSound = { play: vi.fn() };
     this.puzzlePresentationSound = { play: vi.fn() };
+    this.gunshipMissileSound = { play: vi.fn() };
     return this;
   })
 }));
@@ -184,12 +187,30 @@ describe('InputHandler', () => {
       inputHandler.answer = '6';
     });
 
-    it('should check waveManager.isWaveComplete() after incrementing puzzle count', () => {
-      mockWaveManager.isWaveComplete.mockReturnValue(false);
-
+    it('should increment wave puzzle count', () => {
       inputHandler.submitAnswer();
 
       expect(mockWaveManager.incrementPuzzleCount).toHaveBeenCalled();
+    });
+
+    it('should not check wave completion in submitAnswer', () => {
+      inputHandler.submitAnswer();
+
+      expect(mockWaveManager.isWaveComplete).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('nextPuzzle - Wave Completion Logic', () => {
+    beforeEach(() => {
+      mockPuzzleManager.nextPuzzle = vi.fn().mockReturnValue(true);
+      mockGameMechanics.lives = 3;
+    });
+
+    it('should check wave completion after animations complete', () => {
+      mockWaveManager.isWaveComplete.mockReturnValue(false);
+
+      (inputHandler as any).nextPuzzle();
+
       expect(mockWaveManager.isWaveComplete).toHaveBeenCalled();
     });
 
@@ -197,7 +218,7 @@ describe('InputHandler', () => {
       mockWaveManager.isWaveComplete.mockReturnValue(true);
       const completeWaveSpy = vi.spyOn(inputHandler as any, 'completeWave');
 
-      inputHandler.submitAnswer();
+      (inputHandler as any).nextPuzzle();
 
       expect(completeWaveSpy).toHaveBeenCalled();
     });
@@ -206,9 +227,20 @@ describe('InputHandler', () => {
       mockWaveManager.isWaveComplete.mockReturnValue(false);
       const completeWaveSpy = vi.spyOn(inputHandler as any, 'completeWave');
 
-      inputHandler.submitAnswer();
+      (inputHandler as any).nextPuzzle();
 
       expect(completeWaveSpy).not.toHaveBeenCalled();
+    });
+
+    it('should prevent multiple calls during transitions', () => {
+      mockWaveManager.isWaveComplete.mockReturnValue(false);
+      const consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
+
+      (inputHandler as any).isTransitioning = true;
+      (inputHandler as any).nextPuzzle();
+
+      expect(consoleSpy).toHaveBeenCalledWith('InputHandler.nextPuzzle: already transitioning, ignoring call');
+      expect(mockPuzzleManager.nextPuzzle).not.toHaveBeenCalled();
     });
   });
 
@@ -386,6 +418,96 @@ describe('InputHandler', () => {
         totalWaves: 3,
         isMultiWave: true
       });
+    });
+  });
+
+  describe('handleKey', () => {
+    beforeEach(() => {
+      inputHandler.answer = '';
+    });
+
+    it('should process number input when uiManager is activated', () => {
+      mockUIManager.isActivated = true;
+      const event = { key: '5' } as KeyboardEvent;
+
+      inputHandler.handleKey(event);
+
+      expect(inputHandler.answer).toBe('5');
+      expect(mockUIManager.setInputText).toHaveBeenCalledWith('5');
+    });
+
+    it('should ignore number input when uiManager is not activated', () => {
+      mockUIManager.isActivated = false;
+      const event = { key: '5' } as KeyboardEvent;
+
+      inputHandler.handleKey(event);
+
+      expect(inputHandler.answer).toBe('');
+      expect(mockUIManager.setInputText).not.toHaveBeenCalled();
+    });
+
+    it('should process backspace when uiManager is activated', () => {
+      mockUIManager.isActivated = true;
+      inputHandler.answer = '12';
+      const event = { key: 'Backspace' } as KeyboardEvent;
+
+      inputHandler.handleKey(event);
+
+      expect(inputHandler.answer).toBe('1');
+      expect(mockUIManager.setInputText).toHaveBeenCalledWith('1');
+    });
+
+    it('should ignore backspace when uiManager is not activated', () => {
+      mockUIManager.isActivated = false;
+      inputHandler.answer = '12';
+      const event = { key: 'Backspace' } as KeyboardEvent;
+
+      inputHandler.handleKey(event);
+
+      expect(inputHandler.answer).toBe('12');
+      expect(mockUIManager.setInputText).not.toHaveBeenCalled();
+    });
+
+    it('should process enter when uiManager is activated', () => {
+      mockUIManager.isActivated = true;
+      inputHandler.answer = '6';
+      const submitAnswerSpy = vi.spyOn(inputHandler, 'submitAnswer');
+      const event = { key: 'Enter' } as KeyboardEvent;
+
+      inputHandler.handleKey(event);
+
+      expect(submitAnswerSpy).toHaveBeenCalled();
+    });
+
+    it('should ignore enter when uiManager is not activated', () => {
+      mockUIManager.isActivated = false;
+      inputHandler.answer = '6';
+      const submitAnswerSpy = vi.spyOn(inputHandler, 'submitAnswer');
+      const event = { key: 'Enter' } as KeyboardEvent;
+
+      inputHandler.handleKey(event);
+
+      expect(submitAnswerSpy).not.toHaveBeenCalled();
+    });
+
+    it('should process space when uiManager is not activated', () => {
+      mockUIManager.isActivated = false;
+      const event = { key: ' ' } as KeyboardEvent;
+
+      inputHandler.handleKey(event);
+
+      expect(mockGameMechanics.fireGunshipMissile).toHaveBeenCalled();
+      expect(mockSoundManager.gunshipMissileSound.play).toHaveBeenCalled();
+    });
+
+    it('should ignore space when uiManager is activated', () => {
+      mockUIManager.isActivated = true;
+      const event = { key: ' ' } as KeyboardEvent;
+
+      inputHandler.handleKey(event);
+
+      expect(mockGameMechanics.fireGunshipMissile).not.toHaveBeenCalled();
+      expect(mockSoundManager.gunshipMissileSound.play).not.toHaveBeenCalled();
     });
   });
 });

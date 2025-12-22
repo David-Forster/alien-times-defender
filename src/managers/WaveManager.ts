@@ -122,7 +122,7 @@ export const SINGLE_WAVE_CONFIG: WaveConfiguration[] = [
   {
     id: 'single-wave',
     name: 'Classic Mode',
-    puzzleCount: 10,
+    puzzleCount: 4,
     timeLimit: 25,
     difficultyMultiplier: 1.0,
     enemySpeedMultiplier: 1.0,
@@ -134,7 +134,7 @@ export const DEFAULT_WAVE_CONFIGS: WaveConfiguration[] = [
   {
     id: 'wave1',
     name: 'Wave 1: Getting Started',
-    puzzleCount: 8,
+    puzzleCount: 3,
     timeLimit: 25,
     difficultyMultiplier: 1.0,
     enemySpeedMultiplier: 1.0,
@@ -143,7 +143,7 @@ export const DEFAULT_WAVE_CONFIGS: WaveConfiguration[] = [
   {
     id: 'wave2',
     name: 'Wave 2: Building Momentum',
-    puzzleCount: 10,
+    puzzleCount: 4,
     timeLimit: 22,
     difficultyMultiplier: 1.2,
     enemySpeedMultiplier: 1.1,
@@ -152,7 +152,7 @@ export const DEFAULT_WAVE_CONFIGS: WaveConfiguration[] = [
   {
     id: 'wave3',
     name: 'Wave 3: Rising Challenge',
-    puzzleCount: 12,
+    puzzleCount: 6,
     timeLimit: 20,
     difficultyMultiplier: 1.4,
     enemySpeedMultiplier: 1.2,
