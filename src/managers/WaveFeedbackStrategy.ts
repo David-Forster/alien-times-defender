@@ -3,7 +3,22 @@ import { FeedbackManager } from './FeedbackManager';
 import { WaveProgress, WaveTransitionStats } from '../interfaces/IWaveTypes';
 
 export class WaveFeedbackStrategy implements IFeedbackStrategy {
-  constructor(private feedbackManager: FeedbackManager) {}
+  private cumulativeScore: number = 0;
+  private scoreText!: Phaser.GameObjects.Text;
+
+  constructor(private feedbackManager: FeedbackManager, initialScore: number = 0) {
+    this.cumulativeScore = initialScore;
+    this.createScoreDisplay();
+  }
+
+  private createScoreDisplay(): void {
+    const displayScore = Math.round(this.cumulativeScore);
+    this.scoreText = this.feedbackManager.scene.add.text(400, 50, displayScore.toString(), {
+      fontSize: '32px',
+      color: '#ffffff',
+      fontFamily: 'Orbitron'
+    }).setOrigin(0.5);
+  }
 
   showFeedback(text: string, color: string, y?: number): void {
     this.feedbackManager.showFeedback(text, color, y);
@@ -14,19 +29,9 @@ export class WaveFeedbackStrategy implements IFeedbackStrategy {
   }
 
   showPuzzleScore(score: number): void {
-    const roundedScore = Math.round(score);
-    const displayText = roundedScore > 0 ? `+${roundedScore}` : `${roundedScore}`;
-    const color = roundedScore > 0 ? '#00ff00' : '#ff0000';
-    const targetY = roundedScore > 0 ? 300 - 50 : 300 + 50;
-    const scoreText = this.feedbackManager.scene.add.text(400, 300, displayText, { fontSize: '64px', color, fontFamily: 'Orbitron' }).setOrigin(0.5);
-    this.feedbackManager.scene.tweens.add({
-      targets: scoreText,
-      x: 400 + 40,
-      y: targetY,
-      alpha: 0,
-      duration: 1000,
-      onComplete: () => scoreText.destroy()
-    });
+    this.cumulativeScore += score;
+    const displayScore = Math.round(this.cumulativeScore);
+    this.scoreText.setText(displayScore.toString());
   }
 
   showWaveComplete(waveNumber: number, bonus: number): void {

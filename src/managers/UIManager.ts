@@ -19,7 +19,7 @@ export class UIManager implements IUIManager {
   feedbackManager: FeedbackManager;
   feedbackContext: FeedbackContext;
 
-  constructor(scene: Phaser.Scene, gameMode: GameMode) {
+  constructor(scene: Phaser.Scene, gameMode: GameMode, initialScore: number = 0) {
     this.scene = scene;
     this.puzzleShipManager = new PuzzleShipManager(scene);
     this.inputUIManager = new InputUIManager(scene);
@@ -27,7 +27,7 @@ export class UIManager implements IUIManager {
 
     const strategy = gameMode === 'classic'
       ? new ClassicFeedbackStrategy(this.feedbackManager)
-      : new WaveFeedbackStrategy(this.feedbackManager);
+      : new WaveFeedbackStrategy(this.feedbackManager, initialScore);
     this.feedbackContext = new FeedbackContext(strategy);
   }
 

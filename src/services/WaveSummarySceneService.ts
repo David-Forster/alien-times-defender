@@ -16,6 +16,7 @@ export interface WaveSummaryData {
   currentWaveIndex?: number;
   gameMode?: GameMode;
   lives?: number;
+  currentScore?: number;
 }
 
 export interface ProcessedWaveSummaryData {

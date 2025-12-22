@@ -94,6 +94,7 @@ vi.mock('../ScoringSystem', () => ({
   ScoringSystem: vi.fn().mockImplementation(function(this: any) {
     this.calculatePuzzleScore = vi.fn().mockReturnValue(100);
     this.calculateWaveBonus = vi.fn().mockReturnValue(500);
+    this.getTotalScore = vi.fn().mockReturnValue(700);
     this.getScoreBreakdown = vi.fn().mockReturnValue({
       puzzleScores: [100, 100],
       waveBonuses: [500],
@@ -377,7 +378,9 @@ describe('InputHandler', () => {
         correctness: [true],
         waveBonus: 500,
         currentWaveIndex: 0,
-        gameMode: undefined
+        gameMode: undefined,
+        lives: undefined,
+        currentScore: 700
       });
     });
 

@@ -326,7 +326,8 @@ export class InputHandler implements IInputHandler {
         waveBonus: waveBonus,
         currentWaveIndex: this.waveManager.currentWave - 1, // 0-based index
         gameMode: (this.waveManager as any).gameMode,
-        lives: this.gameMechanics.lives
+        lives: this.gameMechanics.lives,
+        currentScore: this.scoringSystem.getTotalScore()
       };
 
       this.scene.scene.start('WaveSummaryScene', waveSummaryData);

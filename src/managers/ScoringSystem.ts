@@ -16,7 +16,11 @@ interface ScoreBreakdown {
 export class ScoringSystem implements IScoringSystem {
   private puzzleScores: number[] = [];
   private waveBonuses: number[] = [];
-  private currentScore: number = 0;
+  private currentScore: number;
+
+  constructor(initialScore: number = 0) {
+    this.currentScore = initialScore;
+  }
 
   calculatePuzzleScore(correct: boolean, timeTaken: number, waveMultiplier: number): number {
     if (!correct) return 0;

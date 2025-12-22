@@ -81,6 +81,18 @@ vi.mock('../../utils/testMode', () => ({
   }
 }));
 
+// Mock localStorage
+const localStorageMock = {
+  getItem: vi.fn(),
+  setItem: vi.fn(),
+  removeItem: vi.fn(),
+  clear: vi.fn()
+};
+
+Object.defineProperty(window, 'localStorage', {
+  value: localStorageMock
+});
+
 // Mock Phaser components
 const mockLoad = {
   spritesheet: vi.fn(),
@@ -286,6 +298,20 @@ describe('PlayScene', () => {
         simulateKey: expect.any(Function),
         fastForwardTimers: expect.any(Function)
       });
+    });
+
+    it('should initialize ScoringSystem with currentScore from data', () => {
+      const testData = { currentScore: 1500 };
+      scene.create(testData);
+
+      // The scoringSystem should be initialized with the currentScore
+      expect(scene.scoringSystem.getTotalScore()).toBe(1500);
+    });
+
+    it('should not clear localStorage when gameMode is classic', () => {
+      scene.create();
+
+      expect(localStorageMock.removeItem).not.toHaveBeenCalled();
     });
   });
 

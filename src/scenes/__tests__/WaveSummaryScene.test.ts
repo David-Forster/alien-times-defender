@@ -18,8 +18,8 @@ vi.mock('../../services/WaveSummarySceneService', () => {
   class MockService {
   }
 
-  MockService.prototype.processWaveSummaryData = vi.fn();
-  MockService.prototype.setupWaveSummaryUI = vi.fn();
+  (MockService.prototype as any).processWaveSummaryData = vi.fn();
+  (MockService.prototype as any).setupWaveSummaryUI = vi.fn();
 
   return {
     WaveSummarySceneService: MockService,
@@ -78,7 +78,7 @@ describe('WaveSummaryScene', () => {
     vi.clearAllMocks();
     mockGetActivePlayer.mockReturnValue('Test Player');
     mockGetRandomStarfieldPath.mockReturnValue('starfields/Blue Nebula 1 - 1024x1024.png');
-    (MockService.prototype.processWaveSummaryData as any).mockResolvedValue({
+    MockService.prototype.processWaveSummaryData.mockResolvedValue({
       player: 'Test Player',
       wave: mockWaveConfig,
       oldMastery: { masteryScore: 45.0 },
@@ -108,7 +108,8 @@ describe('WaveSummaryScene', () => {
       { puzzle: '3 x 4', rating: 60, userRating: 63 }
     ],
     times: [2.5, 3.1],
-    correctness: [true, false]
+    correctness: [true, false],
+    currentScore: 2500
   };
 
   describe('preload', () => {
@@ -123,7 +124,7 @@ describe('WaveSummaryScene', () => {
   describe('create', () => {
     beforeEach(() => {
       vi.clearAllMocks();
-      (MockService.prototype.processWaveSummaryData as any).mockResolvedValue({
+      MockService.prototype.processWaveSummaryData.mockResolvedValue({
         player: 'Test Player',
         wave: mockWaveConfig,
         oldMastery: { masteryScore: 45.0 },
@@ -166,7 +167,7 @@ describe('WaveSummaryScene', () => {
         accuracy: '50.0',
         avgTime: '2.8'
       };
-      (MockService.prototype.processWaveSummaryData as any).mockResolvedValue(processedData);
+      MockService.prototype.processWaveSummaryData.mockResolvedValue(processedData);
 
       await scene.create(mockData);
 
@@ -189,7 +190,7 @@ describe('WaveSummaryScene', () => {
       const timeoutCallback = calls[0][1] as unknown as Function;
       timeoutCallback();
 
-      expect(scene.scene.start).toHaveBeenCalledWith('PlayScene', { currentWaveIndex: undefined, gameMode: undefined });
+      expect(scene.scene.start).toHaveBeenCalledWith('PlayScene', { currentWaveIndex: undefined, gameMode: undefined, currentScore: 2500 });
     });
 
     it('should store timeout timer reference', async () => {
@@ -252,7 +253,7 @@ describe('WaveSummaryScene', () => {
 
   describe('error handling', () => {
     it('should handle service processing errors', async () => {
-      (MockService.prototype.processWaveSummaryData as any).mockRejectedValue(new Error('Processing failed'));
+      MockService.prototype.processWaveSummaryData.mockRejectedValue(new Error('Processing failed'));
 
       await expect(scene.create(mockData)).rejects.toThrow('Processing failed');
     });

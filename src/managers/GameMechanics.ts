@@ -41,7 +41,6 @@ export class GameMechanics implements IGameMechanics {
      this.soundManager = soundManager;
      this.inputHandler = inputHandler;
      this.lives = initialLives !== undefined ? initialLives : LIVES_COUNT;
-     console.log('DMF', this.lives, initialLives)
      this.lastTimeTaken = 0;
      this.onGameOver = onGameOver;
      this.waveConfig = waveConfig;

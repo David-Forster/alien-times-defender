@@ -16,18 +16,19 @@ import { getRandomStarfieldPath } from '../utils/starfieldSelector';
 import { testMode } from '../utils/testMode';
 
 export default class PlayScene extends Phaser.Scene {
-    puzzleManager!: PuzzleManager;
-    uiManager!: IUIManager;
-    gameMechanics!: IGameMechanics;
-    inputHandler!: IInputHandler;
-    soundManager!: SoundManager;
-    highScoreManager!: HighScoreManager;
-    waveManager!: any; // IWaveManager
-    scoringSystem!: any; // IScoringSystem
-    stars!: Phaser.GameObjects.Blitter;
-    starfieldHeight!: number;
-    timerWarningPlayed: boolean;
-    warningActive: boolean;
+  puzzleManager!: PuzzleManager;
+  uiManager!: IUIManager;
+  gameMechanics!: IGameMechanics;
+  inputHandler!: IInputHandler;
+  soundManager!: SoundManager;
+  highScoreManager!: HighScoreManager;
+  waveManager!: any; // IWaveManager
+  scoringSystem!: any; // IScoringSystem
+  stars!: Phaser.GameObjects.Blitter;
+  starfieldHeight!: number;
+  timerWarningPlayed: boolean;
+  warningActive: boolean;
+  gameMode!: GameMode;
 
   constructor() {
     super('PlayScene');
@@ -57,19 +58,21 @@ export default class PlayScene extends Phaser.Scene {
     this.soundManager = new SoundManager(this);
     this.soundManager.preload();
   }
-create(data?: { gameMode?: GameMode; currentWaveIndex?: number; lives?: number }) {
-const player = getActivePlayer();
-if (!player) {
-  this.scene.start('MenuScene');
-  return;
-}
+  create(data?: { gameMode?: GameMode; currentWaveIndex?: number; lives?: number; currentScore?: number }) {
+    const player = getActivePlayer();
+    if (!player) {
+      this.scene.start('MenuScene');
+      return;
+    }
 
-// Determine wave configuration based on game mode
-// Check URL parameter for test mode
-const urlParams = new URLSearchParams(window.location.search);
-const urlGameMode = urlParams.get('gameMode') as GameMode | null;
-const gameMode = data?.gameMode || urlGameMode || 'classic';
-  const waveConfigs = gameMode === 'waveChallenge' ? DEFAULT_WAVE_CONFIGS : SINGLE_WAVE_CONFIG;
+    // Determine wave configuration based on game mode
+    // Check URL parameter for test mode
+    const urlParams = new URLSearchParams(window.location.search);
+    const urlGameMode = urlParams.get('gameMode') as GameMode | null;
+    const gameMode = data?.gameMode || urlGameMode || 'classic';
+    this.gameMode = gameMode;
+
+    const waveConfigs = gameMode === 'waveChallenge' ? DEFAULT_WAVE_CONFIGS : SINGLE_WAVE_CONFIG;
 
     this.stars = this.add.blitter(0, 0, 'starfield');
     this.starfieldHeight = this.textures.get('starfield').getSourceImage().height;
@@ -79,19 +82,22 @@ const gameMode = data?.gameMode || urlGameMode || 'classic';
     this.puzzleManager = new PuzzleManager();
     this.puzzleManager.loadData(gameMode, waveConfigs);
 
-    this.uiManager = new UIManager(this, gameMode);
+    // Create scoring system first
+    const scoringSystem = new ScoringSystem(data?.currentScore || 0);
+
+    this.uiManager = new UIManager(this, gameMode, scoringSystem.getTotalScore());
     this.uiManager.createAnimations();
     this.uiManager.createGunship();
     this.uiManager.createProgress();
 
-    // Create wave and scoring systems
-    const scoringSystem = new ScoringSystem();
+    // Create wave manager
     const waveManager = new WaveManager(waveConfigs, scoringSystem, data?.currentWaveIndex || 0, gameMode);
     this.uiManager.createReserveShips(gameMode === 'classic' ? GAME_LENGTH : waveManager.waveConfig.puzzleCount);
     const highScoreManager = new HighScoreManager();
     this.highScoreManager = highScoreManager;
     this.waveManager = waveManager;
     this.scoringSystem = scoringSystem;
+    console.log('PlayScene.create: Initial score from ScoringSystem:', this.scoringSystem.getTotalScore());
 
     const onGameover = (deltas, presented, times, correctness, scoreBreakdown?, wavesCompleted?, totalWaves?, isMultiWave?) =>
       this.scene.start('SummaryScene', { deltas, presented, times, correctness, scoreBreakdown, wavesCompleted, totalWaves, isMultiWave });
@@ -125,7 +131,7 @@ const gameMode = data?.gameMode || urlGameMode || 'classic';
     });
 
     testMode.addTestFunctions({
-      resetGame: () => this.scene.restart(),
+      resetGame: () => this.scene.start('PlayScene', { gameMode: this.gameMode }),
       simulateKey: (key: string, action: string) => {
         if (action === 'down') {
           this.input.keyboard.emit(`keydown-${key}`, { key });
@@ -151,9 +157,9 @@ const gameMode = data?.gameMode || urlGameMode || 'classic';
   }
 
   updateTetheredUi() {
-      const elapsed = (Date.now() - this.inputHandler.startTime) / 1000;
-      const color = this.puzzleManager.getTimeTakenColor(elapsed);
-      this.uiManager.updateTimerBarColor(color);
+    const elapsed = (Date.now() - this.inputHandler.startTime) / 1000;
+    const color = this.puzzleManager.getTimeTakenColor(elapsed);
+    this.uiManager.updateTimerBarColor(color);
   }
 
   showWaveEntryOverlay(waveNumber: number) {
