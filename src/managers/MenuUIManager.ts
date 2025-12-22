@@ -89,6 +89,12 @@ export class MenuUIManager implements IUIManager {
       const history = JSON.parse(localStorage.getItem(`player_${activePlayer}_answerHistory`) || '[]');
       const mastery = calculateMastery(table, history);
 
+      // Load saved game mode for this player
+      const savedMode = localStorage.getItem(`player_${activePlayer}_gameMode`);
+      if (savedMode === 'single' || savedMode === 'multi') {
+        this.selectedMode = savedMode;
+      }
+
       this.scene.add.text(400, 405, `Player: ${activePlayer}`, { fontSize: '18px', color: '#00ffff', fontFamily: 'Orbitron' }).setOrigin(0.5);
       this.scene.add.text(400, 430, `Mastery: ${mastery.masteryScore}%`, {
         fontSize: '20px', color: mastery.masteryScore >= 90 ? '#00ff00' : '#ffff00', fontFamily: 'Orbitron'
@@ -221,6 +227,13 @@ export class MenuUIManager implements IUIManager {
 
   private selectMode(mode: 'single' | 'multi') {
     this.selectedMode = mode;
+
+    // Save the selected mode to localStorage for the active player
+    const activePlayer = getActivePlayer();
+    if (activePlayer) {
+      localStorage.setItem(`player_${activePlayer}_gameMode`, mode);
+    }
+
     // Update button styles by finding and updating the mode buttons
     this.focusableElements.forEach(element => {
       if (element.type === 'mode') {

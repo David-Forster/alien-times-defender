@@ -84,7 +84,9 @@ export class PuzzleShipManager {
         this.initialDistance = Phaser.Math.Distance.Between(this.puzzleShip.x, this.puzzleShip.y, GT_X, GT_Y);
         this.movementStartTime = Date.now();
         this.isTethered = false;
-        this.isActivated = false;
+        if (!this.isActivated) {
+          this.isActivated = false;
+        }
         this.scene.events.on('update', this.handlePuzzleShipMovement, this);
          // Start bomb dropping
          this.gameMechanics = gameMechanics;
