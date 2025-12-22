@@ -365,9 +365,14 @@ describe('PlayScene', () => {
 
   describe('showWaveEntryOverlay', () => {
     it('should create and display wave entry text with correct styling', () => {
+      // Mock waveManager with wave config
+      scene.waveManager = {
+        waveConfig: { name: 'Wave 2: Building Momentum' }
+      } as any;
+
       scene.showWaveEntryOverlay(2);
 
-      expect(mockAdd.text).toHaveBeenCalledWith(400, 300, 'Entering wave 2', {
+      expect(mockAdd.text).toHaveBeenCalledWith(400, 300, 'Wave 2: Building Momentum', {
         fontSize: '48px',
         color: '#ffffff',
         stroke: '#000000',
@@ -382,6 +387,11 @@ describe('PlayScene', () => {
         alpha: 1
       };
       mockAdd.text.mockReturnValue(mockText);
+
+      // Mock waveManager with wave config
+      scene.waveManager = {
+        waveConfig: { name: 'Wave 1: Getting Started' }
+      } as any;
 
       scene.showWaveEntryOverlay(1);
 
@@ -400,6 +410,11 @@ describe('PlayScene', () => {
         destroy: vi.fn()
       };
       mockAdd.text.mockReturnValue(mockText);
+
+      // Mock waveManager with wave config
+      scene.waveManager = {
+        waveConfig: { name: 'Wave 3: Rising Challenge' }
+      } as any;
 
       scene.showWaveEntryOverlay(3);
 

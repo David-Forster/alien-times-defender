@@ -158,7 +158,7 @@ export default class PlayScene extends Phaser.Scene {
   }
 
   showWaveEntryOverlay(waveNumber: number) {
-    const text = this.add.text(SCREEN_CENTER_X, 300, `Entering wave ${waveNumber}`, {
+    const text = this.add.text(SCREEN_CENTER_X, 300, this.waveManager.waveConfig.name, {
       fontSize: '48px',
       color: '#ffffff',
       stroke: '#000000',
