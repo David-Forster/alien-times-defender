@@ -1,4 +1,4 @@
-import { initialTable, GAME_LENGTH, EARLY_SESSION_THRESHOLD, MIN_RATING, MAX_RATING, TIMEOUT_TIME, TIME_THRESHOLDS, TimeThreshold } from '../constants';
+import { initialTable, GAME_LENGTH, EARLY_SESSION_THRESHOLD, MIN_RATING, MAX_RATING, TIMEOUT_TIME, TIME_THRESHOLDS, TimeThreshold, GameMode } from '../constants';
 import { getActivePlayer, initializePlayerData } from '../utils/player';
 import { StorageService } from '../services/StorageService';
 import { WaveConfiguration } from './WaveManager';
@@ -27,7 +27,7 @@ export class PuzzleManager {
     this.answerHistory = [];
   }
 
-  loadData(gameMode: 'single' | 'multi' = 'single', waveConfigs?: WaveConfiguration[]) {
+  loadData(gameMode: GameMode = 'classic', waveConfigs?: WaveConfiguration[]) {
     const player = getActivePlayer();
     if (!player) throw new Error('No active player');
     this.player = player;
@@ -44,7 +44,7 @@ export class PuzzleManager {
     this.puzzles = [];
 
     // Calculate total puzzles based on game mode
-    const totalPuzzles = gameMode === 'multi' && waveConfigs
+    const totalPuzzles = gameMode === 'waveChallenge' && waveConfigs
       ? waveConfigs.reduce((sum, config) => sum + config.puzzleCount, 0)
       : GAME_LENGTH;
 

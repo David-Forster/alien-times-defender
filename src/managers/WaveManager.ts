@@ -1,3 +1,5 @@
+import { GameMode } from '../constants';
+
 export interface WaveConfiguration {
   id: string;
   name: string;
@@ -61,9 +63,9 @@ export class WaveManager implements IWaveManager {
   private currentWaveIndex: number;
   puzzlesCompletedInWave: number;
   private scoringSystem: IScoringSystem;
-  private gameMode: 'single' | 'multi';
+  private gameMode: GameMode;
 
-  constructor(waveConfigs: WaveConfiguration[], scoringSystem: IScoringSystem, initialWaveIndex: number = 0, gameMode: 'single' | 'multi' = 'single') {
+  constructor(waveConfigs: WaveConfiguration[], scoringSystem: IScoringSystem, initialWaveIndex: number = 0, gameMode: GameMode = 'classic') {
     console.log('WaveManager constructor called with configs:', waveConfigs, 'initialWaveIndex:', initialWaveIndex, 'gameMode:', gameMode);
     this.waveConfigs = waveConfigs;
     this.scoringSystem = scoringSystem;

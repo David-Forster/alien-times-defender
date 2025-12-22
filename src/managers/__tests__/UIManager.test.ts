@@ -114,7 +114,7 @@ describe('UIManager', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    uiManager = new UIManager(mockScene as any);
+    uiManager = new UIManager(mockScene as any, 'classic');
   });
 
   describe('delegation to sub-managers', () => {

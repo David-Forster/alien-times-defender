@@ -4,6 +4,7 @@ import { MenuUIManager } from '../managers/MenuUIManager';
 import { NavigationManager } from '../managers/NavigationManager';
 import { DialogManager } from '../managers/DialogManager';
 import { getRandomStarfieldPath } from '../utils/starfieldSelector';
+import { GameMode } from '../constants';
 
 export default class MenuScene extends Phaser.Scene {
    constructor() {
@@ -34,7 +35,7 @@ export default class MenuScene extends Phaser.Scene {
 
      const uiManager = new MenuUIManager(this, {
        onSetActivePlayer: (name: string) => { setActivePlayer(name); this.scene.restart(); },
-       onStartGame: (mode: 'single' | 'multi') => this.scene.start('PlayScene', { gameMode: mode }),
+       onStartGame: (mode: GameMode) => this.scene.start('PlayScene', { gameMode: mode }),
        onAddPlayer: () => dialogManager.showAddPlayerDialog(
          (name: string) => {
            if (addPlayer(name)) {

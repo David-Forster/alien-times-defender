@@ -4,6 +4,7 @@ import { getActivePlayer } from '../utils/player';
 import { CompetencyChartRenderer } from '../utils/CompetencyChartRenderer';
 import { StorageService } from './StorageService';
 import { WaveConfiguration } from '../interfaces/IWaveTypes';
+import { GameMode } from '../constants';
 
 export interface WaveSummaryData {
   wave: WaveConfiguration;
@@ -13,7 +14,7 @@ export interface WaveSummaryData {
   correctness: boolean[];
   waveBonus?: number;
   currentWaveIndex?: number;
-  gameMode?: 'single' | 'multi';
+  gameMode?: GameMode;
   lives?: number;
 }
 

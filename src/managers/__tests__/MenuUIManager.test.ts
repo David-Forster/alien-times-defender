@@ -66,7 +66,13 @@ describe('MenuUIManager', () => {
     // Setup default mocks
     vi.mocked(getActivePlayer).mockReturnValue('TestPlayer');
     vi.mocked(getPlayerList).mockReturnValue(['TestPlayer']);
-    vi.mocked(calculateMastery).mockReturnValue({ masteryScore: 50 });
+    vi.mocked(calculateMastery).mockReturnValue({
+      masteryScore: 50,
+      avgResponseTime: 5.0,
+      recentAccuracy: 0.8,
+      puzzlesAtMastery: 10,
+      totalPuzzles: 20
+    });
 
     // Mock localStorage data
     localStorageMock.getItem.mockImplementation((key: string) => {
@@ -99,10 +105,10 @@ describe('MenuUIManager', () => {
 
   describe('mode persistence', () => {
     it('should load saved game mode from localStorage on initialization', () => {
-      // Setup localStorage to return 'multi' mode
+      // Setup localStorage to return 'waveChallenge' mode
       localStorageMock.getItem.mockImplementation((key: string) => {
         if (key === 'player_TestPlayer_gameMode') {
-          return 'multi';
+          return 'waveChallenge';
         }
         if (key === 'player_TestPlayer_competencyTable') {
           return JSON.stringify([{ puzzle: '2 x 2', rating: 50, userRating: 50 }]);
@@ -116,10 +122,10 @@ describe('MenuUIManager', () => {
       uiManager.createUI();
 
       // The selectedMode should be loaded from localStorage
-      expect(uiManager['selectedMode']).toBe('multi');
+      expect(uiManager['selectedMode']).toBe('waveChallenge');
     });
 
-    it('should default to single mode when no saved mode exists', () => {
+    it('should default to classic mode when no saved mode exists', () => {
       // Setup localStorage to return null for gameMode
       localStorageMock.getItem.mockImplementation((key: string) => {
         if (key === 'player_TestPlayer_competencyTable') {
@@ -133,30 +139,30 @@ describe('MenuUIManager', () => {
 
       uiManager.createUI();
 
-      // Should default to 'single' when no saved mode
-      expect(uiManager['selectedMode']).toBe('single');
+      // Should default to 'classic' when no saved mode
+      expect(uiManager['selectedMode']).toBe('classic');
     });
 
     it('should save selected mode to localStorage when mode is changed', () => {
       uiManager.createUI();
 
-      // Change mode to 'multi'
-      uiManager['selectMode']('multi');
+      // Change mode to 'waveChallenge'
+      uiManager['selectMode']('waveChallenge');
 
       // Verify localStorage.setItem was called with correct key and value
-      expect(localStorageMock.setItem).toHaveBeenCalledWith('player_TestPlayer_gameMode', 'multi');
+      expect(localStorageMock.setItem).toHaveBeenCalledWith('player_TestPlayer_gameMode', 'waveChallenge');
     });
 
     it('should save different modes correctly', () => {
       uiManager.createUI();
 
-      // Change to multi mode
-      uiManager['selectMode']('multi');
-      expect(localStorageMock.setItem).toHaveBeenCalledWith('player_TestPlayer_gameMode', 'multi');
+      // Change to waveChallenge mode
+      uiManager['selectMode']('waveChallenge');
+      expect(localStorageMock.setItem).toHaveBeenCalledWith('player_TestPlayer_gameMode', 'waveChallenge');
 
-      // Change to single mode
-      uiManager['selectMode']('single');
-      expect(localStorageMock.setItem).toHaveBeenCalledWith('player_TestPlayer_gameMode', 'single');
+      // Change to classic mode
+      uiManager['selectMode']('classic');
+      expect(localStorageMock.setItem).toHaveBeenCalledWith('player_TestPlayer_gameMode', 'classic');
     });
 
     it('should not save mode when no active player', () => {
@@ -165,22 +171,22 @@ describe('MenuUIManager', () => {
       uiManager.createUI();
 
       // Change mode - should not save since no active player
-      uiManager['selectMode']('multi');
+      uiManager['selectMode']('waveChallenge');
 
       // localStorage.setItem should not have been called for gameMode
-      expect(localStorageMock.setItem).not.toHaveBeenCalledWith('player_TestPlayer_gameMode', 'multi');
+      expect(localStorageMock.setItem).not.toHaveBeenCalledWith('player_TestPlayer_gameMode', 'waveChallenge');
     });
 
     it('should persist mode selection across multiple instances', () => {
-      // First instance saves 'multi' mode
+      // First instance saves 'waveChallenge' mode
       uiManager.createUI();
-      uiManager['selectMode']('multi');
+      uiManager['selectMode']('waveChallenge');
 
-      // Create second instance - should load the saved 'multi' mode
+      // Create second instance - should load the saved 'waveChallenge' mode
       const uiManager2 = new MenuUIManager(mockScene as any, mockCallbacks);
       uiManager2.createUI();
 
-      expect(uiManager2['selectedMode']).toBe('multi');
+      expect(uiManager2['selectedMode']).toBe('waveChallenge');
     });
   });
 
@@ -203,7 +209,7 @@ describe('MenuUIManager', () => {
         }
       ];
 
-      uiManager['selectMode']('single');
+      uiManager['selectMode']('classic');
 
       // Should update the button style
       expect(mockTextObj.setStyle).toHaveBeenCalledWith({

@@ -4,21 +4,31 @@ import { GameMechanics } from './GameMechanics';
 import { PuzzleShipManager } from './PuzzleShipManager';
 import { InputUIManager } from './InputUIManager';
 import { FeedbackManager } from './FeedbackManager';
+import { FeedbackContext } from './FeedbackContext';
+import { ClassicFeedbackStrategy } from './ClassicFeedbackStrategy';
+import { WaveFeedbackStrategy } from './WaveFeedbackStrategy';
 import { IUIManager } from '../interfaces/IUIManager';
 import { IGameMechanics } from '../interfaces/IGameMechanics';
 import { WaveProgress, WaveTransitionStats, WaveSpecialRule, WaveConfiguration, ScoreBreakdown } from '../interfaces/IWaveTypes';
+import { GameMode } from '../constants';
 
 export class UIManager implements IUIManager {
   scene: Phaser.Scene;
   puzzleShipManager: PuzzleShipManager;
   inputUIManager: InputUIManager;
   feedbackManager: FeedbackManager;
+  feedbackContext: FeedbackContext;
 
-  constructor(scene: Phaser.Scene) {
+  constructor(scene: Phaser.Scene, gameMode: GameMode) {
     this.scene = scene;
     this.puzzleShipManager = new PuzzleShipManager(scene);
     this.inputUIManager = new InputUIManager(scene);
     this.feedbackManager = new FeedbackManager(scene);
+
+    const strategy = gameMode === 'classic'
+      ? new ClassicFeedbackStrategy(this.feedbackManager)
+      : new WaveFeedbackStrategy(this.feedbackManager);
+    this.feedbackContext = new FeedbackContext(strategy);
   }
 
   get gunship() { return this.puzzleShipManager.gunship; }
@@ -91,7 +101,7 @@ export class UIManager implements IUIManager {
   }
 
   showDeltaText(delta: number, x: number, y: number) {
-    this.feedbackManager.showDeltaText(delta, x, y);
+    this.feedbackContext.showDeltaText(delta, x, y);
   }
 
   updateProgress(current: number, total: number) {
@@ -134,7 +144,7 @@ export class UIManager implements IUIManager {
   }
 
   showPuzzleScore(score: number) {
-    this.feedbackManager.showPuzzleScore(score);
+    this.feedbackContext.showPuzzleScore(score);
   }
 
   showWaveComplete(waveNumber: number, bonus: number) {

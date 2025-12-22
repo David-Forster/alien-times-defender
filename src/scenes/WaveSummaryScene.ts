@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { getActivePlayer } from '../utils/player';
 import { getRandomStarfieldPath } from '../utils/starfieldSelector';
 import { WaveSummarySceneService, WaveSummaryData } from '../services/WaveSummarySceneService';
-import { WAVE_SUMMARY_TIMEOUT_MS } from '../constants';
+import { WAVE_SUMMARY_TIMEOUT_MS, GameMode } from '../constants';
 
 export default class WaveSummaryScene extends Phaser.Scene {
     constructor() {
@@ -13,7 +13,7 @@ export default class WaveSummaryScene extends Phaser.Scene {
     starfieldHeight!: number;
     timeoutTimer?: Phaser.Time.TimerEvent;
     currentWaveIndex?: number;
-    gameMode?: 'single' | 'multi';
+    gameMode?: GameMode;
 
     preload() {
       const path = '/' + getRandomStarfieldPath();

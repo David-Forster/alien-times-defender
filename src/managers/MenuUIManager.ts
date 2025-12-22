@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { getPlayerList, getActivePlayer } from '../utils/player';
 import { calculateMastery } from '../utils/mastery';
 import { IUIManager } from './NavigationManager';
+import { GameMode } from '../constants';
 
 export interface IPlayerData {
   name: string;
@@ -12,7 +13,7 @@ export interface IPlayerData {
 export class MenuUIManager implements IUIManager {
   private scene: Phaser.Scene;
   private onSetActivePlayer: (name: string) => void;
-  private onStartGame: (mode: 'single' | 'multi') => void;
+  private onStartGame: (mode: GameMode) => void;
   private onAddPlayer: () => void;
   private onShowAbout: () => void;
   private onShowManage: () => void;
@@ -23,9 +24,9 @@ export class MenuUIManager implements IUIManager {
   private maxVisible = 5;
   private buttonHeight = 70;
   private containerY = 145;
-  private selectedMode: 'single' | 'multi' = 'single';
+  private selectedMode: GameMode = 'classic';
 
-  constructor(scene: Phaser.Scene, callbacks: { onSetActivePlayer: (name: string) => void; onStartGame: (mode: 'single' | 'multi') => void; onAddPlayer: () => void; onShowAbout: () => void; onShowManage: () => void }) {
+  constructor(scene: Phaser.Scene, callbacks: { onSetActivePlayer: (name: string) => void; onStartGame: (mode: GameMode) => void; onAddPlayer: () => void; onShowAbout: () => void; onShowManage: () => void }) {
     this.scene = scene;
     this.onSetActivePlayer = callbacks.onSetActivePlayer;
     this.onStartGame = callbacks.onStartGame;
@@ -91,8 +92,10 @@ export class MenuUIManager implements IUIManager {
 
       // Load saved game mode for this player
       const savedMode = localStorage.getItem(`player_${activePlayer}_gameMode`);
-      if (savedMode === 'single' || savedMode === 'multi') {
-        this.selectedMode = savedMode;
+      if (savedMode === 'single' || savedMode === 'classic') {
+        this.selectedMode = 'classic';
+      } else if (savedMode === 'multi' || savedMode === 'waveChallenge') {
+        this.selectedMode = 'waveChallenge';
       }
 
       this.scene.add.text(400, 405, `Player: ${activePlayer}`, { fontSize: '18px', color: '#00ffff', fontFamily: 'Orbitron' }).setOrigin(0.5);
@@ -103,20 +106,20 @@ export class MenuUIManager implements IUIManager {
       // Mode selection
       this.scene.add.text(400, 480, 'Game Mode:', { fontSize: '18px', color: '#ffffff', fontFamily: 'Orbitron' }).setOrigin(0.5);
 
-      const singleWaveBtn = this.scene.add.text(300, 515, 'Classic Mode', { fontSize: '16px', color: '#ffffff', backgroundColor: this.selectedMode === 'single' ? '#006600' : '#333333', padding: { x: 15, y: 8 }, fontFamily: 'Orbitron' })
+      const singleWaveBtn = this.scene.add.text(300, 515, 'Classic Mode', { fontSize: '16px', color: '#ffffff', backgroundColor: this.selectedMode === 'classic' ? '#006600' : '#333333', padding: { x: 15, y: 8 }, fontFamily: 'Orbitron' })
         .setOrigin(0.5).setInteractive()
         .on('pointerover', () => singleWaveBtn.setStyle({ backgroundColor: '#00aa00' }))
-        .on('pointerout', () => singleWaveBtn.setStyle({ backgroundColor: this.selectedMode === 'single' ? '#006600' : '#333333' }))
-        .on('pointerdown', () => this.selectMode('single'));
+        .on('pointerout', () => singleWaveBtn.setStyle({ backgroundColor: this.selectedMode === 'classic' ? '#006600' : '#333333' }))
+        .on('pointerdown', () => this.selectMode('classic'));
 
-      const multiWaveBtn = this.scene.add.text(500, 515, 'Wave Challenge', { fontSize: '16px', color: '#ffffff', backgroundColor: this.selectedMode === 'multi' ? '#006600' : '#333333', padding: { x: 15, y: 8 }, fontFamily: 'Orbitron' })
+      const multiWaveBtn = this.scene.add.text(500, 515, 'Wave Challenge', { fontSize: '16px', color: '#ffffff', backgroundColor: this.selectedMode === 'waveChallenge' ? '#006600' : '#333333', padding: { x: 15, y: 8 }, fontFamily: 'Orbitron' })
         .setOrigin(0.5).setInteractive()
         .on('pointerover', () => multiWaveBtn.setStyle({ backgroundColor: '#00aa00' }))
-        .on('pointerout', () => multiWaveBtn.setStyle({ backgroundColor: this.selectedMode === 'multi' ? '#006600' : '#333333' }))
-        .on('pointerdown', () => this.selectMode('multi'));
+        .on('pointerout', () => multiWaveBtn.setStyle({ backgroundColor: this.selectedMode === 'waveChallenge' ? '#006600' : '#333333' }))
+        .on('pointerdown', () => this.selectMode('waveChallenge'));
 
-      this.focusableElements.push({ obj: singleWaveBtn, type: 'mode', action: () => this.selectMode('single'), originalColor: this.selectedMode === 'single' ? '#006600' : '#333333' });
-      this.focusableElements.push({ obj: multiWaveBtn, type: 'mode', action: () => this.selectMode('multi'), originalColor: this.selectedMode === 'multi' ? '#006600' : '#333333' });
+      this.focusableElements.push({ obj: singleWaveBtn, type: 'mode', action: () => this.selectMode('classic'), originalColor: this.selectedMode === 'classic' ? '#006600' : '#333333' });
+      this.focusableElements.push({ obj: multiWaveBtn, type: 'mode', action: () => this.selectMode('waveChallenge'), originalColor: this.selectedMode === 'waveChallenge' ? '#006600' : '#333333' });
 
       const startBtn = this.scene.add.rectangle(640, 580, 140, 20, 0x006600)
         .setInteractive()
@@ -225,7 +228,7 @@ export class MenuUIManager implements IUIManager {
     this.updatePlayerButtons();
   }
 
-  private selectMode(mode: 'single' | 'multi') {
+  private selectMode(mode: GameMode) {
     this.selectedMode = mode;
 
     // Save the selected mode to localStorage for the active player
@@ -238,8 +241,8 @@ export class MenuUIManager implements IUIManager {
     this.focusableElements.forEach(element => {
       if (element.type === 'mode') {
         const textObj = element.obj as Phaser.GameObjects.Text;
-        const isSelected = (textObj.text.includes('Classic') && mode === 'single') ||
-                          (textObj.text.includes('Wave') && mode === 'multi');
+        const isSelected = (textObj.text.includes('Classic') && mode === 'classic') ||
+                          (textObj.text.includes('Wave') && mode === 'waveChallenge');
         textObj.setStyle({ backgroundColor: isSelected ? '#006600' : '#333333' });
         element.originalColor = isSelected ? '#006600' : '#333333';
       }

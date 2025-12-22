@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { getActivePlayer } from '../utils/player';
-import { TIMER_DELAY_MS, GAME_LENGTH, SCREEN_CENTER_X } from '../constants';
+import { TIMER_DELAY_MS, GAME_LENGTH, SCREEN_CENTER_X, GameMode } from '../constants';
 import { PuzzleManager } from '../managers/PuzzleManager';
 import { IUIManager } from '../interfaces/IUIManager';
 import { IGameMechanics } from '../interfaces/IGameMechanics';
@@ -57,19 +57,19 @@ export default class PlayScene extends Phaser.Scene {
     this.soundManager = new SoundManager(this);
     this.soundManager.preload();
   }
-create(data?: { gameMode?: 'single' | 'multi'; currentWaveIndex?: number; lives?: number }) {
-  const player = getActivePlayer();
-  if (!player) {
-    this.scene.start('MenuScene');
-    return;
-  }
+create(data?: { gameMode?: GameMode; currentWaveIndex?: number; lives?: number }) {
+const player = getActivePlayer();
+if (!player) {
+  this.scene.start('MenuScene');
+  return;
+}
 
-  // Determine wave configuration based on game mode
-  // Check URL parameter for test mode
-  const urlParams = new URLSearchParams(window.location.search);
-  const urlGameMode = urlParams.get('gameMode') as 'single' | 'multi' | null;
-  const gameMode = data?.gameMode || urlGameMode || 'single';
-    const waveConfigs = gameMode === 'multi' ? DEFAULT_WAVE_CONFIGS : SINGLE_WAVE_CONFIG;
+// Determine wave configuration based on game mode
+// Check URL parameter for test mode
+const urlParams = new URLSearchParams(window.location.search);
+const urlGameMode = urlParams.get('gameMode') as GameMode | null;
+const gameMode = data?.gameMode || urlGameMode || 'classic';
+  const waveConfigs = gameMode === 'waveChallenge' ? DEFAULT_WAVE_CONFIGS : SINGLE_WAVE_CONFIG;
 
     this.stars = this.add.blitter(0, 0, 'starfield');
     this.starfieldHeight = this.textures.get('starfield').getSourceImage().height;
@@ -79,7 +79,7 @@ create(data?: { gameMode?: 'single' | 'multi'; currentWaveIndex?: number; lives?
     this.puzzleManager = new PuzzleManager();
     this.puzzleManager.loadData(gameMode, waveConfigs);
 
-    this.uiManager = new UIManager(this);
+    this.uiManager = new UIManager(this, gameMode);
     this.uiManager.createAnimations();
     this.uiManager.createGunship();
     this.uiManager.createProgress();
@@ -87,7 +87,7 @@ create(data?: { gameMode?: 'single' | 'multi'; currentWaveIndex?: number; lives?
     // Create wave and scoring systems
     const scoringSystem = new ScoringSystem();
     const waveManager = new WaveManager(waveConfigs, scoringSystem, data?.currentWaveIndex || 0, gameMode);
-    this.uiManager.createReserveShips(gameMode === 'single' ? GAME_LENGTH : waveManager.waveConfig.puzzleCount);
+    this.uiManager.createReserveShips(gameMode === 'classic' ? GAME_LENGTH : waveManager.waveConfig.puzzleCount);
     const highScoreManager = new HighScoreManager();
     this.highScoreManager = highScoreManager;
     this.waveManager = waveManager;

@@ -264,6 +264,9 @@ export const HIGH_SCORE_STORAGE_KEY = 'mathMaster_highScores';
 // Wave summary constants
 export const WAVE_SUMMARY_TIMEOUT_MS = 5000; // 5 seconds
 
+// Game mode definitions
+export type GameMode = 'classic' | 'waveChallenge';
+
 // Default wave configurations
 export const DEFAULT_WAVE_CONFIGS: WaveConfiguration[] = [
   {
