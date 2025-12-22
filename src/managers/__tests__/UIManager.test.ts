@@ -55,9 +55,13 @@ vi.mock('../PuzzleShipManager', () => ({
     this.showWaveIndicators = vi.fn();
 
     // Mock getters
+    let isSwoopingValue = false;
     Object.defineProperty(this, 'gunship', { get: () => ({ x: 400, y: 500 }) });
     Object.defineProperty(this, 'puzzleShip', { get: () => ({ x: 400, y: 300 }) });
-    Object.defineProperty(this, 'isSwooping', { get: () => false, set: vi.fn() });
+    Object.defineProperty(this, 'isSwooping', {
+      get: () => isSwoopingValue,
+      set: (value) => { isSwoopingValue = value; }
+    });
     Object.defineProperty(this, 'isActivated', { get: () => true });
     Object.defineProperty(this, 'reserveShips', { get: () => [] });
     Object.defineProperty(this, 'timerEvent', { get: () => ({ getRemaining: vi.fn(() => 1000) }), set: vi.fn() });

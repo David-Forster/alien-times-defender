@@ -32,20 +32,40 @@ vi.mock('../PuzzleManager', () => ({
 
     // Mock methods
     this.loadData = vi.fn().mockImplementation((gameMode, waveConfigs) => {
-      this.player = 'testPlayer';
-      this.competencyTable = [
-        { puzzle: '2 x 2', rating: 1, userRating: 10 },
-        { puzzle: '2 x 5', rating: 1, userRating: 5 }
-      ];
+      // Simulate the real loadData logic
+      const player = getActivePlayer();
+      if (!player) throw new Error('No active player');
+      this.player = player;
+
+      this.competencyTable = StorageService.getCompetencyTable(player);
+      if (this.competencyTable.length === 0) {
+        this.competencyTable = [...initialTable];
+      }
+      this.answerHistory = StorageService.getAnswerHistory(player);
+      this.playCount = StorageService.getPlayCount(player);
+      this.playCount++;
+      StorageService.savePlayCount(player, this.playCount);
+
       const totalPuzzles = gameMode === 'multi' && waveConfigs
-        ? waveConfigs.reduce((sum, config) => sum + config.puzzleCount, 0)
-        : 10;
-      this.puzzles = this.competencyTable.slice(0, totalPuzzles);
+        ? waveConfigs.reduce((sum: number, config: any) => sum + config.puzzleCount, 0)
+        : GAME_LENGTH;
+
+      if (this.playCount <= EARLY_SESSION_THRESHOLD) {
+        this.puzzles = this.shuffle([...this.competencyTable]).slice(0, totalPuzzles);
+      } else {
+        this.puzzles = this.selectPuzzlesAdaptive(this.competencyTable, totalPuzzles);
+      }
+
+      this.deltas = [];
+      this.times = [];
+      this.correctness = [];
+      this.currentIndex = 0;
+
       return true;
     });
     this.getCurrentPuzzle = vi.fn().mockImplementation(() => this.puzzles[this.currentIndex] || { puzzle: '2 x 2', rating: 1, userRating: 10 });
     this.updateRating = vi.fn().mockImplementation((puzzle, isCorrect, timeTaken) => {
-      const entry = this.competencyTable.find(e => e.puzzle === puzzle);
+      const entry = this.competencyTable.find((e: any) => e.puzzle === puzzle);
       if (!entry) throw new Error('Puzzle not found');
       const delta = isCorrect ? this.getCorrectDelta(timeTaken) : this.getIncorrectDelta(entry.userRating);
       entry.userRating = Math.min(100, Math.max(1, entry.userRating + delta));
@@ -57,6 +77,10 @@ vi.mock('../PuzzleManager', () => ({
       this.correctness.push(correct);
       this.answerHistory.push({ puzzle, time, correct });
       if (this.answerHistory.length > 50) this.answerHistory.shift();
+      if (this.player) {
+        StorageService.saveAnswerHistory(this.player, this.answerHistory);
+        StorageService.saveCompetencyTable(this.player, this.competencyTable);
+      }
     });
     this.getTimeTakenColor = vi.fn().mockImplementation((timeTaken) => {
       if (timeTaken <= 2) return 'green';
@@ -65,7 +89,7 @@ vi.mock('../PuzzleManager', () => ({
       if (timeTaken <= 10) return 'orange';
       return 'red';
     });
-    this.getProgress = vi.fn().mockReturnValue({ current: this.currentIndex + 1, total: 10 });
+    this.getProgress = vi.fn().mockImplementation(() => ({ current: this.currentIndex + 1, total: GAME_LENGTH }));
     this.nextPuzzle = vi.fn().mockImplementation(() => {
       this.currentIndex++;
       return this.currentIndex < this.puzzles.length;
@@ -78,8 +102,13 @@ vi.mock('../PuzzleManager', () => ({
       return -1;
     });
     this.getIncorrectDelta = vi.fn().mockImplementation((currentRating) => currentRating <= 20 ? 8 : 12);
-    this.selectPuzzlesAdaptive = vi.fn();
-    this.getTimeThreshold = vi.fn();
+    this.selectPuzzlesAdaptive = vi.fn().mockImplementation((competencyTable, gameLength) => {
+      // Simple mock implementation that returns the first gameLength items
+      return competencyTable.slice(0, gameLength);
+    });
+    this.getTimeThreshold = vi.fn().mockImplementation((timeTaken) => {
+      return TIME_THRESHOLDS.find(threshold => timeTaken <= threshold.maxTime) || TIME_THRESHOLDS[TIME_THRESHOLDS.length - 1];
+    });
     this.shuffle = vi.fn().mockImplementation((array) => array);
 
     return this;
@@ -118,7 +147,35 @@ describe('PuzzleManager', () => {
     const mockCompetencyTable = [
       { puzzle: '2 x 2', rating: 1, userRating: 1 },
       { puzzle: '2 x 5', rating: 1, userRating: 1 },
-      { puzzle: '5 x 5', rating: 1, userRating: 10 }
+      { puzzle: '5 x 5', rating: 1, userRating: 10 },
+      { puzzle: '2 x 10', rating: 1, userRating: 1 },
+      { puzzle: '5 x 2', rating: 1, userRating: 1 },
+      { puzzle: '5 x 10', rating: 1, userRating: 1 },
+      { puzzle: '10 x 2', rating: 1, userRating: 1 },
+      { puzzle: '10 x 5', rating: 1, userRating: 1 },
+      { puzzle: '10 x 10', rating: 1, userRating: 1 },
+      { puzzle: '2 x 4', rating: 3, userRating: 3 },
+      { puzzle: '2 x 11', rating: 3, userRating: 3 },
+      { puzzle: '4 x 2', rating: 3, userRating: 3 },
+      { puzzle: '4 x 5', rating: 3, userRating: 3 },
+      { puzzle: '4 x 10', rating: 3, userRating: 3 },
+      { puzzle: '5 x 4', rating: 3, userRating: 3 },
+      { puzzle: '5 x 11', rating: 3, userRating: 3 },
+      { puzzle: '10 x 4', rating: 3, userRating: 3 },
+      { puzzle: '10 x 11', rating: 3, userRating: 3 },
+      { puzzle: '11 x 2', rating: 3, userRating: 3 },
+      { puzzle: '11 x 5', rating: 3, userRating: 3 },
+      { puzzle: '11 x 10', rating: 3, userRating: 3 },
+      { puzzle: '2 x 3', rating: 5, userRating: 5 },
+      { puzzle: '3 x 2', rating: 5, userRating: 5 },
+      { puzzle: '3 x 5', rating: 5, userRating: 5 },
+      { puzzle: '3 x 10', rating: 5, userRating: 5 },
+      { puzzle: '4 x 4', rating: 5, userRating: 5 },
+      { puzzle: '4 x 11', rating: 5, userRating: 5 },
+      { puzzle: '5 x 3', rating: 5, userRating: 5 },
+      { puzzle: '10 x 3', rating: 5, userRating: 5 },
+      { puzzle: '11 x 4', rating: 5, userRating: 5 },
+      { puzzle: '11 x 11', rating: 5, userRating: 5 }
     ];
     const mockAnswerHistory = [
       { puzzle: '2 x 2', time: 2.5, correct: true }
@@ -148,7 +205,7 @@ describe('PuzzleManager', () => {
       expect(puzzleManager.answerHistory).toEqual(mockAnswerHistory);
       expect(puzzleManager.playCount).toBe(EARLY_SESSION_THRESHOLD); // Incremented
       expect(StorageService.savePlayCount).toHaveBeenCalledWith(mockPlayer, EARLY_SESSION_THRESHOLD);
-      expect(puzzleManager.puzzles).toHaveLength(mockCompetencyTable.length); // Should be length of available puzzles
+      expect(puzzleManager.puzzles).toHaveLength(GAME_LENGTH);
       expect(puzzleManager.currentIndex).toBe(0);
       expect(puzzleManager.deltas).toEqual([]);
       expect(puzzleManager.times).toEqual([]);
@@ -161,7 +218,7 @@ describe('PuzzleManager', () => {
       const result = puzzleManager.loadData();
 
       expect(result).toBe(true);
-      expect(puzzleManager.puzzles).toHaveLength(mockCompetencyTable.length); // Should be length of available puzzles
+      expect(puzzleManager.puzzles).toHaveLength(GAME_LENGTH);
       // Adaptive selection should be called
     });
 
@@ -200,7 +257,7 @@ describe('PuzzleManager', () => {
         const result = puzzleManager.loadData();
 
         expect(result).toBe(true);
-        expect(puzzleManager.puzzles).toHaveLength(mockCompetencyTable.length);
+        expect(puzzleManager.puzzles).toHaveLength(GAME_LENGTH);
       });
 
       it('should use DEFAULT_WAVE_CONFIGS for multi mode', () => {

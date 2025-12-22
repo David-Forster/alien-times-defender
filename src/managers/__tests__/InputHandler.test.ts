@@ -74,6 +74,7 @@ vi.mock('../WaveManager', () => ({
     this.incrementPuzzleCount = vi.fn();
     this.nextWave = vi.fn().mockReturnValue(false);
     this.totalWaves = 1;
+    this.currentWave = 1;
     this.getWaveProgress = vi.fn().mockReturnValue({
       currentWave: 1,
       totalWaves: 1,

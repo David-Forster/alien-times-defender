@@ -31,6 +31,17 @@ vi.mock('../../utils/KeyboardNavigation', () => ({
   }
 }));
 
+const mockHighScoreManager = {
+  isNewHighScore: vi.fn(),
+  submitScore: vi.fn().mockResolvedValue(true)
+};
+
+vi.mock('../../managers/HighScoreManager', () => ({
+  HighScoreManager: vi.fn().mockImplementation(function() {
+    return mockHighScoreManager;
+  })
+}));
+
 
 // Mock Phaser
 const graphicsMock = {
@@ -190,6 +201,8 @@ describe('SummaryScene', () => {
         isNewHighScore: true
       };
 
+      mockHighScoreManager.isNewHighScore.mockReturnValue(true);
+
       await scene.create(highScoreData);
 
       expect(scene.add.text).toHaveBeenCalledWith(400, expect.any(Number), '🎉 NEW HIGH SCORE! 🎉', {
@@ -206,6 +219,8 @@ describe('SummaryScene', () => {
         highScoreSubmitted: true,
         isNewHighScore: false
       };
+
+      mockHighScoreManager.isNewHighScore.mockReturnValue(false);
 
       await scene.create(highScoreData);
 
