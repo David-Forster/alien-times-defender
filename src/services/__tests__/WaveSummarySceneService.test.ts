@@ -25,13 +25,7 @@ vi.mock('../StorageService', () => ({
   },
 }));
 
-const renderChartSpy = vi.fn();
 
-vi.mock('../../utils/CompetencyChartRenderer', () => ({
-  CompetencyChartRenderer: class {
-    renderChart = renderChartSpy;
-  },
-}));
 
 // Mock Phaser
 const graphicsMock = {
@@ -388,23 +382,13 @@ describe('WaveSummarySceneService', () => {
       );
     });
 
-    it('should render competency chart', () => {
-      service.setupWaveSummaryUI(mockScene, processedData, mockData);
 
-      // Verify that renderChart was called with correct arguments
-      expect(renderChartSpy).toHaveBeenCalledWith(
-        mockScene,
-        expect.any(Array), // competency table
-        mockData.presented,
-        mockData.correctness,
-      );
-    });
 
     it('should display accuracy and average time', () => {
       service.setupWaveSummaryUI(mockScene, processedData, mockData);
 
       expect(mockScene.add.text).toHaveBeenCalledWith(
-        400,
+        100,
         expect.any(Number),
         'Accuracy: 66.7%',
         {
@@ -414,7 +398,7 @@ describe('WaveSummarySceneService', () => {
         },
       );
       expect(mockScene.add.text).toHaveBeenCalledWith(
-        400,
+        500,
         expect.any(Number),
         'Average Time: 3.3s',
         {

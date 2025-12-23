@@ -1,7 +1,6 @@
 import Phaser from 'phaser';
 import { calculateMastery } from '../utils/mastery';
 import { getActivePlayer } from '../utils/player';
-import { CompetencyChartRenderer } from '../utils/CompetencyChartRenderer';
 import { StorageService } from './StorageService';
 import { WaveConfiguration } from '../interfaces/IWaveTypes';
 import { GameMode } from '../constants/game';
@@ -162,16 +161,7 @@ export class WaveSummaryUIRenderer {
       })
       .setOrigin(0.5);
 
-    // Competency Chart - only for puzzles from this wave
-    const renderer = new CompetencyChartRenderer();
-    renderer.renderChart(
-      scene,
-      StorageService.getCompetencyTable(player),
-      presented,
-      correctness,
-    );
-
-    let yOffset = 380;
+    let yOffset = 250;
 
     // Wave Bonus (if applicable)
     if (waveBonus && waveBonus > 0) {
@@ -186,13 +176,13 @@ export class WaveSummaryUIRenderer {
     }
 
     // Stats
-    scene.add.text(400, yOffset, `Accuracy: ${accuracy}%`, {
+    scene.add.text(100, yOffset, `Accuracy: ${accuracy}%`, {
       fontSize: '24px',
       color: '#ffffff',
       fontFamily: 'Orbitron',
     });
-    yOffset += 30;
-    scene.add.text(400, yOffset, `Average Time: ${avgTime}s`, {
+
+    scene.add.text(500, yOffset, `Average Time: ${avgTime}s`, {
       fontSize: '24px',
       color: '#ffffff',
       fontFamily: 'Orbitron',
