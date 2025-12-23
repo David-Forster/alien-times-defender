@@ -44,6 +44,10 @@ export class InputHandler implements IInputHandler {
      this.waveManager = waveManager;
      this.scoringManager = scoringManager;
      this.highScoreManager = highScoreManager;
+     this.reset();
+   }
+
+   reset() {
      this.answer = '';
      this.startTime = 0;
      this.waveCorrectAnswers = 0;
@@ -54,6 +58,7 @@ export class InputHandler implements IInputHandler {
          times: [],
          correctness: []
      };
+     this.isTransitioning = false;
    }
 
   setupInput() {

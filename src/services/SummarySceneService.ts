@@ -218,13 +218,14 @@ export class SummaryUIRenderer {
     yOffset += 40;
 
     // Buttons
+    const gameMode = data.isMultiWave === true ? 'waveChallenge' : 'classic';
+    console.log('SummarySceneService: Restarting in mode:', gameMode, 'isMultiWave:', data.isMultiWave);
+    const restartGame = () => scene.scene.start('PlayScene', { gameMode });
     const restartButton = scene.add.text(400, yOffset, 'Play Again', { fontSize: '24px', color: '#ffffff', backgroundColor: '#006600', padding: { x: 20, y: 10 }, fontFamily: 'Orbitron' })
       .setOrigin(0.5).setInteractive()
       .on('pointerover', () => restartButton.setStyle({ backgroundColor: '#00aa00' }))
       .on('pointerout', () => restartButton.setStyle({ backgroundColor: '#006600' }))
-      .on('pointerdown', () => {
-        scene.scene.start('PlayScene');
-      });
+      .on('pointerdown', restartGame);
 
     const menuButton = scene.add.text(400, yOffset + 60, 'Back to Menu', { fontSize: '24px', color: '#ffffff', backgroundColor: '#006600', padding: { x: 20, y: 10 }, fontFamily: 'Orbitron' })
       .setOrigin(0.5).setInteractive()
@@ -236,7 +237,7 @@ export class SummaryUIRenderer {
 
     // Keyboard Navigation
     let focusableElements: FocusableElement[] = [
-      { obj: restartButton, action: () => scene.scene.start('PlayScene'), originalColor: '#006600' },
+      { obj: restartButton, action: restartGame, originalColor: '#006600' },
       { obj: menuButton, action: () => scene.scene.start('MenuScene'), originalColor: '#006600' }
     ];
     const keyboardNav = new KeyboardNavigation();

@@ -30,4 +30,5 @@ export interface IInputHandler {
   onTimeout(): void;
   nextPuzzle(): void;
   presentPuzzle(): void;
+  reset(): void;
 }

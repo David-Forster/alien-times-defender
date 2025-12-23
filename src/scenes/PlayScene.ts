@@ -69,6 +69,7 @@ export default class PlayScene extends Phaser.Scene {
     const urlGameMode = urlParams.get('gameMode') as GameMode | null;
     const gameMode = data?.gameMode || urlGameMode || 'classic';
     this.gameMode = gameMode;
+    console.log('PlayScene: Starting game in mode:', gameMode, 'data:', data);
 
     const waveConfigs = gameMode === 'waveChallenge' ? DEFAULT_WAVE_CONFIGS : SINGLE_WAVE_CONFIG;
 
@@ -92,6 +93,7 @@ export default class PlayScene extends Phaser.Scene {
 
     // Create wave manager
     const waveManager = diContainer.getWaveManager(waveConfigs, scoringManager, data?.currentWaveIndex || 0, gameMode);
+    waveManager.reset(); // Reset wave state for fresh start
     this.uiManager.createReserveShips(gameMode === 'classic' ? GAME_LENGTH : waveManager.waveConfig.puzzleCount);
     const highScoreManager = diContainer.getHighScoreManager();
     this.highScoreManager = highScoreManager;
@@ -107,6 +109,7 @@ export default class PlayScene extends Phaser.Scene {
     this.gameMechanics.setupBombGunshipCollision();
 
     this.inputHandler = diContainer.getInputHandler(this, this.puzzleManager, this.uiManager, this.gameMechanics, this.soundManager, waveManager, scoringManager, highScoreManager);
+    this.inputHandler.reset(); // Reset input handler state for fresh start
     this.gameMechanics.inputHandler = this.inputHandler;
 
     this.soundManager.create();
