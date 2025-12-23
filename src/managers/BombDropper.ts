@@ -16,14 +16,12 @@ export class BombDropper {
   }
 
   start() {
-    console.log('BombDropper.start called');
     this.isActive = true;
     this.dropCount = 0;
     this.dropCycle();
   }
 
   stop() {
-    console.log('BombDropper.stop called');
     this.isActive = false;
     if (this.dropTimer) {
       this.dropTimer.remove();
@@ -39,7 +37,6 @@ export class BombDropper {
     if (!this.isActive) return;
 
     const numBombs = Phaser.Math.Between(1, 3);
-    console.log('BombDropper.dropCycle: launching', numBombs, 'bombs from position', this.puzzleShip.x, this.puzzleShip.y);
     for (let i = 0; i < numBombs; i++) {
       this.uiManager.launchBomb(this.puzzleShip.x, this.puzzleShip.y);
     }

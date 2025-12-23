@@ -1,29 +1,24 @@
 import Phaser from 'phaser';
 import { getActivePlayer } from '../utils/player';
-import { TIMER_DELAY_MS, GAME_LENGTH, SCREEN_CENTER_X, GameMode } from '../constants';
-import { PuzzleManager } from '../managers/PuzzleManager';
+import { TIMER_DELAY_MS, GAME_LENGTH, SCREEN_CENTER_X, GameMode } from '../constants/game';
 import { IUIManager } from '../interfaces/IUIManager';
 import { IGameMechanics } from '../interfaces/IGameMechanics';
 import { IInputHandler } from '../interfaces/IInputHandler';
-import { SoundManager } from '../managers/SoundManager';
-import { UIManager } from '../managers/UIManager';
-import { GameMechanics } from '../managers/GameMechanics';
-import { InputHandler } from '../managers/InputHandler';
 import { WaveManager, SINGLE_WAVE_CONFIG, DEFAULT_WAVE_CONFIGS } from '../managers/WaveManager';
-import { ScoringSystem } from '../managers/ScoringSystem';
-import { HighScoreManager } from '../managers/HighScoreManager';
 import { getRandomStarfieldPath } from '../utils/starfieldSelector';
 import { testMode } from '../utils/testMode';
+import { DIContainer } from '../utils/DIContainer';
 
 export default class PlayScene extends Phaser.Scene {
-  puzzleManager!: PuzzleManager;
+  puzzleManager!: any; // PuzzleManager
   uiManager!: IUIManager;
   gameMechanics!: IGameMechanics;
   inputHandler!: IInputHandler;
-  soundManager!: SoundManager;
-  highScoreManager!: HighScoreManager;
+  soundManager!: any; // SoundManager
+  explosionManager!: any; // ExplosionManager
+  highScoreManager!: any; // HighScoreManager
   waveManager!: any; // IWaveManager
-  scoringSystem!: any; // IScoringSystem
+  scoringManager!: any; // IScoringManager
   stars!: Phaser.GameObjects.Blitter;
   starfieldHeight!: number;
   timerWarningPlayed: boolean;
@@ -55,8 +50,11 @@ export default class PlayScene extends Phaser.Scene {
     this.load.image('button_panel', '/assets/blue_panel.svg');
     this.load.image('feedback_panel', '/assets/red_panel.svg');
 
-    this.soundManager = new SoundManager(this);
+    const diContainer = DIContainer.getInstance();
+    this.soundManager = diContainer.getSoundManager(this);
     this.soundManager.preload();
+
+    this.explosionManager = diContainer.getExplosionManager(this);
   }
   create(data?: { gameMode?: GameMode; currentWaveIndex?: number; lives?: number; currentScore?: number }) {
     const player = getActivePlayer();
@@ -79,35 +77,36 @@ export default class PlayScene extends Phaser.Scene {
     this.stars.create(0, 0);
     this.stars.create(0, -this.starfieldHeight);
 
-    this.puzzleManager = new PuzzleManager();
+    const diContainer = DIContainer.getInstance();
+
+    this.puzzleManager = diContainer.getPuzzleManager();
     this.puzzleManager.loadData(gameMode, waveConfigs);
 
-    // Create scoring system first
-    const scoringSystem = new ScoringSystem(data?.currentScore || 0);
+    // Create scoring manager first
+    const scoringManager = diContainer.getScoringManager(data?.currentScore || 0);
 
-    this.uiManager = new UIManager(this, gameMode, scoringSystem.getTotalScore());
+    this.uiManager = diContainer.getUIManager(this, gameMode, scoringManager.getTotalScore());
     this.uiManager.createAnimations();
     this.uiManager.createGunship();
     this.uiManager.createProgress();
 
     // Create wave manager
-    const waveManager = new WaveManager(waveConfigs, scoringSystem, data?.currentWaveIndex || 0, gameMode);
+    const waveManager = diContainer.getWaveManager(waveConfigs, scoringManager, data?.currentWaveIndex || 0, gameMode);
     this.uiManager.createReserveShips(gameMode === 'classic' ? GAME_LENGTH : waveManager.waveConfig.puzzleCount);
-    const highScoreManager = new HighScoreManager();
+    const highScoreManager = diContainer.getHighScoreManager();
     this.highScoreManager = highScoreManager;
     this.waveManager = waveManager;
-    this.scoringSystem = scoringSystem;
-    console.log('PlayScene.create: Initial score from ScoringSystem:', this.scoringSystem.getTotalScore());
+    this.scoringManager = scoringManager;
 
     const onGameover = (deltas, presented, times, correctness, scoreBreakdown?, wavesCompleted?, totalWaves?, isMultiWave?) =>
       this.scene.start('SummaryScene', { deltas, presented, times, correctness, scoreBreakdown, wavesCompleted, totalWaves, isMultiWave });
-    this.gameMechanics = new GameMechanics(this, this.uiManager, this.soundManager, undefined, onGameover, waveManager.waveConfig, scoringSystem, undefined, undefined, waveManager, data?.lives);
+    this.gameMechanics = diContainer.getGameMechanics(this, this.uiManager, this.soundManager, this.explosionManager, onGameover, waveManager.waveConfig, scoringManager, undefined, undefined, waveManager, data?.lives);
     this.uiManager.createLives(this.gameMechanics.lives);
     this.gameMechanics.createMissiles();
     this.gameMechanics.createBombs();
     this.gameMechanics.setupBombGunshipCollision();
 
-    this.inputHandler = new InputHandler(this, this.puzzleManager, this.uiManager, this.gameMechanics, this.soundManager, waveManager, scoringSystem, highScoreManager);
+    this.inputHandler = diContainer.getInputHandler(this, this.puzzleManager, this.uiManager, this.gameMechanics, this.soundManager, waveManager, scoringManager, highScoreManager);
     this.gameMechanics.inputHandler = this.inputHandler;
 
     this.soundManager.create();
@@ -115,35 +114,36 @@ export default class PlayScene extends Phaser.Scene {
     this.timerWarningPlayed = false;
     this.warningActive = false;
 
-    // Expose game state and functions for testing
-    console.log('Exposing game state, waveManager:', this.waveManager, 'scoringSystem:', this.scoringSystem);
-    testMode.exposeGameState({
-      player,
-      puzzleManager: this.puzzleManager,
-      uiManager: this.uiManager,
-      gameMechanics: this.gameMechanics,
-      inputHandler: this.inputHandler,
-      soundManager: this.soundManager,
-      highScoreManager: this.highScoreManager,
-      waveManager: this.waveManager,
-      scoringSystem: this.scoringSystem,
-      scene: this
-    });
+    if (testMode.isTestMode()) {
+      // Expose game state and functions for testing
+      testMode.exposeGameState({
+        player,
+        puzzleManager: this.puzzleManager,
+        uiManager: this.uiManager,
+        gameMechanics: this.gameMechanics,
+        inputHandler: this.inputHandler,
+        soundManager: this.soundManager,
+        highScoreManager: this.highScoreManager,
+        waveManager: this.waveManager,
+        scoringManager: this.scoringManager,
+        scene: this
+      });
 
-    testMode.addTestFunctions({
-      resetGame: () => this.scene.start('PlayScene', { gameMode: this.gameMode }),
-      simulateKey: (key: string, action: string) => {
-        if (action === 'down') {
-          this.input.keyboard.emit(`keydown-${key}`, { key });
-        } else if (action === 'up') {
-          this.input.keyboard.emit(`keyup-${key}`, { key });
+      testMode.addTestFunctions({
+        resetGame: () => this.scene.start('PlayScene', { gameMode: this.gameMode }),
+        simulateKey: (key: string, action: string) => {
+          if (action === 'down') {
+            this.input.keyboard.emit(`keydown-${key}`, { key });
+          } else if (action === 'up') {
+            this.input.keyboard.emit(`keyup-${key}`, { key });
+          }
+        },
+        fastForwardTimers: (ms: number) => {
+          // Advance the scene's time by ms
+          this.time.now += ms;
         }
-      },
-      fastForwardTimers: (ms: number) => {
-        // Advance the scene's time by ms
-        this.time.now += ms;
-      }
-    });
+      });
+    }
 
     this.inputHandler.presentPuzzle();
   }

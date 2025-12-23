@@ -4,7 +4,7 @@ import { IUIManager } from './IUIManager';
 import { IGameMechanics } from './IGameMechanics';
 import { SoundManager } from '../managers/SoundManager';
 import { IWaveManager } from '../managers/WaveManager';
-import { IScoringSystem } from '../managers/ScoringSystem';
+import { IScoringManager } from './IScoringManager';
 
 export interface IInputHandler {
   scene: Phaser.Scene;
@@ -13,7 +13,7 @@ export interface IInputHandler {
   gameMechanics: IGameMechanics;
   soundManager: SoundManager;
   waveManager: IWaveManager;
-  scoringSystem: IScoringSystem;
+  scoringManager: IScoringManager;
   answer: string;
   startTime: number;
   keyA: Phaser.Input.Keyboard.Key;

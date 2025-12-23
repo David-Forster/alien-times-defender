@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { InputUIManager } from '../InputUIManager';
-import { GT_X, GT_Y, TIMER_BAR_Y, TIMER_BAR_WIDTH, TIMER_BAR_HEIGHT, TIMER_BAR_COLOR, TIMER_DELAY_MS, INPUT_FONT_SIZE } from '../../constants';
+import { GT_X, GT_Y, TIMER_BAR_Y, TIMER_BAR_WIDTH, TIMER_BAR_HEIGHT, TIMER_BAR_COLOR, TIMER_DELAY_MS, INPUT_FONT_SIZE } from '../../constants/game';
 
 // Mock Phaser
 const mockScene = {

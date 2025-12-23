@@ -8,7 +8,7 @@ export class WaveFeedbackStrategy implements IFeedbackStrategy {
 
   constructor(private feedbackManager: FeedbackManager, initialScore: number = 0) {
     this.cumulativeScore = initialScore;
-    this.createScoreDisplay();
+    // Delay creation until first use to ensure scene is ready
   }
 
   private createScoreDisplay(): void {
@@ -31,7 +31,11 @@ export class WaveFeedbackStrategy implements IFeedbackStrategy {
   showPuzzleScore(score: number): void {
     this.cumulativeScore += score;
     const displayScore = Math.round(this.cumulativeScore);
-    this.scoreText.setText(displayScore.toString());
+    if (!this.scoreText || !this.scoreText.scene) {
+      this.createScoreDisplay();
+    } else {
+      this.scoreText.setText(displayScore.toString());
+    }
   }
 
   showWaveComplete(waveNumber: number, bonus: number): void {

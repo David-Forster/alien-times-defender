@@ -5,12 +5,18 @@ import { FeedbackManager } from '../FeedbackManager';
 // Mock Phaser.Scene
 const mockScene = {
   add: {
-    text: vi.fn().mockReturnValue({
-      setOrigin: vi.fn().mockReturnThis(),
-      setText: vi.fn().mockReturnThis()
-    })
+    text: vi.fn()
   }
 };
+
+// Mock text object
+const mockText = {
+  scene: mockScene,
+  setOrigin: vi.fn().mockReturnThis(),
+  setText: vi.fn().mockReturnThis()
+};
+
+mockScene.add.text.mockReturnValue(mockText);
 
 // Mock FeedbackManager
 const mockFeedbackManager = {
@@ -44,13 +50,13 @@ describe('WaveFeedbackStrategy', () => {
     it('should initialize with score 0', () => {
       strategy = new WaveFeedbackStrategy(mockFeedbackManager as any, 0);
 
-      expect(mockScene.add.text).toHaveBeenCalledWith(400, 50, '0', expect.any(Object));
+      expect(mockScene.add.text).not.toHaveBeenCalled();
     });
 
     it('should initialize with initial score', () => {
       strategy = new WaveFeedbackStrategy(mockFeedbackManager as any, 100);
 
-      expect(mockScene.add.text).toHaveBeenCalledWith(400, 50, '100', expect.any(Object));
+      expect(mockScene.add.text).not.toHaveBeenCalled();
     });
   });
 
@@ -60,31 +66,26 @@ describe('WaveFeedbackStrategy', () => {
     });
 
     it('should accumulate score and update display', () => {
-      const mockText = { setText: vi.fn() };
-      (strategy as any).scoreText = mockText;
-
       strategy.showPuzzleScore(100);
 
-      expect(mockText.setText).toHaveBeenCalledWith('100');
+      expect(mockScene.add.text).toHaveBeenCalledWith(400, 50, '100', expect.any(Object));
     });
 
     it('should accumulate multiple scores', () => {
-      const mockText = { setText: vi.fn() };
-      (strategy as any).scoreText = mockText;
-
       strategy.showPuzzleScore(50);
+
+      expect(mockScene.add.text).toHaveBeenCalledWith(400, 50, '50', expect.any(Object));
+
       strategy.showPuzzleScore(75);
 
+      const mockText = mockScene.add.text.mock.results[0].value;
       expect(mockText.setText).toHaveBeenCalledWith('125');
     });
 
     it('should round score display', () => {
-      const mockText = { setText: vi.fn() };
-      (strategy as any).scoreText = mockText;
-
       strategy.showPuzzleScore(123.7);
 
-      expect(mockText.setText).toHaveBeenCalledWith('124');
+      expect(mockScene.add.text).toHaveBeenCalledWith(400, 50, '124', expect.any(Object));
     });
   });
 });

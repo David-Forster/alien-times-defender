@@ -1,4 +1,5 @@
-import { GameMode } from '../constants';
+import { GameMode } from '../constants/game';
+import { IScoringManager } from '../interfaces/IScoringManager';
 
 export interface WaveConfiguration {
   id: string;
@@ -30,20 +31,6 @@ interface WaveProgress {
   puzzlesRequired: number;
 }
 
-interface IScoringSystem {
-  calculatePuzzleScore(correct: boolean, timeTaken: number, waveMultiplier: number): number;
-  calculateWaveBonus(waveNumber: number, accuracy: number, timeBonus: number): number;
-  getTotalScore(): number;
-  getScoreBreakdown(): ScoreBreakdown;
-  reset(): void;
-}
-
-interface ScoreBreakdown {
-  puzzleScores: number[];
-  waveBonuses: number[];
-  totalScore: number;
-  waveReached: number;
-}
 
 export interface IWaveManager {
   currentWave: number;
@@ -62,13 +49,12 @@ export class WaveManager implements IWaveManager {
   private waveConfigs: WaveConfiguration[];
   private currentWaveIndex: number;
   puzzlesCompletedInWave: number;
-  private scoringSystem: IScoringSystem;
+  private scoringManager: IScoringManager;
   private gameMode: GameMode;
 
-  constructor(waveConfigs: WaveConfiguration[], scoringSystem: IScoringSystem, initialWaveIndex: number = 0, gameMode: GameMode = 'classic') {
-    console.log('WaveManager constructor called with configs:', waveConfigs, 'initialWaveIndex:', initialWaveIndex, 'gameMode:', gameMode);
+  constructor(waveConfigs: WaveConfiguration[], scoringManager: IScoringManager, initialWaveIndex: number = 0, gameMode: GameMode = 'classic') {
     this.waveConfigs = waveConfigs;
-    this.scoringSystem = scoringSystem;
+    this.scoringManager = scoringManager;
     this.currentWaveIndex = initialWaveIndex;
     this.puzzlesCompletedInWave = 0;
     this.gameMode = gameMode;

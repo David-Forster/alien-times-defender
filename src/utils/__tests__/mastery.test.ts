@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { calculateMastery } from '../mastery';
-import { MASTERY_THRESHOLD_FAST } from '../../constants';
+import { MASTERY_THRESHOLD_FAST } from '../../constants/game';
 
 describe('calculateMastery', () => {
   it('handles empty table', () => {

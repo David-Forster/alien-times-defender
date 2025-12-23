@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { FEEDBACK_Y, PROGRESS_X, PROGRESS_Y, LIVES_COUNT, LIFE_ICON_SIZE, LIFE_ICON_SPACING, GAME_LENGTH } from '../constants';
+import { FEEDBACK_Y, PROGRESS_X, PROGRESS_Y, LIVES_COUNT, LIFE_ICON_SIZE, LIFE_ICON_SPACING, GAME_LENGTH } from '../constants/game';
 import { WaveProgress, WaveTransitionStats, WaveSpecialRule, WaveConfiguration, ScoreBreakdown } from '../interfaces/IWaveTypes';
 
 export class FeedbackManager {
@@ -97,12 +97,8 @@ export class FeedbackManager {
   }
 
   destroyLifeIcon(index: number) {
-    console.log('destroyLifeIcon called with index:', index, 'lifeIcons length:', this.lifeIcons.length);
     if (index >= 0 && index < this.lifeIcons.length) {
-      console.log('destroying lifeIcon at index:', index);
       this.lifeIcons[index].destroy();
-    } else {
-      console.log('index out of bounds, not destroying');
     }
   }
 

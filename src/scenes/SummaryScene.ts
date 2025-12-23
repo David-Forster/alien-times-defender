@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { getActivePlayer } from '../utils/player';
 import { getRandomStarfieldPath } from '../utils/starfieldSelector';
-import { SummarySceneService, SummaryData } from '../services/SummarySceneService';
+import { SummaryDataProcessor, SummaryUIRenderer, SummaryData } from '../services/SummarySceneService';
 
 export default class SummaryScene extends Phaser.Scene {
    constructor() {
@@ -25,9 +25,10 @@ export default class SummaryScene extends Phaser.Scene {
      this.stars.create(0, 0);
      this.stars.create(0, -this.starfieldHeight);
 
-     const service = new SummarySceneService();
-     const processedData = await service.processSummaryData(data);
-     service.setupSummaryUI(this, processedData, data);
+     const dataProcessor = new SummaryDataProcessor();
+     const uiRenderer = new SummaryUIRenderer();
+     const processedData = await dataProcessor.processSummaryData(data);
+     uiRenderer.setupSummaryUI(this, processedData, data);
    }
     update() {
       this.stars.y += 1;

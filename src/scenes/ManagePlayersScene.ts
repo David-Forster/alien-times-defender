@@ -1,8 +1,8 @@
 import Phaser from 'phaser';
 import { getPlayerList, renamePlayer, deletePlayer, getPlayerMastery, getPlayerHighestMastery } from '../utils/player';
 import { NavigationManager, IUIManager } from '../managers/NavigationManager';
-import { DialogManager } from '../managers/DialogManager';
 import { getRandomStarfieldPath } from '../utils/starfieldSelector';
+import { DIContainer } from '../utils/DIContainer';
 
 interface IPlayerData {
   name: string;
@@ -21,7 +21,7 @@ export default class ManagePlayersScene extends Phaser.Scene implements IUIManag
   containerY = 145;
   focusableElements: Array<{ obj: Phaser.GameObjects.GameObject, type: string, action: () => void, originalColor?: number | string }> = [];
   navigationManager!: NavigationManager;
-  dialogManager!: DialogManager;
+  dialogManager!: any; // DialogManager
 
   constructor() {
     super('ManagePlayersScene');
@@ -56,11 +56,12 @@ export default class ManagePlayersScene extends Phaser.Scene implements IUIManag
     const backText = this.add.text(250, 580, 'Back', { fontSize: '16px', color: '#ffffff', fontFamily: 'Orbitron' }).setOrigin(0.5);
     this.focusableElements.push({ obj: backBtn, type: 'back', action: () => this.scene.start('MenuScene'), originalColor: 0x333333 });
 
-    this.navigationManager = new NavigationManager(this, this);
+    const diContainer = DIContainer.getInstance();
+    this.navigationManager = diContainer.getNavigationManager(this, this);
     this.navigationManager.setFocusableElements(this.focusableElements);
     this.navigationManager.setCurrentFocusIndex(0);
 
-    this.dialogManager = new DialogManager(this, this.navigationManager);
+    this.dialogManager = diContainer.getDialogManager(this, this.navigationManager);
 
     this.input.on('wheel', (pointer, gameObjects, deltaX, deltaY) => {
       if (deltaY > 0) this.scrollDown();

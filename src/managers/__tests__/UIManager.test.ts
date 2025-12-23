@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { UIManager } from '../UIManager';
 import { ClassicFeedbackStrategy } from '../ClassicFeedbackStrategy';
 import { WaveFeedbackStrategy } from '../WaveFeedbackStrategy';
-import { FeedbackContext } from '../FeedbackContext';
+import { FeedbackUIManager } from '../FeedbackUIManager';
 
 // Mock Phaser
 const mockScene = {
@@ -21,44 +21,21 @@ vi.mock('phaser', () => ({
 }));
 
 // Mock sub-managers
-vi.mock('../PuzzleShipManager', () => ({
-  PuzzleShipManager: vi.fn().mockImplementation(function(this: any) {
+vi.mock('../PuzzleShipUIManager', () => ({
+  PuzzleShipUIManager: vi.fn().mockImplementation(function(this: any) {
     this.launchBomb = vi.fn();
     this.createAnimations = vi.fn();
     this.createGunship = vi.fn();
-    this.createProgress = vi.fn();
-    this.createLives = vi.fn();
-    this.createReserveShips = vi.fn();
     this.presentPuzzle = vi.fn();
-    this.setInputText = vi.fn();
-    this.startTimer = vi.fn();
-    this.stopTimer = vi.fn();
     this.updatePuzzleShipPosition = vi.fn();
     this.activatePuzzleShip = vi.fn();
     this.isMissileCollidingWithForceField = vi.fn();
-    this.showFeedback = vi.fn();
-    this.showDeltaText = vi.fn();
-    this.updateProgress = vi.fn();
-    this.clearUI = vi.fn();
-    this.destroyLifeIcon = vi.fn();
     this.stopPuzzleShipTween = vi.fn();
     this.swoopPuzzleShip = vi.fn();
     this.updateTimerBarColor = vi.fn();
     this.drawLightningBolt = vi.fn();
-    this.drawForceField = vi.fn();
     this.collapseForceField = vi.fn();
     this.clearPuzzleShip = vi.fn();
-    this.startWarning = vi.fn();
-    this.showPuzzleScore = vi.fn();
-    this.showWaveComplete = vi.fn();
-    this.showWaveProgress = vi.fn();
-    this.showScoreDisplay = vi.fn();
-    this.showWaveTransition = vi.fn();
-    this.showWaveSpecialRules = vi.fn();
-    this.updateWaveUI = vi.fn();
-    this.showScoreBreakdown = vi.fn();
-    this.showIntermission = vi.fn();
-    this.showWaveIndicators = vi.fn();
 
     // Mock getters
     let isSwoopingValue = false;
@@ -69,8 +46,6 @@ vi.mock('../PuzzleShipManager', () => ({
       set: (value) => { isSwoopingValue = value; }
     });
     Object.defineProperty(this, 'isActivated', { get: () => true });
-    Object.defineProperty(this, 'reserveShips', { get: () => [] });
-    Object.defineProperty(this, 'timerEvent', { get: () => ({ getRemaining: vi.fn(() => 1000) }), set: vi.fn() });
     Object.defineProperty(this, 'lightningBolt', { get: () => null });
   })
 }));
@@ -99,15 +74,9 @@ vi.mock('../WaveFeedbackStrategy', () => ({
   WaveFeedbackStrategy: vi.fn()
 }));
 
-vi.mock('../FeedbackContext', () => ({
-  FeedbackContext: vi.fn().mockImplementation(function(this: any) {
-    this.showDeltaText = vi.fn();
-    this.showPuzzleScore = vi.fn();
-  })
-}));
 
-vi.mock('../FeedbackManager', () => ({
-  FeedbackManager: vi.fn().mockImplementation(function(this: any) {
+vi.mock('../FeedbackUIManager', () => ({
+  FeedbackUIManager: vi.fn().mockImplementation(function(this: any) {
     this.createProgress = vi.fn();
     this.createLives = vi.fn();
     this.createReserveShips = vi.fn();
@@ -140,65 +109,61 @@ describe('UIManager', () => {
   });
 
   describe('constructor', () => {
-    it('should create ClassicFeedbackStrategy for classic mode', () => {
+    it('should create FeedbackUIManager for classic mode', () => {
       vi.clearAllMocks();
       new UIManager(mockScene as any, 'classic', 0);
 
-      expect(ClassicFeedbackStrategy).toHaveBeenCalledWith(expect.any(Object));
-      expect(WaveFeedbackStrategy).not.toHaveBeenCalled();
-      expect(FeedbackContext).toHaveBeenCalledWith(expect.any(Object));
+      expect(FeedbackUIManager).toHaveBeenCalledWith(mockScene, 'classic', 0);
     });
 
-    it('should create WaveFeedbackStrategy for waveChallenge mode with initialScore', () => {
+    it('should create FeedbackUIManager for waveChallenge mode with initialScore', () => {
       vi.clearAllMocks();
       new UIManager(mockScene as any, 'waveChallenge', 100);
 
-      expect(WaveFeedbackStrategy).toHaveBeenCalledWith(expect.any(Object), 100);
-      expect(ClassicFeedbackStrategy).not.toHaveBeenCalled();
-      expect(FeedbackContext).toHaveBeenCalledWith(expect.any(Object));
+      expect(FeedbackUIManager).toHaveBeenCalledWith(mockScene, 'waveChallenge', 100);
     });
 
     it('should handle different initial scores', () => {
       vi.clearAllMocks();
       new UIManager(mockScene as any, 'waveChallenge', 500);
 
-      expect(WaveFeedbackStrategy).toHaveBeenCalledWith(expect.any(Object), 500);
+      expect(FeedbackUIManager).toHaveBeenCalledWith(mockScene, 'waveChallenge', 500);
     });
   });
 
   describe('delegation to sub-managers', () => {
-    it('should delegate createAnimations to puzzleShipManager', () => {
+    it('should delegate createAnimations to puzzleShipUIManager', () => {
       uiManager.createAnimations();
 
-      expect(uiManager['puzzleShipManager'].createAnimations).toHaveBeenCalled();
+      expect(uiManager['puzzleShipUIManager'].createAnimations).toHaveBeenCalled();
     });
 
-    it('should delegate createGunship to puzzleShipManager', () => {
+    it('should delegate createGunship to puzzleShipUIManager', () => {
       uiManager.createGunship();
 
-      expect(uiManager['puzzleShipManager'].createGunship).toHaveBeenCalled();
+      expect(uiManager['puzzleShipUIManager'].createGunship).toHaveBeenCalled();
     });
 
-    it('should delegate createProgress to feedbackManager', () => {
+    it('should delegate createProgress to feedbackUIManager', () => {
       uiManager.createProgress();
 
-      expect(uiManager['feedbackManager'].createProgress).toHaveBeenCalled();
+      expect(uiManager['feedbackUIManager'].createProgress).toHaveBeenCalled();
     });
 
-    it('should delegate showWaveProgress to feedbackManager', () => {
+    it('should delegate showWaveProgress to feedbackUIManager', () => {
       const progress = { currentWave: 1, totalWaves: 3, puzzlesCompleted: 5, puzzlesRequired: 10 };
 
       uiManager.showWaveProgress(progress);
 
-      expect(uiManager['feedbackManager'].showWaveProgress).toHaveBeenCalledWith(progress);
+      expect(uiManager['feedbackUIManager'].showWaveProgress).toHaveBeenCalledWith(progress);
     });
   });
 
   describe('progress display', () => {
-    it('should delegate updateProgress to feedbackManager', () => {
+    it('should delegate updateProgress to feedbackUIManager', () => {
       uiManager.updateProgress(5, 10);
 
-      expect(uiManager['feedbackManager'].updateProgress).toHaveBeenCalledWith(5, 10);
+      expect(uiManager['feedbackUIManager'].updateProgress).toHaveBeenCalledWith(5, 10);
     });
 
     it('should show wave-specific progress in multi-wave mode', () => {
@@ -206,7 +171,7 @@ describe('UIManager', () => {
 
       uiManager.showWaveProgress(waveProgress);
 
-      expect(uiManager['feedbackManager'].showWaveProgress).toHaveBeenCalledWith(waveProgress);
+      expect(uiManager['feedbackUIManager'].showWaveProgress).toHaveBeenCalledWith(waveProgress);
     });
   });
 
@@ -229,7 +194,7 @@ describe('UIManager', () => {
       expect(isActivated).toBe(true);
     });
 
-    it('should return reserveShips from feedbackManager', () => {
+    it('should return reserveShips from feedbackUIManager', () => {
       const reserveShips = uiManager.reserveShips;
 
       expect(reserveShips).toEqual([]);
@@ -243,10 +208,10 @@ describe('UIManager', () => {
   });
 
   describe('setters', () => {
-    it('should set isSwooping on puzzleShipManager', () => {
+    it('should set isSwooping on puzzleShipUIManager', () => {
       uiManager.isSwooping = true;
 
-      expect(uiManager['puzzleShipManager'].isSwooping).toBe(true);
+      expect(uiManager['puzzleShipUIManager'].isSwooping).toBe(true);
     });
   });
 
@@ -265,29 +230,29 @@ describe('UIManager', () => {
   });
 
   describe('additional delegation tests', () => {
-    it('should delegate launchBomb to puzzleShipManager', () => {
+    it('should delegate launchBomb to puzzleShipUIManager', () => {
       uiManager.launchBomb(100, 200);
 
-      expect(uiManager['puzzleShipManager'].launchBomb).toHaveBeenCalledWith(100, 200);
+      expect(uiManager['puzzleShipUIManager'].launchBomb).toHaveBeenCalledWith(100, 200);
     });
 
-    it('should delegate createLives to feedbackManager', () => {
+    it('should delegate createLives to feedbackUIManager', () => {
       uiManager.createLives(3);
 
-      expect(uiManager['feedbackManager'].createLives).toHaveBeenCalledWith(3);
+      expect(uiManager['feedbackUIManager'].createLives).toHaveBeenCalledWith(3);
     });
 
-    it('should delegate createReserveShips to feedbackManager', () => {
+    it('should delegate createReserveShips to feedbackUIManager', () => {
       uiManager.createReserveShips(5);
 
-      expect(uiManager['feedbackManager'].createReserveShips).toHaveBeenCalledWith(5);
+      expect(uiManager['feedbackUIManager'].createReserveShips).toHaveBeenCalledWith(5);
     });
 
-    it('should delegate presentPuzzle to puzzleShipManager', () => {
+    it('should delegate presentPuzzle to puzzleShipUIManager', () => {
       const mockGameMechanics = {} as any;
       uiManager.presentPuzzle('test', mockGameMechanics, 400, 100, 0.5, '48px');
 
-      expect(uiManager['puzzleShipManager'].presentPuzzle).toHaveBeenCalledWith('test', mockGameMechanics, 400, 100, 0.5, '48px');
+      expect(uiManager['puzzleShipUIManager'].presentPuzzle).toHaveBeenCalledWith('test', mockGameMechanics, 400, 100, 0.5, '48px');
     });
 
     it('should delegate setInputText to inputUIManager', () => {
@@ -309,86 +274,86 @@ describe('UIManager', () => {
       expect(uiManager['inputUIManager'].stopTimer).toHaveBeenCalled();
     });
 
-    it('should delegate updatePuzzleShipPosition to puzzleShipManager', () => {
+    it('should delegate updatePuzzleShipPosition to puzzleShipUIManager', () => {
       const mockTimerEvent = {} as any;
       uiManager.updatePuzzleShipPosition(mockTimerEvent);
 
-      expect(uiManager['puzzleShipManager'].updatePuzzleShipPosition).toHaveBeenCalledWith(mockTimerEvent);
+      expect(uiManager['puzzleShipUIManager'].updatePuzzleShipPosition).toHaveBeenCalledWith(mockTimerEvent);
     });
 
-    it('should delegate activatePuzzleShip to puzzleShipManager and inputUIManager', () => {
+    it('should delegate activatePuzzleShip to puzzleShipUIManager and inputUIManager', () => {
       const mockSoundManager = {} as any;
       uiManager.activatePuzzleShip(mockSoundManager, 500);
 
-      expect(uiManager['puzzleShipManager'].activatePuzzleShip).toHaveBeenCalledWith(mockSoundManager, 500);
+      expect(uiManager['puzzleShipUIManager'].activatePuzzleShip).toHaveBeenCalledWith(mockSoundManager, 500);
       expect(uiManager['inputUIManager'].createInputUI).toHaveBeenCalled();
       expect(uiManager['inputUIManager'].createTimerBar).toHaveBeenCalledWith(500);
     });
 
-    it('should delegate isMissileCollidingWithForceField to puzzleShipManager', () => {
+    it('should delegate isMissileCollidingWithForceField to puzzleShipUIManager', () => {
       const result = uiManager.isMissileCollidingWithForceField(150, 250);
 
-      expect(uiManager['puzzleShipManager'].isMissileCollidingWithForceField).toHaveBeenCalledWith(150, 250);
+      expect(uiManager['puzzleShipUIManager'].isMissileCollidingWithForceField).toHaveBeenCalledWith(150, 250);
     });
 
-    it('should delegate showFeedback to inputUIManager and feedbackManager', () => {
+    it('should delegate showFeedback to inputUIManager and feedbackUIManager', () => {
       uiManager.showFeedback('test', 'red', 100);
 
       expect(uiManager['inputUIManager'].hideInputUI).toHaveBeenCalled();
-      expect(uiManager['feedbackManager'].showFeedback).toHaveBeenCalledWith('test', 'red', 100);
+      expect(uiManager['feedbackUIManager'].showFeedback).toHaveBeenCalledWith('test', 'red', 100);
     });
 
-    it('should delegate showDeltaText to feedbackContext', () => {
+    it('should delegate showDeltaText to feedbackUIManager', () => {
       uiManager.showDeltaText(50, 200, 300);
 
-      expect(uiManager['feedbackContext'].showDeltaText).toHaveBeenCalledWith(50, 200, 300);
+      expect(uiManager['feedbackUIManager'].showDeltaText).toHaveBeenCalledWith(50, 200, 300);
     });
 
     it('should delegate clearUI to sub-managers', () => {
       const mockSoundManager = {} as any;
       uiManager.clearUI(mockSoundManager);
 
-      expect(uiManager['puzzleShipManager'].clearPuzzleShip).toHaveBeenCalledWith(mockSoundManager);
+      expect(uiManager['puzzleShipUIManager'].clearPuzzleShip).toHaveBeenCalledWith(mockSoundManager);
       expect(uiManager['inputUIManager'].clearInputUI).toHaveBeenCalled();
-      expect(uiManager['feedbackManager'].clearFeedback).toHaveBeenCalled();
+      expect(uiManager['feedbackUIManager'].clearFeedback).toHaveBeenCalled();
     });
 
-    it('should delegate destroyLifeIcon to feedbackManager', () => {
+    it('should delegate destroyLifeIcon to feedbackUIManager', () => {
       uiManager.destroyLifeIcon(2);
 
-      expect(uiManager['feedbackManager'].destroyLifeIcon).toHaveBeenCalledWith(2);
+      expect(uiManager['feedbackUIManager'].destroyLifeIcon).toHaveBeenCalledWith(2);
     });
 
-    it('should delegate stopPuzzleShipTween to puzzleShipManager', () => {
+    it('should delegate stopPuzzleShipTween to puzzleShipUIManager', () => {
       uiManager.stopPuzzleShipTween();
 
-      expect(uiManager['puzzleShipManager'].stopPuzzleShipTween).toHaveBeenCalled();
+      expect(uiManager['puzzleShipUIManager'].stopPuzzleShipTween).toHaveBeenCalled();
     });
 
-    it('should delegate swoopPuzzleShip to puzzleShipManager', () => {
+    it('should delegate swoopPuzzleShip to puzzleShipUIManager', () => {
       const onComplete = vi.fn();
       uiManager.swoopPuzzleShip(onComplete);
 
-      expect(uiManager['puzzleShipManager'].swoopPuzzleShip).toHaveBeenCalledWith(onComplete);
+      expect(uiManager['puzzleShipUIManager'].swoopPuzzleShip).toHaveBeenCalledWith(onComplete);
     });
 
-    it('should delegate updateTimerBarColor to inputUIManager and puzzleShipManager', () => {
+    it('should delegate updateTimerBarColor to inputUIManager and puzzleShipUIManager', () => {
       uiManager.updateTimerBarColor('green');
 
       expect(uiManager['inputUIManager'].updateTimerBarColor).toHaveBeenCalledWith('green');
-      expect(uiManager['puzzleShipManager'].drawForceField).toHaveBeenCalledWith(0x00ff00);
+      expect(uiManager['puzzleShipUIManager'].updateTimerBarColor).toHaveBeenCalledWith('green');
     });
 
-    it('should delegate drawLightningBolt to puzzleShipManager', () => {
+    it('should delegate drawLightningBolt to puzzleShipUIManager', () => {
       uiManager.drawLightningBolt();
 
-      expect(uiManager['puzzleShipManager'].drawLightningBolt).toHaveBeenCalled();
+      expect(uiManager['puzzleShipUIManager'].drawLightningBolt).toHaveBeenCalled();
     });
 
-    it('should delegate collapseForceField to puzzleShipManager', () => {
+    it('should delegate collapseForceField to puzzleShipUIManager', () => {
       uiManager.collapseForceField();
 
-      expect(uiManager['puzzleShipManager'].collapseForceField).toHaveBeenCalled();
+      expect(uiManager['puzzleShipUIManager'].collapseForceField).toHaveBeenCalled();
     });
 
     it('should delegate startWarning to inputUIManager', () => {
@@ -398,64 +363,64 @@ describe('UIManager', () => {
       expect(uiManager['inputUIManager'].startWarning).toHaveBeenCalledWith(mockSoundManager, 2000);
     });
 
-    it('should delegate showPuzzleScore to feedbackContext', () => {
+    it('should delegate showPuzzleScore to feedbackUIManager', () => {
       uiManager.showPuzzleScore(1000);
 
-      expect(uiManager['feedbackContext'].showPuzzleScore).toHaveBeenCalledWith(1000);
+      expect(uiManager['feedbackUIManager'].showPuzzleScore).toHaveBeenCalledWith(1000);
     });
 
-    it('should delegate showWaveComplete to feedbackManager', () => {
+    it('should delegate showWaveComplete to feedbackUIManager', () => {
       uiManager.showWaveComplete(1, 500);
 
-      expect(uiManager['feedbackManager'].showWaveComplete).toHaveBeenCalledWith(1, 500);
+      expect(uiManager['feedbackUIManager'].showWaveComplete).toHaveBeenCalledWith(1, 500);
     });
 
-    it('should delegate showScoreDisplay to feedbackManager', () => {
+    it('should delegate showScoreDisplay to feedbackUIManager', () => {
       uiManager.showScoreDisplay(2000);
 
-      expect(uiManager['feedbackManager'].showScoreDisplay).toHaveBeenCalledWith(2000);
+      expect(uiManager['feedbackUIManager'].showScoreDisplay).toHaveBeenCalledWith(2000);
     });
 
-    it('should delegate showWaveTransition to feedbackManager', () => {
+    it('should delegate showWaveTransition to feedbackUIManager', () => {
       const mockStats = {} as any;
       uiManager.showWaveTransition(2, mockStats);
 
-      expect(uiManager['feedbackManager'].showWaveTransition).toHaveBeenCalledWith(2, mockStats);
+      expect(uiManager['feedbackUIManager'].showWaveTransition).toHaveBeenCalledWith(2, mockStats);
     });
 
-    it('should delegate showWaveSpecialRules to feedbackManager', () => {
+    it('should delegate showWaveSpecialRules to feedbackUIManager', () => {
       const mockRules = [] as any;
       uiManager.showWaveSpecialRules(mockRules);
 
-      expect(uiManager['feedbackManager'].showWaveSpecialRules).toHaveBeenCalledWith(mockRules);
+      expect(uiManager['feedbackUIManager'].showWaveSpecialRules).toHaveBeenCalledWith(mockRules);
     });
 
-    it('should delegate updateWaveUI to feedbackManager', () => {
+    it('should delegate updateWaveUI to feedbackUIManager', () => {
       const mockConfig = {} as any;
       uiManager.updateWaveUI(mockConfig);
 
-      expect(uiManager['feedbackManager'].updateWaveUI).toHaveBeenCalledWith(mockConfig);
+      expect(uiManager['feedbackUIManager'].updateWaveUI).toHaveBeenCalledWith(mockConfig);
     });
 
-    it('should delegate showScoreBreakdown to feedbackManager', () => {
+    it('should delegate showScoreBreakdown to feedbackUIManager', () => {
       const mockBreakdown = {} as any;
       uiManager.showScoreBreakdown(mockBreakdown);
 
-      expect(uiManager['feedbackManager'].showScoreBreakdown).toHaveBeenCalledWith(mockBreakdown);
+      expect(uiManager['feedbackUIManager'].showScoreBreakdown).toHaveBeenCalledWith(mockBreakdown);
     });
 
-    it('should delegate showIntermission to feedbackManager', () => {
+    it('should delegate showIntermission to feedbackUIManager', () => {
       const mockStats = {} as any;
       uiManager.showIntermission(3, mockStats, true);
 
-      expect(uiManager['feedbackManager'].showIntermission).toHaveBeenCalledWith(3, mockStats, true);
+      expect(uiManager['feedbackUIManager'].showIntermission).toHaveBeenCalledWith(3, mockStats, true);
     });
 
-    it('should delegate showWaveIndicators to feedbackManager', () => {
+    it('should delegate showWaveIndicators to feedbackUIManager', () => {
       const mockConfig = {} as any;
       uiManager.showWaveIndicators(mockConfig);
 
-      expect(uiManager['feedbackManager'].showWaveIndicators).toHaveBeenCalledWith(mockConfig);
+      expect(uiManager['feedbackUIManager'].showWaveIndicators).toHaveBeenCalledWith(mockConfig);
     });
   });
 });

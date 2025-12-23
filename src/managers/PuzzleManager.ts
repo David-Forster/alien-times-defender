@@ -1,4 +1,6 @@
-import { initialTable, GAME_LENGTH, EARLY_SESSION_THRESHOLD, MIN_RATING, MAX_RATING, TIMEOUT_TIME, TIME_THRESHOLDS, TimeThreshold, GameMode } from '../constants';
+import { initialTable } from '../constants/initialData';
+import { GAME_LENGTH, EARLY_SESSION_THRESHOLD, MIN_RATING, MAX_RATING, TIMEOUT_TIME, TIME_THRESHOLDS, GameMode } from '../constants/game';
+import { TimeThreshold } from '../interfaces/ITimeThreshold';
 import { getActivePlayer, initializePlayerData } from '../utils/player';
 import { StorageService } from '../services/StorageService';
 import { WaveConfiguration } from './WaveManager';

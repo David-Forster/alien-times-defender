@@ -1,12 +1,12 @@
 import Phaser from 'phaser';
-import { CORRECT_FEEDBACK_DELAY_MS, TIMEOUT_TIME, GT_X, GT_Y, INPUT_Y, SCREEN_CENTER_X, FEEDBACK_Y, INCORRECT_FEEDBACK_DELAY_MS, WAVE_SUMMARY_DELAY_MS } from '../constants';
+import { CORRECT_FEEDBACK_DELAY_MS, TIMEOUT_TIME, GT_X, GT_Y, INPUT_Y, SCREEN_CENTER_X, FEEDBACK_Y, INCORRECT_FEEDBACK_DELAY_MS, WAVE_SUMMARY_DELAY_MS } from '../constants/game';
 import { PuzzleManager } from './PuzzleManager';
 import { IUIManager } from '../interfaces/IUIManager';
 import { IGameMechanics } from '../interfaces/IGameMechanics';
 import { IInputHandler } from '../interfaces/IInputHandler';
 import { SoundManager } from './SoundManager';
 import { IWaveManager } from './WaveManager';
-import { IScoringSystem } from './ScoringSystem';
+import { IScoringManager } from '../interfaces/IScoringManager';
 import { IHighScoreManager } from './HighScoreManager';
 import { SummaryData } from '../services/SummarySceneService';
 import { WaveSummaryData } from '../services/WaveSummarySceneService';
@@ -19,7 +19,7 @@ export class InputHandler implements IInputHandler {
     gameMechanics: IGameMechanics;
     soundManager: SoundManager;
     waveManager: IWaveManager;
-    scoringSystem: IScoringSystem;
+    scoringManager: IScoringManager;
     highScoreManager: IHighScoreManager;
     answer: string;
     startTime: number;
@@ -35,14 +35,14 @@ export class InputHandler implements IInputHandler {
     };
     private isTransitioning: boolean = false;
 
-   constructor(scene: Phaser.Scene, puzzleManager: PuzzleManager, uiManager: IUIManager, gameMechanics: IGameMechanics, soundManager: SoundManager, waveManager: IWaveManager, scoringSystem: IScoringSystem, highScoreManager: IHighScoreManager) {
+   constructor(scene: Phaser.Scene, puzzleManager: PuzzleManager, uiManager: IUIManager, gameMechanics: IGameMechanics, soundManager: SoundManager, waveManager: IWaveManager, scoringManager: IScoringManager, highScoreManager: IHighScoreManager) {
      this.scene = scene;
      this.puzzleManager = puzzleManager;
      this.uiManager = uiManager;
      this.gameMechanics = gameMechanics;
      this.soundManager = soundManager;
      this.waveManager = waveManager;
-     this.scoringSystem = scoringSystem;
+     this.scoringManager = scoringManager;
      this.highScoreManager = highScoreManager;
      this.answer = '';
      this.startTime = 0;
@@ -57,14 +57,12 @@ export class InputHandler implements IInputHandler {
    }
 
   setupInput() {
-    console.log('InputHandler.setupInput: adding keydown listener, isActivated:', this.uiManager.isActivated);
     this.scene.input.keyboard.on('keydown', this.handleKey, this);
     this.keyA = this.scene.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.A);
     this.keyD = this.scene.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.D);
   }
 
   removeInput() {
-    console.log('InputHandler.removeInput: removing keydown listener');
     this.scene.input.keyboard.off('keydown', this.handleKey, this);
   }
 
@@ -74,7 +72,6 @@ export class InputHandler implements IInputHandler {
   }
 
   handleKey(event: KeyboardEvent) {
-    console.log('InputHandler.handleKey: key pressed:', event.key, 'current answer length:', this.answer.length, 'isActivated:', this.uiManager.isActivated);
     if (this.uiManager.isActivated) {
       if (event.key >= '0' && event.key <= '9') {
         this.answer += event.key;
@@ -117,7 +114,6 @@ export class InputHandler implements IInputHandler {
   }
 
   submitAnswer() {
-    console.log('InputHandler.submitAnswer called, answer:', this.answer);
     this.removeInput();
     this.uiManager.setInputText(''); // Clear input text immediately
     this.uiManager.stopTimer();
@@ -129,7 +125,6 @@ export class InputHandler implements IInputHandler {
     const correct = a * b;
     const userAnswer = parseInt(this.answer) || 0;
     const isCorrect = userAnswer === correct;
-    console.log('InputHandler.submitAnswer: isCorrect:', isCorrect, 'userAnswer:', userAnswer, 'correct:', correct);
     const delta = this.puzzleManager.updateRating(puzzle.puzzle, isCorrect, timeTaken);
     this.puzzleManager.recordAnswer(puzzle.puzzle, timeTaken, isCorrect);
 
@@ -158,7 +153,7 @@ export class InputHandler implements IInputHandler {
     }
 
     const waveMultiplier = this.waveManager.waveConfig.difficultyMultiplier;
-    const puzzleScore = this.scoringSystem.calculatePuzzleScore(
+    const puzzleScore = this.scoringManager.calculatePuzzleScore(
       isCorrect,
       timeTaken,
       waveMultiplier
@@ -214,11 +209,8 @@ export class InputHandler implements IInputHandler {
   }
 
   nextPuzzle() {
-    console.log('InputHandler.nextPuzzle called');
-
     // Prevent multiple calls during transitions
     if (this.isTransitioning) {
-      console.log('InputHandler.nextPuzzle: already transitioning, ignoring call');
       return;
     }
     this.isTransitioning = true;
@@ -261,7 +253,7 @@ export class InputHandler implements IInputHandler {
         correctness: this.puzzleManager.correctness
       };
       if (isMultiWave) {
-        data.scoreBreakdown = this.scoringSystem.getScoreBreakdown();
+        data.scoreBreakdown = this.scoringManager.getScoreBreakdown();
         data.wavesCompleted = this.waveManager.currentWave;
         data.totalWaves = this.waveManager.totalWaves;
         data.isMultiWave = true;
@@ -273,8 +265,6 @@ export class InputHandler implements IInputHandler {
   }
 
   presentPuzzle() {
-    console.log('InputHandler.presentPuzzle called');
-
     // Show wave entry overlay for multi mode at start of each wave
     if (this.waveManager.totalWaves > 1 && this.waveManager.puzzlesCompletedInWave === 0) {
       (this.scene as any).showWaveEntryOverlay(this.waveManager.currentWave);
@@ -306,7 +296,7 @@ export class InputHandler implements IInputHandler {
   private completeWave() {
     const waveNumber = this.waveManager.currentWave;
     const completedWaveConfig = this.waveManager.waveConfig; // Capture before advancing
-    const waveBonus = this.scoringSystem.calculateWaveBonus(
+    const waveBonus = this.scoringManager.calculateWaveBonus(
       waveNumber,
       this.calculateWaveAccuracy(),
       this.calculateTimeBonus()
@@ -330,7 +320,7 @@ export class InputHandler implements IInputHandler {
         currentWaveIndex: this.waveManager.currentWave - 1, // 0-based index
         gameMode: (this.waveManager as any).gameMode,
         lives: this.gameMechanics.lives,
-        currentScore: this.scoringSystem.getTotalScore()
+        currentScore: this.scoringManager.getTotalScore()
       };
 
       this.scene.time.delayedCall(WAVE_SUMMARY_DELAY_MS, () => {
@@ -372,7 +362,7 @@ export class InputHandler implements IInputHandler {
       correctness: this.puzzleManager.correctness
     };
     if (isMultiWave) {
-      data.scoreBreakdown = this.scoringSystem.getScoreBreakdown();
+      data.scoreBreakdown = this.scoringManager.getScoreBreakdown();
       data.wavesCompleted = this.waveManager.currentWave;
       data.totalWaves = this.waveManager.totalWaves;
       data.isMultiWave = true;

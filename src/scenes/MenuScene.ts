@@ -1,10 +1,8 @@
 import Phaser from 'phaser';
 import { getPlayerList, addPlayer, setActivePlayer } from '../utils/player';
-import { MenuUIManager } from '../managers/MenuUIManager';
-import { NavigationManager } from '../managers/NavigationManager';
-import { DialogManager } from '../managers/DialogManager';
 import { getRandomStarfieldPath } from '../utils/starfieldSelector';
-import { GameMode } from '../constants';
+import { GameMode } from '../constants/game';
+import { DIContainer } from '../utils/DIContainer';
 
 export default class MenuScene extends Phaser.Scene {
    constructor() {
@@ -27,13 +25,14 @@ export default class MenuScene extends Phaser.Scene {
 
      this.stars = this.add.blitter(0, 0, 'starfield');
      this.starfieldHeight = this.textures.get('starfield').getSourceImage().height;
-     console.log('starfield height is:', this.starfieldHeight);
      this.stars.create(0, 0);
      this.stars.create(0, -this.starfieldHeight);
 
-     let dialogManager: DialogManager;
+     const diContainer = DIContainer.getInstance();
 
-     const uiManager = new MenuUIManager(this, {
+     let dialogManager: any; // DialogManager
+
+     const uiManager = diContainer.getMenuUIManager(this, {
        onSetActivePlayer: (name: string) => { setActivePlayer(name); this.scene.restart(); },
        onStartGame: (mode: GameMode) => this.scene.start('PlayScene', { gameMode: mode }),
        onAddPlayer: () => dialogManager.showAddPlayerDialog(
@@ -54,12 +53,12 @@ export default class MenuScene extends Phaser.Scene {
 
      uiManager.createUI();
 
-     const navigationManager = new NavigationManager(this, uiManager);
+     const navigationManager = diContainer.getNavigationManager(this, uiManager);
      navigationManager.setFocusableElements(uiManager.getFocusableElements());
      navigationManager.setCurrentFocusIndex(0);
      navigationManager.updateHighlight();
 
-     dialogManager = new DialogManager(this, navigationManager);
+     dialogManager = diContainer.getDialogManager(this, navigationManager);
 
      this.input.on('wheel', (pointer, gameObjects, deltaX, deltaY) => {
        if (deltaY > 0) uiManager.scrollDown();

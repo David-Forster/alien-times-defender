@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { getPlayerList, getActivePlayer } from '../utils/player';
 import { calculateMastery } from '../utils/mastery';
 import { IUIManager } from './NavigationManager';
-import { GameMode } from '../constants';
+import { GameMode } from '../constants/game';
 
 export interface IPlayerData {
   name: string;

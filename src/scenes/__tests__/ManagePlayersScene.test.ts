@@ -1,41 +1,33 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 
-// Mock all dependencies
-(globalThis as any).navigationManagerMock = {
-  setFocusableElements: vi.fn(),
-  setCurrentFocusIndex: vi.fn()
-};
+// Mock DIContainer
+vi.mock('../../utils/DIContainer', () => {
+  const navigationManagerMock = {
+    setFocusableElements: vi.fn(),
+    setCurrentFocusIndex: vi.fn()
+  };
 
-(globalThis as any).dialogManagerMock = {
-  showRenameDialog: vi.fn(),
-  showDeleteConfirmationDialog: vi.fn(),
-  showError: vi.fn(),
-  closeDialog: vi.fn()
-};
+  const dialogManagerMock = {
+    showRenameDialog: vi.fn(),
+    showDeleteConfirmationDialog: vi.fn(),
+    showError: vi.fn(),
+    closeDialog: vi.fn()
+  };
 
-vi.mock('../../managers/NavigationManager', () => ({
-  NavigationManager: vi.fn().mockImplementation(function(this: any) {
-    this.setFocusableElements = (globalThis as any).navigationManagerMock.setFocusableElements;
-    this.setCurrentFocusIndex = (globalThis as any).navigationManagerMock.setCurrentFocusIndex;
-    return this;
-  })
-}));
-
-vi.mock('../../managers/DialogManager', () => ({
-  DialogManager: vi.fn().mockImplementation(function(this: any) {
-    this.showRenameDialog = (globalThis as any).dialogManagerMock.showRenameDialog;
-    this.showDeleteConfirmationDialog = (globalThis as any).dialogManagerMock.showDeleteConfirmationDialog;
-    this.showError = (globalThis as any).dialogManagerMock.showError;
-    this.closeDialog = (globalThis as any).dialogManagerMock.closeDialog;
-    return this;
-  })
-}));
+  return {
+    DIContainer: {
+      getInstance: vi.fn().mockReturnValue({
+        getNavigationManager: vi.fn().mockReturnValue(navigationManagerMock),
+        getDialogManager: vi.fn().mockReturnValue(dialogManagerMock)
+      })
+    }
+  };
+});
 
 import ManagePlayersScene from '../ManagePlayersScene';
-import { NavigationManager } from '../../managers/NavigationManager';
-import { DialogManager } from '../../managers/DialogManager';
 import { getPlayerList, renamePlayer, deletePlayer, getPlayerMastery, getPlayerHighestMastery } from '../../utils/player';
 import { getRandomStarfieldPath } from '../../utils/starfieldSelector';
+import { DIContainer } from '../../utils/DIContainer';
 
 vi.mock('../../utils/player', () => ({
   getPlayerList: vi.fn(),
@@ -107,8 +99,8 @@ vi.mock('phaser', () => ({
 
 describe('ManagePlayersScene', () => {
   let scene: ManagePlayersScene;
-  const navigationManagerMock = (globalThis as any).navigationManagerMock;
-  const dialogManagerMock = (globalThis as any).dialogManagerMock;
+  let navigationManagerMock: any;
+  let dialogManagerMock: any;
   const mockGetPlayerList = vi.mocked(getPlayerList);
   const mockRenamePlayer = vi.mocked(renamePlayer);
   const mockDeletePlayer = vi.mocked(deletePlayer);
@@ -123,6 +115,11 @@ describe('ManagePlayersScene', () => {
     mockGetPlayerHighestMastery.mockReturnValue(75);
     mockGetRandomStarfieldPath.mockReturnValue('starfields/Starfield1.png');
     scene = new ManagePlayersScene();
+
+    // Get the mock instances from the DIContainer mock
+    const diContainerInstance = DIContainer.getInstance();
+    navigationManagerMock = diContainerInstance.getNavigationManager();
+    dialogManagerMock = diContainerInstance.getDialogManager();
   });
 
   describe('constructor', () => {
@@ -186,13 +183,13 @@ describe('ManagePlayersScene', () => {
     });
 
     it('should create NavigationManager and set up focusable elements', () => {
-      expect(NavigationManager).toHaveBeenCalledWith(scene, scene);
+      expect(DIContainer.getInstance).toHaveBeenCalled();
       expect(navigationManagerMock.setFocusableElements).toHaveBeenCalled();
       expect(navigationManagerMock.setCurrentFocusIndex).toHaveBeenCalledWith(0);
     });
 
     it('should create DialogManager', () => {
-      expect(DialogManager).toHaveBeenCalledWith(scene, navigationManagerMock);
+      expect(DIContainer.getInstance).toHaveBeenCalled();
     });
 
     it('should set up wheel input event', () => {

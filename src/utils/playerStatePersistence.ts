@@ -1,4 +1,4 @@
-import { initialTable } from '../constants';
+import { initialTable } from '../constants/initialData';
 import { getActivePlayer } from './player';
 import { StorageService } from '../services/StorageService';
 

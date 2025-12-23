@@ -1,166 +1,209 @@
 import { CompetencyEntry, AnswerHistoryEntry } from '../utils/playerStatePersistence';
 
+/**
+ * Generic adapter for localStorage CRUD operations with proper error handling and validation
+ */
+class StorageAdapter<T> {
+  constructor(
+    private serializer: (value: T) => string,
+    private deserializer: (data: string | null) => T,
+    private getErrorMessage: string,
+    private setErrorMessage: string,
+    private removeErrorMessage: string,
+    private renameErrorMessage: string
+  ) {}
+
+  get(key: string): T {
+    try {
+      const data = localStorage.getItem(key);
+      return this.deserializer(data);
+    } catch (error) {
+      console.error(this.getErrorMessage, error);
+      return this.deserializer(null);
+    }
+  }
+
+  set(key: string, value: T): void {
+    try {
+      localStorage.setItem(key, this.serializer(value));
+    } catch (error) {
+      console.error(this.setErrorMessage, error);
+      throw new Error(this.setErrorMessage.replace('Error saving', 'Failed to save').replace('Error setting', 'Failed to set'));
+    }
+  }
+
+  remove(key: string): void {
+    try {
+      localStorage.removeItem(key);
+    } catch (error) {
+      console.error(this.removeErrorMessage, error);
+      throw new Error(this.removeErrorMessage.replace('Error', 'Failed to'));
+    }
+  }
+
+  rename(oldKey: string, newKey: string): void {
+    try {
+      const value = localStorage.getItem(oldKey);
+      if (value !== null) {
+        localStorage.setItem(newKey, value);
+        localStorage.removeItem(oldKey);
+      }
+    } catch (error) {
+      console.error(this.renameErrorMessage, error);
+      throw new Error(this.renameErrorMessage.replace('Error', 'Failed to'));
+    }
+  }
+}
+
 export class StorageService {
   private static readonly PLAYER_LIST_KEY = 'playerList';
   private static readonly ACTIVE_PLAYER_KEY = 'activePlayer';
+
+  // Storage adapters for different data types
+  private static readonly competencyAdapter = new StorageAdapter<CompetencyEntry[]>(
+    JSON.stringify,
+    (data) => data ? JSON.parse(data) : [],
+    'Error getting competency table:',
+    'Error saving competency table:',
+    'Error removing competency table:',
+    'Error renaming competency table:'
+  );
+
+  private static readonly answerHistoryAdapter = new StorageAdapter<AnswerHistoryEntry[]>(
+    JSON.stringify,
+    (data) => data ? JSON.parse(data) : [],
+    'Error getting answer history:',
+    'Error saving answer history:',
+    'Error removing answer history:',
+    'Error renaming answer history:'
+  );
+
+  private static readonly playCountAdapter = new StorageAdapter<number>(
+    (value) => value.toString(),
+    (data) => { const parsed = data ? parseInt(data, 10) : 0; return isNaN(parsed) ? 0 : parsed; },
+    'Error getting play count:',
+    'Error saving play count:',
+    'Error removing play count:',
+    'Error renaming play count:'
+  );
+
+  private static readonly highestMasteryAdapter = new StorageAdapter<number>(
+    (value) => value.toString(),
+    (data) => { const parsed = data ? parseFloat(data) : 0; return isNaN(parsed) ? 0 : parsed; },
+    'Error getting highest mastery:',
+    'Error saving highest mastery:',
+    'Error removing highest mastery:',
+    'Error renaming highest mastery:'
+  );
+
+  private static readonly playerListAdapter = new StorageAdapter<string[]>(
+    JSON.stringify,
+    (data) => data ? JSON.parse(data) : [],
+    'Error getting player list:',
+    'Error saving player list:',
+    'Error removing player list:',
+    'Error renaming player list:'
+  );
+
+  private static readonly activePlayerAdapter = new StorageAdapter<string | null>(
+    (value) => value || '',
+    (data) => data || null,
+    'Error getting active player:',
+    'Error setting active player:',
+    'Error removing active player:',
+    'Error renaming active player:'
+  );
 
   /**
    * Gets the competency table for a specific player
    */
   static getCompetencyTable(playerName: string): CompetencyEntry[] {
-    try {
-      const key = `player_${playerName}_competencyTable`;
-      const data = localStorage.getItem(key);
-      return data ? JSON.parse(data) : [];
-    } catch (error) {
-      console.error('Error getting competency table:', error);
-      return [];
-    }
+    const key = `player_${playerName}_competencyTable`;
+    return this.competencyAdapter.get(key);
   }
 
   /**
    * Saves the competency table for a specific player
    */
   static saveCompetencyTable(playerName: string, table: CompetencyEntry[]): void {
-    try {
-      const key = `player_${playerName}_competencyTable`;
-      localStorage.setItem(key, JSON.stringify(table));
-    } catch (error) {
-      console.error('Error saving competency table:', error);
-      throw new Error('Failed to save competency table');
-    }
+    const key = `player_${playerName}_competencyTable`;
+    this.competencyAdapter.set(key, table);
   }
 
   /**
    * Gets the answer history for a specific player
    */
   static getAnswerHistory(playerName: string): AnswerHistoryEntry[] {
-    try {
-      const key = `player_${playerName}_answerHistory`;
-      const data = localStorage.getItem(key);
-      return data ? JSON.parse(data) : [];
-    } catch (error) {
-      console.error('Error getting answer history:', error);
-      return [];
-    }
+    const key = `player_${playerName}_answerHistory`;
+    return this.answerHistoryAdapter.get(key);
   }
 
   /**
    * Saves the answer history for a specific player
    */
   static saveAnswerHistory(playerName: string, history: AnswerHistoryEntry[]): void {
-    try {
-      const key = `player_${playerName}_answerHistory`;
-      localStorage.setItem(key, JSON.stringify(history));
-    } catch (error) {
-      console.error('Error saving answer history:', error);
-      throw new Error('Failed to save answer history');
-    }
+    const key = `player_${playerName}_answerHistory`;
+    this.answerHistoryAdapter.set(key, history);
   }
 
   /**
    * Gets the play count for a specific player
    */
   static getPlayCount(playerName: string): number {
-    try {
-      const key = `player_${playerName}_playCount`;
-      const data = localStorage.getItem(key);
-      const parsed = data ? parseInt(data, 10) : 0;
-      return isNaN(parsed) ? 0 : parsed;
-    } catch (error) {
-      console.error('Error getting play count:', error);
-      return 0;
-    }
+    const key = `player_${playerName}_playCount`;
+    return this.playCountAdapter.get(key);
   }
 
   /**
    * Saves the play count for a specific player
    */
   static savePlayCount(playerName: string, count: number): void {
-    try {
-      const key = `player_${playerName}_playCount`;
-      localStorage.setItem(key, count.toString());
-    } catch (error) {
-      console.error('Error saving play count:', error);
-      throw new Error('Failed to save play count');
-    }
+    const key = `player_${playerName}_playCount`;
+    this.playCountAdapter.set(key, count);
   }
 
   /**
    * Gets the highest mastery for a specific player
    */
   static getHighestMastery(playerName: string): number {
-    try {
-      const key = `player_${playerName}_highestMastery`;
-      const data = localStorage.getItem(key);
-      const parsed = data ? parseFloat(data) : 0;
-      return isNaN(parsed) ? 0 : parsed;
-    } catch (error) {
-      console.error('Error getting highest mastery:', error);
-      return 0;
-    }
+    const key = `player_${playerName}_highestMastery`;
+    return this.highestMasteryAdapter.get(key);
   }
 
   /**
    * Saves the highest mastery for a specific player
    */
   static saveHighestMastery(playerName: string, mastery: number): void {
-    try {
-      const key = `player_${playerName}_highestMastery`;
-      localStorage.setItem(key, mastery.toString());
-    } catch (error) {
-      console.error('Error saving highest mastery:', error);
-      throw new Error('Failed to save highest mastery');
-    }
+    const key = `player_${playerName}_highestMastery`;
+    this.highestMasteryAdapter.set(key, mastery);
   }
 
   /**
    * Gets the list of all players
    */
   static getPlayerList(): string[] {
-    try {
-      const data = localStorage.getItem(this.PLAYER_LIST_KEY);
-      return data ? JSON.parse(data) : [];
-    } catch (error) {
-      console.error('Error getting player list:', error);
-      return [];
-    }
+    return this.playerListAdapter.get(this.PLAYER_LIST_KEY);
   }
 
   /**
    * Saves the list of all players
    */
   static savePlayerList(players: string[]): void {
-    try {
-      localStorage.setItem(this.PLAYER_LIST_KEY, JSON.stringify(players));
-    } catch (error) {
-      console.error('Error saving player list:', error);
-      throw new Error('Failed to save player list');
-    }
+    this.playerListAdapter.set(this.PLAYER_LIST_KEY, players);
   }
 
   /**
    * Gets the active player name
    */
   static getActivePlayer(): string | null {
-    try {
-      return localStorage.getItem(this.ACTIVE_PLAYER_KEY);
-    } catch (error) {
-      console.error('Error getting active player:', error);
-      return null;
-    }
+    return this.activePlayerAdapter.get(this.ACTIVE_PLAYER_KEY);
   }
 
   /**
    * Sets the active player name
    */
   static setActivePlayer(name: string): void {
-    try {
-      localStorage.setItem(this.ACTIVE_PLAYER_KEY, name);
-    } catch (error) {
-      console.error('Error setting active player:', error);
-      throw new Error('Failed to set active player');
-    }
+    this.activePlayerAdapter.set(this.ACTIVE_PLAYER_KEY, name);
   }
 
   /**
@@ -168,13 +211,20 @@ export class StorageService {
    */
   static removePlayerData(playerName: string): void {
     try {
-      const keys = [
-        `player_${playerName}_competencyTable`,
-        `player_${playerName}_answerHistory`,
-        `player_${playerName}_playCount`,
-        `player_${playerName}_highestMastery`
-      ];
-      keys.forEach(key => localStorage.removeItem(key));
+      const suffixes = ['competencyTable', 'answerHistory', 'playCount', 'highestMastery'];
+      suffixes.forEach(suffix => {
+        const key = `player_${playerName}_${suffix}`;
+        // Use the appropriate adapter's remove method
+        if (suffix === 'competencyTable') {
+          this.competencyAdapter.remove(key);
+        } else if (suffix === 'answerHistory') {
+          this.answerHistoryAdapter.remove(key);
+        } else if (suffix === 'playCount') {
+          this.playCountAdapter.remove(key);
+        } else if (suffix === 'highestMastery') {
+          this.highestMasteryAdapter.remove(key);
+        }
+      });
     } catch (error) {
       console.error('Error removing player data:', error);
       throw new Error('Failed to remove player data');
@@ -190,10 +240,15 @@ export class StorageService {
       suffixes.forEach(suffix => {
         const oldKey = `player_${oldName}_${suffix}`;
         const newKey = `player_${newName}_${suffix}`;
-        const value = localStorage.getItem(oldKey);
-        if (value) {
-          localStorage.setItem(newKey, value);
-          localStorage.removeItem(oldKey);
+        // Use the appropriate adapter's rename method
+        if (suffix === 'competencyTable') {
+          this.competencyAdapter.rename(oldKey, newKey);
+        } else if (suffix === 'answerHistory') {
+          this.answerHistoryAdapter.rename(oldKey, newKey);
+        } else if (suffix === 'playCount') {
+          this.playCountAdapter.rename(oldKey, newKey);
+        } else if (suffix === 'highestMastery') {
+          this.highestMasteryAdapter.rename(oldKey, newKey);
         }
       });
     } catch (error) {

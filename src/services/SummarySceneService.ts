@@ -37,7 +37,7 @@ export interface ProcessedSummaryData {
   isNewHighScore?: boolean;
 }
 
-export class SummarySceneService {
+export class SummaryDataProcessor {
   async processSummaryData(data: SummaryData): Promise<ProcessedSummaryData> {
     const { deltas, presented, times, correctness, scoreBreakdown, wavesCompleted, totalWaves, isMultiWave } = data;
 
@@ -108,7 +108,9 @@ export class SummarySceneService {
       isNewHighScore
     };
   }
+}
 
+export class SummaryUIRenderer {
   setupSummaryUI(scene: Phaser.Scene, processedData: ProcessedSummaryData, data: SummaryData): { restartButton: Phaser.GameObjects.Text; menuButton: Phaser.GameObjects.Text } {
     const {
       player,
@@ -241,5 +243,19 @@ export class SummarySceneService {
     keyboardNav.setupNavigation(scene, focusableElements, (element) => element.action());
 
     return { restartButton, menuButton };
+  }
+}
+
+// Legacy class for backward compatibility - delegates to separated classes
+export class SummarySceneService {
+  private dataProcessor = new SummaryDataProcessor();
+  private uiRenderer = new SummaryUIRenderer();
+
+  async processSummaryData(data: SummaryData): Promise<ProcessedSummaryData> {
+    return this.dataProcessor.processSummaryData(data);
+  }
+
+  setupSummaryUI(scene: Phaser.Scene, processedData: ProcessedSummaryData, data: SummaryData): { restartButton: Phaser.GameObjects.Text; menuButton: Phaser.GameObjects.Text } {
+    return this.uiRenderer.setupSummaryUI(scene, processedData, data);
   }
 }

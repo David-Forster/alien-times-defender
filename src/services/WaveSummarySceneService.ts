@@ -4,7 +4,7 @@ import { getActivePlayer } from '../utils/player';
 import { CompetencyChartRenderer } from '../utils/CompetencyChartRenderer';
 import { StorageService } from './StorageService';
 import { WaveConfiguration } from '../interfaces/IWaveTypes';
-import { GameMode } from '../constants';
+import { GameMode } from '../constants/game';
 
 export interface WaveSummaryData {
   wave: WaveConfiguration;
@@ -30,7 +30,7 @@ export interface ProcessedWaveSummaryData {
   waveBonus?: number;
 }
 
-export class WaveSummarySceneService {
+export class WaveSummaryDataProcessor {
   async processWaveSummaryData(data: WaveSummaryData): Promise<ProcessedWaveSummaryData> {
     const { wave, deltas, presented, times, correctness, waveBonus } = data;
 
@@ -70,7 +70,9 @@ export class WaveSummarySceneService {
       waveBonus
     };
   }
+}
 
+export class WaveSummaryUIRenderer {
   setupWaveSummaryUI(scene: Phaser.Scene, processedData: ProcessedWaveSummaryData, data: WaveSummaryData): void {
     const {
       player,
@@ -122,5 +124,19 @@ export class WaveSummarySceneService {
     scene.add.text(400, yOffset, `Accuracy: ${accuracy}%`, { fontSize: '24px', color: '#ffffff', fontFamily: 'Orbitron' });
     yOffset += 30;
     scene.add.text(400, yOffset, `Average Time: ${avgTime}s`, { fontSize: '24px', color: '#ffffff', fontFamily: 'Orbitron' });
+  }
+}
+
+// Legacy class for backward compatibility - delegates to separated classes
+export class WaveSummarySceneService {
+  private dataProcessor = new WaveSummaryDataProcessor();
+  private uiRenderer = new WaveSummaryUIRenderer();
+
+  async processWaveSummaryData(data: WaveSummaryData): Promise<ProcessedWaveSummaryData> {
+    return this.dataProcessor.processWaveSummaryData(data);
+  }
+
+  setupWaveSummaryUI(scene: Phaser.Scene, processedData: ProcessedWaveSummaryData, data: WaveSummaryData): void {
+    this.uiRenderer.setupWaveSummaryUI(scene, processedData, data);
   }
 }

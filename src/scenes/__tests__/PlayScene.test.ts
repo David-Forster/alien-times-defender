@@ -76,6 +76,7 @@ vi.mock('../../utils/starfieldSelector', () => ({
 
 vi.mock('../../utils/testMode', () => ({
   testMode: {
+    isTestMode: vi.fn().mockReturnValue(true),
     exposeGameState: vi.fn(),
     addTestFunctions: vi.fn()
   }
@@ -285,7 +286,7 @@ describe('PlayScene', () => {
         soundManager: scene.soundManager,
         highScoreManager: scene.highScoreManager,
         waveManager: scene.waveManager,
-        scoringSystem: scene.scoringSystem,
+        scoringManager: scene.scoringManager,
         scene: scene
       });
     });
@@ -300,12 +301,12 @@ describe('PlayScene', () => {
       });
     });
 
-    it('should initialize ScoringSystem with currentScore from data', () => {
+    it('should initialize ScoringManager with currentScore from data', () => {
       const testData = { currentScore: 1500 };
       scene.create(testData);
 
-      // The scoringSystem should be initialized with the currentScore
-      expect(scene.scoringSystem.getTotalScore()).toBe(1500);
+      // The scoringManager should be initialized with the currentScore
+      expect(scene.scoringManager.getTotalScore()).toBe(1500);
     });
 
     it('should not clear localStorage when gameMode is classic', () => {

@@ -1,8 +1,8 @@
 import Phaser from 'phaser';
 import { getActivePlayer } from '../utils/player';
 import { getRandomStarfieldPath } from '../utils/starfieldSelector';
-import { WaveSummarySceneService, WaveSummaryData } from '../services/WaveSummarySceneService';
-import { WAVE_SUMMARY_TIMEOUT_MS, GameMode } from '../constants';
+import { WaveSummaryDataProcessor, WaveSummaryUIRenderer, WaveSummaryData } from '../services/WaveSummarySceneService';
+import { WAVE_SUMMARY_TIMEOUT_MS, GameMode } from '../constants/game';
 
 export default class WaveSummaryScene extends Phaser.Scene {
     constructor() {
@@ -31,9 +31,10 @@ export default class WaveSummaryScene extends Phaser.Scene {
       this.stars.create(0, 0);
       this.stars.create(0, -this.starfieldHeight);
 
-      const service = new WaveSummarySceneService();
-      const processedData = await service.processWaveSummaryData(data);
-      service.setupWaveSummaryUI(this, processedData, data);
+      const dataProcessor = new WaveSummaryDataProcessor();
+      const uiRenderer = new WaveSummaryUIRenderer();
+      const processedData = await dataProcessor.processWaveSummaryData(data);
+      uiRenderer.setupWaveSummaryUI(this, processedData, data);
 
       // Auto-transition to next wave after timeout
       this.timeoutTimer = this.time.delayedCall(WAVE_SUMMARY_TIMEOUT_MS, () => {

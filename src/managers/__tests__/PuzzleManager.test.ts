@@ -2,7 +2,8 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { PuzzleManager } from '../PuzzleManager';
 import { StorageService } from '../../services/StorageService';
 import { getActivePlayer, initializePlayerData } from '../../utils/player';
-import { initialTable, GAME_LENGTH, EARLY_SESSION_THRESHOLD, MIN_RATING, MAX_RATING, TIME_THRESHOLDS } from '../../constants';
+import { initialTable } from '../../constants/initialData';
+import { GAME_LENGTH, EARLY_SESSION_THRESHOLD, MIN_RATING, MAX_RATING, TIME_THRESHOLDS } from '../../constants/game';
 
 // Mock dependencies
 vi.mock('../../services/StorageService', () => ({

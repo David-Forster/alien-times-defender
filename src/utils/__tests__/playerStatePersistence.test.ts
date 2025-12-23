@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { initialTable } from '../../constants';
+import { initialTable } from '../../constants/initialData';
 
 // Mock localStorage
 const localStorageMock = {

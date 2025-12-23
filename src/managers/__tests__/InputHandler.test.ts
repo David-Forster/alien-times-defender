@@ -5,9 +5,9 @@ import { UIManager } from '../UIManager';
 import { GameMechanics } from '../GameMechanics';
 import { SoundManager } from '../SoundManager';
 import { WaveManager } from '../WaveManager';
-import { ScoringSystem } from '../ScoringSystem';
+import { ScoringManager } from '../ScoringManager';
 import { HighScoreManager } from '../HighScoreManager';
-import { WAVE_SUMMARY_DELAY_MS } from '../../constants';
+import { WAVE_SUMMARY_DELAY_MS } from '../../constants/game';
 
 // Mock all dependencies
 vi.mock('../PuzzleManager', () => ({
@@ -91,8 +91,8 @@ vi.mock('../WaveManager', () => ({
   })
 }));
 
-vi.mock('../ScoringSystem', () => ({
-  ScoringSystem: vi.fn().mockImplementation(function(this: any) {
+vi.mock('../ScoringManager', () => ({
+  ScoringManager: vi.fn().mockImplementation(function(this: any) {
     this.calculatePuzzleScore = vi.fn().mockReturnValue(100);
     this.calculateWaveBonus = vi.fn().mockReturnValue(500);
     this.getTotalScore = vi.fn().mockReturnValue(700);
@@ -160,7 +160,7 @@ describe('InputHandler', () => {
   let mockGameMechanics: any;
   let mockSoundManager: any;
   let mockWaveManager: any;
-  let mockScoringSystem: any;
+  let mockScoringManager: any;
   let mockHighScoreManager: any;
 
   beforeEach(() => {
@@ -171,7 +171,7 @@ describe('InputHandler', () => {
     mockGameMechanics = new (vi.mocked(GameMechanics as any))();
     mockSoundManager = new (vi.mocked(SoundManager as any))();
     mockWaveManager = new (vi.mocked(WaveManager as any))();
-    mockScoringSystem = new (vi.mocked(ScoringSystem as any))();
+    mockScoringManager = new (vi.mocked(ScoringManager as any))();
     mockHighScoreManager = new (vi.mocked(HighScoreManager as any))();
 
     inputHandler = new InputHandler(
@@ -181,7 +181,7 @@ describe('InputHandler', () => {
       mockGameMechanics,
       mockSoundManager,
       mockWaveManager,
-      mockScoringSystem,
+      mockScoringManager,
       mockHighScoreManager
     );
   });
@@ -239,12 +239,10 @@ describe('InputHandler', () => {
 
     it('should prevent multiple calls during transitions', () => {
       mockWaveManager.isWaveComplete.mockReturnValue(false);
-      const consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
 
       (inputHandler as any).isTransitioning = true;
       (inputHandler as any).nextPuzzle();
 
-      expect(consoleSpy).toHaveBeenCalledWith('InputHandler.nextPuzzle: already transitioning, ignoring call');
       expect(mockPuzzleManager.nextPuzzle).not.toHaveBeenCalled();
     });
   });
@@ -353,7 +351,7 @@ describe('InputHandler', () => {
 
       (inputHandler as any).completeWave();
 
-      expect(mockScoringSystem.calculateWaveBonus).toHaveBeenCalledWith(1, 0.8, expect.any(Number));
+      expect(mockScoringManager.calculateWaveBonus).toHaveBeenCalledWith(1, 0.8, expect.any(Number));
       expect(mockUIManager.showWaveComplete).toHaveBeenCalledWith(1, 500);
     });
 

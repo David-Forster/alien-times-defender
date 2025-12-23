@@ -23,8 +23,6 @@ export class CompetencyChartRenderer {
       });
     }
     const multipliers = Object.keys(groups).map(Number).sort((a, b) => a - b);
-    console.log('multipliers', multipliers);
-    console.log('groups', groups);
 
     // Chart dimensions
     const chartY = 250;
