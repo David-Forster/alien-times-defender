@@ -27,12 +27,12 @@ export const TIME_THRESHOLDS: TimeThreshold[] = [
   { maxTime: 3.0, delta: -6, color: 'lime' },
   { maxTime: 5.0, delta: -4, color: 'yellow' },
   { maxTime: 10.0, delta: -2, color: 'orange' },
-  { maxTime: Infinity, delta: -1, color: 'red' }  // Default for times > 10.0
+  { maxTime: Infinity, delta: -1, color: 'red' }, // Default for times > 10.0
 ];
 
 // Mastery constants
 export const MASTERY_TARGET = 100;
-export const MASTERY_THRESHOLD_FAST = 3.0;   // seconds for "fast"
+export const MASTERY_THRESHOLD_FAST = 3.0; // seconds for "fast"
 export const MASTERY_THRESHOLD_ACCURACY = 0.98; // 98% correct in recent history
 
 // UX Improvement Constants

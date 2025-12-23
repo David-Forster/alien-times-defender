@@ -60,7 +60,7 @@ export class LocalStoragePlayerStatePersistence implements PlayerStatePersistenc
       competencies,
       answerHistory,
       globalState: { playCount },
-      highestMastery
+      highestMastery,
     };
   }
 
@@ -69,7 +69,7 @@ export class LocalStoragePlayerStatePersistence implements PlayerStatePersistenc
       competencies: initialTable,
       answerHistory: [],
       globalState: { playCount: 0 },
-      highestMastery: 0
+      highestMastery: 0,
     };
 
     this.savePlayerState(state);

@@ -81,25 +81,49 @@ export class DIContainer {
     return this.instances.get(key);
   }
 
-  getWaveManager(waveConfigs: WaveConfiguration[], scoringManager: ScoringManager, currentWaveIndex: number = 0, gameMode: GameMode): WaveManager {
+  getWaveManager(
+    waveConfigs: WaveConfiguration[],
+    scoringManager: ScoringManager,
+    currentWaveIndex: number = 0,
+    gameMode: GameMode,
+  ): WaveManager {
     const key = `waveManager_${gameMode}_${currentWaveIndex}`;
     if (!this.instances.has(key)) {
-      const waveManager = new WaveManager(waveConfigs, scoringManager, currentWaveIndex, gameMode);
+      const waveManager = new WaveManager(
+        waveConfigs,
+        scoringManager,
+        currentWaveIndex,
+        gameMode,
+      );
       this.instances.set(key, waveManager);
     }
     return this.instances.get(key);
   }
 
-  getPhysicsManager(scene: Phaser.Scene, uiManager: any, soundManager: SoundManager, explosionManager: ExplosionManager): PhysicsManager {
+  getPhysicsManager(
+    scene: Phaser.Scene,
+    uiManager: any,
+    soundManager: SoundManager,
+    explosionManager: ExplosionManager,
+  ): PhysicsManager {
     const key = `physicsManager_${scene.scene.key}`;
     if (!this.instances.has(key)) {
-      const physicsManager = new PhysicsManager(scene, uiManager, soundManager, explosionManager);
+      const physicsManager = new PhysicsManager(
+        scene,
+        uiManager,
+        soundManager,
+        explosionManager,
+      );
       this.instances.set(key, physicsManager);
     }
     return this.instances.get(key);
   }
 
-  getWaveRuleManager(scene: Phaser.Scene, uiManager: any, waveConfig?: WaveConfiguration): WaveRuleManager {
+  getWaveRuleManager(
+    scene: Phaser.Scene,
+    uiManager: any,
+    waveConfig?: WaveConfiguration,
+  ): WaveRuleManager {
     const key = `waveRuleManager_${scene.scene.key}`;
     if (!this.instances.has(key)) {
       const waveRuleManager = new WaveRuleManager(scene, uiManager, waveConfig);
@@ -108,7 +132,11 @@ export class DIContainer {
     return this.instances.get(key);
   }
 
-  getUIManager(scene: Phaser.Scene, gameMode: GameMode, initialScore: number = 0): UIManager {
+  getUIManager(
+    scene: Phaser.Scene,
+    gameMode: GameMode,
+    initialScore: number = 0,
+  ): UIManager {
     const key = `uiManager_${scene.scene.key}_${gameMode}`;
     if (!this.instances.has(key)) {
       const uiManager = new UIManager(scene, gameMode, initialScore);
@@ -122,18 +150,36 @@ export class DIContainer {
     uiManager: any, // IUIManager
     soundManager: SoundManager,
     explosionManager: ExplosionManager,
-    onGameOver?: (deltas: number[], presented: any[], times: number[], correctness: boolean[], scoreBreakdown?: any, wavesCompleted?: number, totalWaves?: number, isMultiWave?: boolean) => void,
+    onGameOver?: (
+      deltas: number[],
+      presented: any[],
+      times: number[],
+      correctness: boolean[],
+      scoreBreakdown?: any,
+      wavesCompleted?: number,
+      totalWaves?: number,
+      isMultiWave?: boolean,
+    ) => void,
     waveConfig?: WaveConfiguration,
     scoringManager?: ScoringManager,
     onWaveComplete?: (waveNumber: number, score: number) => void,
     onGameComplete?: (finalScore: number, wavesCompleted: number) => void,
     waveManager?: WaveManager,
-    initialLives?: number
+    initialLives?: number,
   ): GameMechanics {
     const key = `gameMechanics_${scene.scene.key}`;
     if (!this.instances.has(key)) {
-      const physicsManager = this.getPhysicsManager(scene, uiManager, soundManager, explosionManager);
-      const waveRuleManager = this.getWaveRuleManager(scene, uiManager, waveConfig);
+      const physicsManager = this.getPhysicsManager(
+        scene,
+        uiManager,
+        soundManager,
+        explosionManager,
+      );
+      const waveRuleManager = this.getWaveRuleManager(
+        scene,
+        uiManager,
+        waveConfig,
+      );
       const gameMechanics = new GameMechanics(
         scene,
         uiManager,
@@ -148,7 +194,7 @@ export class DIContainer {
         onWaveComplete,
         onGameComplete,
         waveManager,
-        initialLives
+        initialLives,
       );
       this.instances.set(key, gameMechanics);
     }
@@ -163,7 +209,7 @@ export class DIContainer {
     soundManager: SoundManager,
     waveManager: WaveManager,
     scoringManager: ScoringManager,
-    highScoreManager: HighScoreManager
+    highScoreManager: HighScoreManager,
   ): InputHandler {
     const key = `inputHandler_${scene.scene.key}`;
     if (!this.instances.has(key)) {
@@ -175,7 +221,7 @@ export class DIContainer {
         soundManager,
         waveManager,
         scoringManager,
-        highScoreManager
+        highScoreManager,
       );
       this.instances.set(key, inputHandler);
     }
@@ -190,7 +236,7 @@ export class DIContainer {
       onAddPlayer: () => boolean;
       onShowAbout: () => void;
       onShowManage: () => void;
-    }
+    },
   ): MenuUIManager {
     const key = `menuUIManager_${scene.scene.key}`;
     if (!this.instances.has(key)) {
@@ -209,7 +255,10 @@ export class DIContainer {
     return this.instances.get(key);
   }
 
-  getDialogManager(scene: Phaser.Scene, navigationManager: NavigationManager): DialogManager {
+  getDialogManager(
+    scene: Phaser.Scene,
+    navigationManager: NavigationManager,
+  ): DialogManager {
     const key = `dialogManager_${scene.scene.key}`;
     if (!this.instances.has(key)) {
       const dialogManager = new DialogManager(scene, navigationManager);

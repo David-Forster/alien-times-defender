@@ -1,4 +1,7 @@
-import { CompetencyEntry, AnswerHistoryEntry } from '../utils/playerStatePersistence';
+import {
+  CompetencyEntry,
+  AnswerHistoryEntry,
+} from '../utils/playerStatePersistence';
 
 /**
  * Generic adapter for localStorage CRUD operations with proper error handling and validation
@@ -10,7 +13,7 @@ class StorageAdapter<T> {
     private getErrorMessage: string,
     private setErrorMessage: string,
     private removeErrorMessage: string,
-    private renameErrorMessage: string
+    private renameErrorMessage: string,
   ) {}
 
   get(key: string): T {
@@ -28,7 +31,11 @@ class StorageAdapter<T> {
       localStorage.setItem(key, this.serializer(value));
     } catch (error) {
       console.error(this.setErrorMessage, error);
-      throw new Error(this.setErrorMessage.replace('Error saving', 'Failed to save').replace('Error setting', 'Failed to set'));
+      throw new Error(
+        this.setErrorMessage
+          .replace('Error saving', 'Failed to save')
+          .replace('Error setting', 'Failed to set'),
+      );
     }
   }
 
@@ -60,58 +67,70 @@ export class StorageService {
   private static readonly ACTIVE_PLAYER_KEY = 'activePlayer';
 
   // Storage adapters for different data types
-  private static readonly competencyAdapter = new StorageAdapter<CompetencyEntry[]>(
+  private static readonly competencyAdapter = new StorageAdapter<
+    CompetencyEntry[]
+  >(
     JSON.stringify,
-    (data) => data ? JSON.parse(data) : [],
+    (data) => (data ? JSON.parse(data) : []),
     'Error getting competency table:',
     'Error saving competency table:',
     'Error removing competency table:',
-    'Error renaming competency table:'
+    'Error renaming competency table:',
   );
 
-  private static readonly answerHistoryAdapter = new StorageAdapter<AnswerHistoryEntry[]>(
+  private static readonly answerHistoryAdapter = new StorageAdapter<
+    AnswerHistoryEntry[]
+  >(
     JSON.stringify,
-    (data) => data ? JSON.parse(data) : [],
+    (data) => (data ? JSON.parse(data) : []),
     'Error getting answer history:',
     'Error saving answer history:',
     'Error removing answer history:',
-    'Error renaming answer history:'
+    'Error renaming answer history:',
   );
 
   private static readonly playCountAdapter = new StorageAdapter<number>(
     (value) => value.toString(),
-    (data) => { const parsed = data ? parseInt(data, 10) : 0; return isNaN(parsed) ? 0 : parsed; },
+    (data) => {
+      const parsed = data ? parseInt(data, 10) : 0;
+      return isNaN(parsed) ? 0 : parsed;
+    },
     'Error getting play count:',
     'Error saving play count:',
     'Error removing play count:',
-    'Error renaming play count:'
+    'Error renaming play count:',
   );
 
   private static readonly highestMasteryAdapter = new StorageAdapter<number>(
     (value) => value.toString(),
-    (data) => { const parsed = data ? parseFloat(data) : 0; return isNaN(parsed) ? 0 : parsed; },
+    (data) => {
+      const parsed = data ? parseFloat(data) : 0;
+      return isNaN(parsed) ? 0 : parsed;
+    },
     'Error getting highest mastery:',
     'Error saving highest mastery:',
     'Error removing highest mastery:',
-    'Error renaming highest mastery:'
+    'Error renaming highest mastery:',
   );
 
   private static readonly playerListAdapter = new StorageAdapter<string[]>(
     JSON.stringify,
-    (data) => data ? JSON.parse(data) : [],
+    (data) => (data ? JSON.parse(data) : []),
     'Error getting player list:',
     'Error saving player list:',
     'Error removing player list:',
-    'Error renaming player list:'
+    'Error renaming player list:',
   );
 
-  private static readonly activePlayerAdapter = new StorageAdapter<string | null>(
+  private static readonly activePlayerAdapter = new StorageAdapter<
+    string | null
+  >(
     (value) => value || '',
     (data) => data || null,
     'Error getting active player:',
     'Error setting active player:',
     'Error removing active player:',
-    'Error renaming active player:'
+    'Error renaming active player:',
   );
 
   /**
@@ -125,7 +144,10 @@ export class StorageService {
   /**
    * Saves the competency table for a specific player
    */
-  static saveCompetencyTable(playerName: string, table: CompetencyEntry[]): void {
+  static saveCompetencyTable(
+    playerName: string,
+    table: CompetencyEntry[],
+  ): void {
     const key = `player_${playerName}_competencyTable`;
     this.competencyAdapter.set(key, table);
   }
@@ -141,7 +163,10 @@ export class StorageService {
   /**
    * Saves the answer history for a specific player
    */
-  static saveAnswerHistory(playerName: string, history: AnswerHistoryEntry[]): void {
+  static saveAnswerHistory(
+    playerName: string,
+    history: AnswerHistoryEntry[],
+  ): void {
     const key = `player_${playerName}_answerHistory`;
     this.answerHistoryAdapter.set(key, history);
   }
@@ -211,8 +236,13 @@ export class StorageService {
    */
   static removePlayerData(playerName: string): void {
     try {
-      const suffixes = ['competencyTable', 'answerHistory', 'playCount', 'highestMastery'];
-      suffixes.forEach(suffix => {
+      const suffixes = [
+        'competencyTable',
+        'answerHistory',
+        'playCount',
+        'highestMastery',
+      ];
+      suffixes.forEach((suffix) => {
         const key = `player_${playerName}_${suffix}`;
         // Use the appropriate adapter's remove method
         if (suffix === 'competencyTable') {
@@ -236,8 +266,13 @@ export class StorageService {
    */
   static renamePlayerData(oldName: string, newName: string): void {
     try {
-      const suffixes = ['competencyTable', 'answerHistory', 'playCount', 'highestMastery'];
-      suffixes.forEach(suffix => {
+      const suffixes = [
+        'competencyTable',
+        'answerHistory',
+        'playCount',
+        'highestMastery',
+      ];
+      suffixes.forEach((suffix) => {
         const oldKey = `player_${oldName}_${suffix}`;
         const newKey = `player_${newName}_${suffix}`;
         // Use the appropriate adapter's rename method

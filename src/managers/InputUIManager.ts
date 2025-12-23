@@ -1,5 +1,14 @@
 import Phaser from 'phaser';
-import { GT_X, GT_Y, TIMER_BAR_Y, TIMER_BAR_WIDTH, TIMER_BAR_HEIGHT, TIMER_BAR_COLOR, TIMER_DELAY_MS, INPUT_FONT_SIZE } from '../constants/game';
+import {
+  GT_X,
+  GT_Y,
+  TIMER_BAR_Y,
+  TIMER_BAR_WIDTH,
+  TIMER_BAR_HEIGHT,
+  TIMER_BAR_COLOR,
+  TIMER_DELAY_MS,
+  INPUT_FONT_SIZE,
+} from '../constants/game';
 
 export class InputUIManager {
   scene: Phaser.Scene;
@@ -21,7 +30,15 @@ export class InputUIManager {
     this.inputPanelSprite.setAlpha(0.7); // Make translucent
     this.inputPanelSprite.setVisible(false); // Hide initially since no text
     this.inputContainer.add(this.inputPanelSprite);
-    this.inputText = this.scene.add.text(0, 0, '', { fontSize: INPUT_FONT_SIZE, color: '#ffffff', fontFamily: 'Orbitron', stroke: '#000000', strokeThickness: 4 }).setOrigin(0.5);
+    this.inputText = this.scene.add
+      .text(0, 0, '', {
+        fontSize: INPUT_FONT_SIZE,
+        color: '#ffffff',
+        fontFamily: 'Orbitron',
+        stroke: '#000000',
+        strokeThickness: 4,
+      })
+      .setOrigin(0.5);
     this.inputContainer.add(this.inputText);
   }
 
@@ -39,13 +56,21 @@ export class InputUIManager {
   updateInputPanelSize() {
     const textWidth = this.inputText.width;
     const baseWidth = 192; // SVG width
-    const scaleX = Math.max(1, textWidth / baseWidth * 1.2); // Add some padding
+    const scaleX = Math.max(1, (textWidth / baseWidth) * 1.2); // Add some padding
     this.inputPanelSprite.setScale(scaleX, 2); // Keep height scaled to exceed font size
   }
 
   createTimerBar(delay: number = TIMER_DELAY_MS) {
     // Create and start timerBar countdown
-    this.timerBar = this.scene.add.rectangle(400, TIMER_BAR_Y, TIMER_BAR_WIDTH, TIMER_BAR_HEIGHT, TIMER_BAR_COLOR).setOrigin(0.5);
+    this.timerBar = this.scene.add
+      .rectangle(
+        400,
+        TIMER_BAR_Y,
+        TIMER_BAR_WIDTH,
+        TIMER_BAR_HEIGHT,
+        TIMER_BAR_COLOR,
+      )
+      .setOrigin(0.5);
     this.timerBar.setDepth(1);
     this.scene.tweens.add({
       targets: this.timerBar,
@@ -56,7 +81,11 @@ export class InputUIManager {
   }
 
   startTimer(callback: () => void, delay: number = TIMER_DELAY_MS) {
-    this.timerEvent = this.scene.time.addEvent({ delay, callback, callbackScope: this.scene });
+    this.timerEvent = this.scene.time.addEvent({
+      delay,
+      callback,
+      callbackScope: this.scene,
+    });
   }
 
   stopTimer() {
@@ -70,11 +99,11 @@ export class InputUIManager {
   updateTimerBarColor(color: string) {
     if (!this.timerBar) return;
     const colorMap: { [key: string]: number } = {
-      'green': 0x00ff00,
-      'lime': 0x00ff00,
-      'yellow': 0xffff00,
-      'orange': 0xffa500,
-      'red': 0xff0000
+      green: 0x00ff00,
+      lime: 0x00ff00,
+      yellow: 0xffff00,
+      orange: 0xffa500,
+      red: 0xff0000,
     };
     this.timerBar.setFillStyle(colorMap[color] || 0xffffff);
   }

@@ -3,23 +3,36 @@ import { FeedbackManager } from './FeedbackManager';
 import { FeedbackContext } from './FeedbackContext';
 import { ClassicFeedbackStrategy } from './ClassicFeedbackStrategy';
 import { WaveFeedbackStrategy } from './WaveFeedbackStrategy';
-import { WaveProgress, WaveTransitionStats, WaveSpecialRule, WaveConfiguration, ScoreBreakdown } from '../interfaces/IWaveTypes';
+import {
+  WaveProgress,
+  WaveTransitionStats,
+  WaveSpecialRule,
+  WaveConfiguration,
+  ScoreBreakdown,
+} from '../interfaces/IWaveTypes';
 import { GameMode } from '../constants/game';
 
 export class FeedbackUIManager {
   private feedbackManager: FeedbackManager;
   private feedbackContext: FeedbackContext;
 
-  constructor(scene: Phaser.Scene, gameMode: GameMode, initialScore: number = 0) {
+  constructor(
+    scene: Phaser.Scene,
+    gameMode: GameMode,
+    initialScore: number = 0,
+  ) {
     this.feedbackManager = new FeedbackManager(scene);
 
-    const strategy = gameMode === 'classic'
-      ? new ClassicFeedbackStrategy(this.feedbackManager)
-      : new WaveFeedbackStrategy(this.feedbackManager, initialScore);
+    const strategy =
+      gameMode === 'classic'
+        ? new ClassicFeedbackStrategy(this.feedbackManager)
+        : new WaveFeedbackStrategy(this.feedbackManager, initialScore);
     this.feedbackContext = new FeedbackContext(strategy);
   }
 
-  get reserveShips() { return this.feedbackManager.reserveShips; }
+  get reserveShips() {
+    return this.feedbackManager.reserveShips;
+  }
 
   createProgress() {
     this.feedbackManager.createProgress();
@@ -85,7 +98,11 @@ export class FeedbackUIManager {
     this.feedbackManager.showScoreBreakdown(breakdown);
   }
 
-  showIntermission(waveNumber: number, stats: WaveTransitionStats, canRefillLives: boolean) {
+  showIntermission(
+    waveNumber: number,
+    stats: WaveTransitionStats,
+    canRefillLives: boolean,
+  ) {
     this.feedbackManager.showIntermission(waveNumber, stats, canRefillLives);
   }
 

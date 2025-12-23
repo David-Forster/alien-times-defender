@@ -39,7 +39,7 @@ export class HighScoreManager implements IHighScoreManager {
 
   getPlayerBest(playerName: string): HighScoreEntry | null {
     const scores = this.getStoredScores();
-    const playerScores = scores.filter(s => s.playerName === playerName);
+    const playerScores = scores.filter((s) => s.playerName === playerName);
     if (playerScores.length === 0) return null;
     return playerScores.sort((a, b) => b.score - a.score)[0];
   }
@@ -58,7 +58,7 @@ export class HighScoreManager implements IHighScoreManager {
       const parsed = JSON.parse(stored);
       return parsed.map((entry: any) => ({
         ...entry,
-        date: new Date(entry.date)
+        date: new Date(entry.date),
       }));
     } catch {
       return [];

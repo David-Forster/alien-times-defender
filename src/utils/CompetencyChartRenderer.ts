@@ -5,7 +5,7 @@ export class CompetencyChartRenderer {
     scene: Phaser.Scene,
     table: Array<{ puzzle: string; rating: number; userRating: number }>,
     presented: Array<{ puzzle: string; rating: number; userRating: number }>,
-    correctness: boolean[]
+    correctness: boolean[],
   ) {
     // Group all puzzles by multiplier
     const groups: { [key: number]: typeof table } = {};
@@ -22,7 +22,9 @@ export class CompetencyChartRenderer {
         return aNum - bNum;
       });
     }
-    const multipliers = Object.keys(groups).map(Number).sort((a, b) => a - b);
+    const multipliers = Object.keys(groups)
+      .map(Number)
+      .sort((a, b) => a - b);
 
     // Chart dimensions
     const chartY = 250;
@@ -37,12 +39,12 @@ export class CompetencyChartRenderer {
 
     // Draw chart
     const graphics = scene.add.graphics();
-    multipliers.forEach(multiplier => {
+    multipliers.forEach((multiplier) => {
       const x = chartLeft + ((multiplier - minMult) / multRange) * chartWidth;
       const puzzles = groups[multiplier];
       const num = puzzles.length;
       const spacing = num > 1 ? 8 : 0; // pixels between lines if multiple
-      const startX = x - (num - 1) * spacing / 2;
+      const startX = x - ((num - 1) * spacing) / 2;
       puzzles.forEach((p, i) => {
         const lineX = startX + i * spacing;
         const height = (p.userRating / 100) * chartHeight;
@@ -57,7 +59,9 @@ export class CompetencyChartRenderer {
         graphics.lineTo(lineX, chartBottom - height);
         graphics.strokePath();
         // If tested in session, add a dot below
-        const presentedIndex = presented.findIndex(pr => pr.puzzle === p.puzzle);
+        const presentedIndex = presented.findIndex(
+          (pr) => pr.puzzle === p.puzzle,
+        );
         if (presentedIndex !== -1) {
           const isCorrect = correctness[presentedIndex];
           const circleColor = isCorrect ? 0x00ff00 : 0xff0000;
@@ -74,7 +78,13 @@ export class CompetencyChartRenderer {
         graphics.strokePath();
       }
       // Label multiplier
-      scene.add.text(x, 360, multiplier + 'x', { fontSize: '16px', color: '#ffffff', fontFamily: 'Orbitron' }).setOrigin(0.5);
+      scene.add
+        .text(x, 360, multiplier + 'x', {
+          fontSize: '16px',
+          color: '#ffffff',
+          fontFamily: 'Orbitron',
+        })
+        .setOrigin(0.5);
     });
   }
 }

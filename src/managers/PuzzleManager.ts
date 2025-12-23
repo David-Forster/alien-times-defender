@@ -1,11 +1,23 @@
 import { initialTable } from '../constants/initialData';
-import { GAME_LENGTH, EARLY_SESSION_THRESHOLD, MIN_RATING, MAX_RATING, TIMEOUT_TIME, TIME_THRESHOLDS, GameMode } from '../constants/game';
+import {
+  GAME_LENGTH,
+  EARLY_SESSION_THRESHOLD,
+  MIN_RATING,
+  MAX_RATING,
+  TIMEOUT_TIME,
+  TIME_THRESHOLDS,
+  GameMode,
+} from '../constants/game';
 import { TimeThreshold } from '../interfaces/ITimeThreshold';
 import { getActivePlayer, initializePlayerData } from '../utils/player';
 import { StorageService } from '../services/StorageService';
 import { WaveConfiguration } from './WaveManager';
 
-export type PuzzleEntry = { puzzle: string; rating: number; userRating: number };
+export type PuzzleEntry = {
+  puzzle: string;
+  rating: number;
+  userRating: number;
+};
 
 export class PuzzleManager {
   competencyTable: PuzzleEntry[];
@@ -46,14 +58,21 @@ export class PuzzleManager {
     this.puzzles = [];
 
     // Calculate total puzzles based on game mode
-    const totalPuzzles = gameMode === 'waveChallenge' && waveConfigs
-      ? waveConfigs.reduce((sum, config) => sum + config.puzzleCount, 0)
-      : GAME_LENGTH;
+    const totalPuzzles =
+      gameMode === 'waveChallenge' && waveConfigs
+        ? waveConfigs.reduce((sum, config) => sum + config.puzzleCount, 0)
+        : GAME_LENGTH;
 
     if (this.playCount <= EARLY_SESSION_THRESHOLD) {
-      this.puzzles = this.shuffle([...this.competencyTable]).slice(0, totalPuzzles);
+      this.puzzles = this.shuffle([...this.competencyTable]).slice(
+        0,
+        totalPuzzles,
+      );
     } else {
-      this.puzzles = this.selectPuzzlesAdaptive(this.competencyTable, totalPuzzles);
+      this.puzzles = this.selectPuzzlesAdaptive(
+        this.competencyTable,
+        totalPuzzles,
+      );
     }
 
     this.deltas = [];
@@ -69,16 +88,19 @@ export class PuzzleManager {
     return candidates.splice(idx, 1)[0];
   }
 
-  private selectPuzzlesAdaptive(competencyTable: PuzzleEntry[], gameLength: number): PuzzleEntry[] {
+  private selectPuzzlesAdaptive(
+    competencyTable: PuzzleEntry[],
+    gameLength: number,
+  ): PuzzleEntry[] {
     const candidates = [...competencyTable];
     const selected: PuzzleEntry[] = [];
 
     const nearMastery = candidates
-      .filter(p => p.userRating >= 6 && p.userRating <= 15)
+      .filter((p) => p.userRating >= 6 && p.userRating <= 15)
       .sort((a, b) => a.userRating - b.userRating);
 
     const weak = candidates
-      .filter(p => p.userRating > 30)
+      .filter((p) => p.userRating > 30)
       .sort((a, b) => b.userRating - a.userRating);
 
     while (selected.length < gameLength) {
@@ -92,7 +114,7 @@ export class PuzzleManager {
         continue;
       }
 
-      const remaining = candidates.filter(c => !selected.includes(c));
+      const remaining = candidates.filter((c) => !selected.includes(c));
       if (remaining.length === 0) {
         break;
       }
@@ -105,7 +127,10 @@ export class PuzzleManager {
   }
 
   private getTimeThreshold(timeTaken: number): TimeThreshold {
-    return TIME_THRESHOLDS.find(threshold => timeTaken <= threshold.maxTime) || TIME_THRESHOLDS[TIME_THRESHOLDS.length - 1];
+    return (
+      TIME_THRESHOLDS.find((threshold) => timeTaken <= threshold.maxTime) ||
+      TIME_THRESHOLDS[TIME_THRESHOLDS.length - 1]
+    );
   }
 
   getCorrectDelta(timeTaken: number): number {
@@ -121,10 +146,15 @@ export class PuzzleManager {
   }
 
   updateRating(puzzle: string, isCorrect: boolean, timeTaken: number) {
-    const entry = this.competencyTable.find(e => e.puzzle === puzzle)!;
+    const entry = this.competencyTable.find((e) => e.puzzle === puzzle)!;
     const oldRating = entry.userRating;
-    const delta = isCorrect ? this.getCorrectDelta(timeTaken) : this.getIncorrectDelta(entry.userRating);
-    entry.userRating = Math.min(MAX_RATING, Math.max(MIN_RATING, entry.userRating + delta));
+    const delta = isCorrect
+      ? this.getCorrectDelta(timeTaken)
+      : this.getIncorrectDelta(entry.userRating);
+    entry.userRating = Math.min(
+      MAX_RATING,
+      Math.max(MIN_RATING, entry.userRating + delta),
+    );
     this.deltas.push(entry.userRating - oldRating);
     return delta;
   }
@@ -155,22 +185,32 @@ export class PuzzleManager {
 
   private calculateAverageRating(): number {
     if (this.competencyTable.length === 0) return 0;
-    const sum = this.competencyTable.reduce((acc, entry) => acc + entry.userRating, 0);
+    const sum = this.competencyTable.reduce(
+      (acc, entry) => acc + entry.userRating,
+      0,
+    );
     return sum / this.competencyTable.length;
   }
 
   selectPuzzlesForWave(waveConfig: WaveConfiguration): PuzzleEntry[] {
     const { difficultyMultiplier } = waveConfig;
-    const targetDifficulty = this.calculateAverageRating() * difficultyMultiplier;
+    const targetDifficulty =
+      this.calculateAverageRating() * difficultyMultiplier;
 
     // Select puzzles appropriate for wave difficulty
-    return this.selectPuzzlesByDifficulty(targetDifficulty, waveConfig.puzzleCount);
+    return this.selectPuzzlesByDifficulty(
+      targetDifficulty,
+      waveConfig.puzzleCount,
+    );
   }
 
-  private selectPuzzlesByDifficulty(targetDifficulty: number, count: number): PuzzleEntry[] {
+  private selectPuzzlesByDifficulty(
+    targetDifficulty: number,
+    count: number,
+  ): PuzzleEntry[] {
     // Implementation for difficulty-based selection
-    const candidates = this.competencyTable.filter(p =>
-      Math.abs(p.userRating - targetDifficulty) < 20
+    const candidates = this.competencyTable.filter(
+      (p) => Math.abs(p.userRating - targetDifficulty) < 20,
     );
 
     return this.shuffle(candidates).slice(0, count);

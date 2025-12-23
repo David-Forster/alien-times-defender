@@ -9,8 +9,16 @@ export interface ScoreBreakdown {
 
 export interface IScoringManager {
   // Score calculation methods
-  calculatePuzzleScore(correct: boolean, timeTaken: number, waveMultiplier: number): number;
-  calculateWaveBonus(waveNumber: number, accuracy: number, timeBonus: number): number;
+  calculatePuzzleScore(
+    correct: boolean,
+    timeTaken: number,
+    waveMultiplier: number,
+  ): number;
+  calculateWaveBonus(
+    waveNumber: number,
+    accuracy: number,
+    timeBonus: number,
+  ): number;
   getTotalScore(): number;
   getScoreBreakdown(): ScoreBreakdown;
   reset(): void;

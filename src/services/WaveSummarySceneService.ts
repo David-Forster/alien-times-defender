@@ -31,7 +31,9 @@ export interface ProcessedWaveSummaryData {
 }
 
 export class WaveSummaryDataProcessor {
-  async processWaveSummaryData(data: WaveSummaryData): Promise<ProcessedWaveSummaryData> {
+  async processWaveSummaryData(
+    data: WaveSummaryData,
+  ): Promise<ProcessedWaveSummaryData> {
     const { wave, deltas, presented, times, correctness, waveBonus } = data;
 
     const player = getActivePlayer();
@@ -51,13 +53,21 @@ export class WaveSummaryDataProcessor {
       }
     });
 
-    const oldMastery = calculateMastery(oldTable, history.slice(0, -data.times.length));
+    const oldMastery = calculateMastery(
+      oldTable,
+      history.slice(0, -data.times.length),
+    );
     const newMastery = calculateMastery(table, history);
 
     const masteryDelta = newMastery.masteryScore - oldMastery.masteryScore;
 
-    const accuracy = (correctness.filter(Boolean).length / correctness.length * 100).toFixed(1);
-    const avgTime = (times.reduce((a, b) => a + b, 0) / times.length).toFixed(1);
+    const accuracy = (
+      (correctness.filter(Boolean).length / correctness.length) *
+      100
+    ).toFixed(1);
+    const avgTime = (times.reduce((a, b) => a + b, 0) / times.length).toFixed(
+      1,
+    );
 
     return {
       player,
@@ -67,13 +77,17 @@ export class WaveSummaryDataProcessor {
       masteryDelta,
       accuracy,
       avgTime,
-      waveBonus
+      waveBonus,
     };
   }
 }
 
 export class WaveSummaryUIRenderer {
-  setupWaveSummaryUI(scene: Phaser.Scene, processedData: ProcessedWaveSummaryData, data: WaveSummaryData): void {
+  setupWaveSummaryUI(
+    scene: Phaser.Scene,
+    processedData: ProcessedWaveSummaryData,
+    data: WaveSummaryData,
+  ): void {
     const {
       player,
       wave,
@@ -81,49 +95,108 @@ export class WaveSummaryUIRenderer {
       masteryDelta,
       accuracy,
       avgTime,
-      waveBonus
+      waveBonus,
     } = processedData;
     const { presented, correctness } = data;
 
     // Title
-    scene.add.text(400, 60, `${wave.name} Complete!`, { fontSize: '32px', color: '#ffffff', fontFamily: 'Orbitron' }).setOrigin(0.5);
-    scene.add.text(400, 100, `for ${player}`, { fontSize: '20px', color: '#00ffff', fontFamily: 'Orbitron' }).setOrigin(0.5);
+    scene.add
+      .text(400, 60, `${wave.name} Complete!`, {
+        fontSize: '32px',
+        color: '#ffffff',
+        fontFamily: 'Orbitron',
+      })
+      .setOrigin(0.5);
+    scene.add
+      .text(400, 100, `for ${player}`, {
+        fontSize: '20px',
+        color: '#00ffff',
+        fontFamily: 'Orbitron',
+      })
+      .setOrigin(0.5);
 
     // Mastery Progress Bar
     const masteryY = 200;
-    const masteryDeltaLabel = masteryDelta == 0 ? 'no change from previous wave'
-     : masteryDelta > 0 ? `up ${masteryDelta.toFixed(0)}% from previous wave`
-     : `down ${Math.abs(masteryDelta).toFixed(0)}% from previous wave`;
-    scene.add.text(400, masteryY - 40, 'Mastery Progress', { fontSize: '20px', color: '#ffffff', fontFamily: 'Orbitron' }).setOrigin(0.5);
+    const masteryDeltaLabel =
+      masteryDelta == 0
+        ? 'no change from previous wave'
+        : masteryDelta > 0
+          ? `up ${masteryDelta.toFixed(0)}% from previous wave`
+          : `down ${Math.abs(masteryDelta).toFixed(0)}% from previous wave`;
+    scene.add
+      .text(400, masteryY - 40, 'Mastery Progress', {
+        fontSize: '20px',
+        color: '#ffffff',
+        fontFamily: 'Orbitron',
+      })
+      .setOrigin(0.5);
     scene.add.rectangle(400, masteryY, 400, 20, 0x666666).setOrigin(0.5);
-    scene.add.rectangle(200 + (newMastery.masteryScore / 100) * 200, masteryY, (newMastery.masteryScore / 100) * 400, 20, 0x00ffff).setOrigin(0.5);
+    scene.add
+      .rectangle(
+        200 + (newMastery.masteryScore / 100) * 200,
+        masteryY,
+        (newMastery.masteryScore / 100) * 400,
+        20,
+        0x00ffff,
+      )
+      .setOrigin(0.5);
     const percentageText = `${newMastery.masteryScore.toFixed(1)}%`;
     const textX = 200 + (newMastery.masteryScore / 100) * 400 - 10;
-    scene.add.text(textX, masteryY, percentageText, { fontSize: '16px', color: '#000000', fontFamily: 'Orbitron' }).setOrigin(1, 0.5);
-    scene.add.text(400, masteryY + 30, masteryDeltaLabel, {
-      fontSize: '14px', color: masteryDelta == 0 ? '#ffffff' : masteryDelta > 0 ? '#00ff00' : '#ff0000', fontFamily: 'Orbitron'
-    }).setOrigin(0.5);
+    scene.add
+      .text(textX, masteryY, percentageText, {
+        fontSize: '16px',
+        color: '#000000',
+        fontFamily: 'Orbitron',
+      })
+      .setOrigin(1, 0.5);
+    scene.add
+      .text(400, masteryY + 30, masteryDeltaLabel, {
+        fontSize: '14px',
+        color:
+          masteryDelta == 0
+            ? '#ffffff'
+            : masteryDelta > 0
+              ? '#00ff00'
+              : '#ff0000',
+        fontFamily: 'Orbitron',
+      })
+      .setOrigin(0.5);
 
     // Competency Chart - only for puzzles from this wave
     const renderer = new CompetencyChartRenderer();
-    renderer.renderChart(scene, StorageService.getCompetencyTable(player), presented, correctness);
+    renderer.renderChart(
+      scene,
+      StorageService.getCompetencyTable(player),
+      presented,
+      correctness,
+    );
 
     let yOffset = 380;
 
     // Wave Bonus (if applicable)
     if (waveBonus && waveBonus > 0) {
-      scene.add.text(400, yOffset, `Wave Bonus: ${waveBonus.toLocaleString()}`, {
-        fontSize: '24px',
-        color: '#ffff00',
-        fontFamily: 'Orbitron'
-      }).setOrigin(0.5);
+      scene.add
+        .text(400, yOffset, `Wave Bonus: ${waveBonus.toLocaleString()}`, {
+          fontSize: '24px',
+          color: '#ffff00',
+          fontFamily: 'Orbitron',
+        })
+        .setOrigin(0.5);
       yOffset += 40;
     }
 
     // Stats
-    scene.add.text(400, yOffset, `Accuracy: ${accuracy}%`, { fontSize: '24px', color: '#ffffff', fontFamily: 'Orbitron' });
+    scene.add.text(400, yOffset, `Accuracy: ${accuracy}%`, {
+      fontSize: '24px',
+      color: '#ffffff',
+      fontFamily: 'Orbitron',
+    });
     yOffset += 30;
-    scene.add.text(400, yOffset, `Average Time: ${avgTime}s`, { fontSize: '24px', color: '#ffffff', fontFamily: 'Orbitron' });
+    scene.add.text(400, yOffset, `Average Time: ${avgTime}s`, {
+      fontSize: '24px',
+      color: '#ffffff',
+      fontFamily: 'Orbitron',
+    });
   }
 }
 
@@ -132,11 +205,17 @@ export class WaveSummarySceneService {
   private dataProcessor = new WaveSummaryDataProcessor();
   private uiRenderer = new WaveSummaryUIRenderer();
 
-  async processWaveSummaryData(data: WaveSummaryData): Promise<ProcessedWaveSummaryData> {
+  async processWaveSummaryData(
+    data: WaveSummaryData,
+  ): Promise<ProcessedWaveSummaryData> {
     return this.dataProcessor.processWaveSummaryData(data);
   }
 
-  setupWaveSummaryUI(scene: Phaser.Scene, processedData: ProcessedWaveSummaryData, data: WaveSummaryData): void {
+  setupWaveSummaryUI(
+    scene: Phaser.Scene,
+    processedData: ProcessedWaveSummaryData,
+    data: WaveSummaryData,
+  ): void {
     this.uiRenderer.setupWaveSummaryUI(scene, processedData, data);
   }
 }

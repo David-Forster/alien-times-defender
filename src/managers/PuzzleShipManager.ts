@@ -1,5 +1,11 @@
 import Phaser from 'phaser';
-import { SCREEN_CENTER_X, PS_START_Y, GT_X, GT_Y, TIMER_DELAY_MS } from '../constants/game';
+import {
+  SCREEN_CENTER_X,
+  PS_START_Y,
+  GT_X,
+  GT_Y,
+  TIMER_DELAY_MS,
+} from '../constants/game';
 import { SoundManager } from './SoundManager';
 import { IGameMechanics } from '../interfaces/IGameMechanics';
 import { BombDropper } from './BombDropper';
@@ -33,16 +39,19 @@ export class PuzzleShipManager {
   createAnimations() {
     this.scene.anims.create({
       key: 'explode',
-      frames: this.scene.anims.generateFrameNumbers('explosion', { start: 0, end: 23 }),
+      frames: this.scene.anims.generateFrameNumbers('explosion', {
+        start: 0,
+        end: 23,
+      }),
       frameRate: 20,
-      repeat: 0
+      repeat: 0,
     });
 
     this.scene.anims.create({
       key: 'thrust',
       frames: this.scene.anims.generateFrameNumbers('ship', { frames: [2, 7] }),
       frameRate: 20,
-      repeat: -1
+      repeat: -1,
     });
   }
 
@@ -51,11 +60,21 @@ export class PuzzleShipManager {
     this.gunship.setScale(2);
     this.scene.physics.world.enable(this.gunship);
     (this.gunship.body as Phaser.Physics.Arcade.Body).setImmovable(true);
-    (this.gunship.body as Phaser.Physics.Arcade.Body).setSize(this.gunship.displayWidth, this.gunship.displayHeight);
+    (this.gunship.body as Phaser.Physics.Arcade.Body).setSize(
+      this.gunship.displayWidth,
+      this.gunship.displayHeight,
+    );
     this.gunship.play('thrust');
   }
 
-  presentPuzzle(puzzle: string, gameMechanics: IGameMechanics, initialX: number = 400, initialY: number = 100, initialScale: number = 0.5, initialFontSize: string = '48px') {
+  presentPuzzle(
+    puzzle: string,
+    gameMechanics: IGameMechanics,
+    initialX: number = 400,
+    initialY: number = 100,
+    initialScale: number = 0.5,
+    initialFontSize: string = '48px',
+  ) {
     this.gunship.setVisible(true);
     this.puzzleShip = this.scene.add.container(initialX, initialY);
     const psSprite = this.scene.add.sprite(0, 0, 'enemy', 0);
@@ -65,7 +84,13 @@ export class PuzzleShipManager {
     this.scene.physics.world.enable(this.puzzleShip);
 
     // Store puzzle for later activation
-    this.puzzleText = this.scene.add.text(0, -60, puzzle, { fontSize: initialFontSize, color: '#ffffff', fontFamily: 'Orbitron' }).setOrigin(0.5);
+    this.puzzleText = this.scene.add
+      .text(0, -60, puzzle, {
+        fontSize: initialFontSize,
+        color: '#ffffff',
+        fontFamily: 'Orbitron',
+      })
+      .setOrigin(0.5);
     this.puzzleText.setVisible(false); // Hide until activated
 
     // Entry tweens
@@ -74,25 +99,30 @@ export class PuzzleShipManager {
       x: SCREEN_CENTER_X - 100,
       y: PS_START_Y,
       duration: 1000,
-      ease: 'Power2'
+      ease: 'Power2',
     });
     this.scene.tweens.add({
       targets: psSprite,
       scale: 0.5,
       duration: 1000,
       onComplete: () => {
-        this.initialDistance = Phaser.Math.Distance.Between(this.puzzleShip.x, this.puzzleShip.y, GT_X, GT_Y);
+        this.initialDistance = Phaser.Math.Distance.Between(
+          this.puzzleShip.x,
+          this.puzzleShip.y,
+          GT_X,
+          GT_Y,
+        );
         this.movementStartTime = Date.now();
         this.isTethered = false;
         if (!this.isActivated) {
           this.isActivated = false;
         }
         this.scene.events.on('update', this.handlePuzzleShipMovement, this);
-         // Start bomb dropping
-         this.gameMechanics = gameMechanics;
-         this.bombDropper = new BombDropper(this.scene, this, this.puzzleShip);
-         this.bombDropper.start();
-      }
+        // Start bomb dropping
+        this.gameMechanics = gameMechanics;
+        this.bombDropper = new BombDropper(this.scene, this, this.puzzleShip);
+        this.bombDropper.start();
+      },
     });
   }
 
@@ -113,8 +143,9 @@ export class PuzzleShipManager {
 
     // Calculate oscillating base position
     const time = elapsed; // time in seconds from start
-    const baseX = SCREEN_CENTER_X + Math.sin(time * Math.PI - Math.PI / 2) * 100; // 2s period, start at left
-    const baseY = PS_START_Y + Math.sin(time * (2 * Math.PI / 3)) * 25; // 3s period, start at center
+    const baseX =
+      SCREEN_CENTER_X + Math.sin(time * Math.PI - Math.PI / 2) * 100; // 2s period, start at left
+    const baseY = PS_START_Y + Math.sin(time * ((2 * Math.PI) / 3)) * 25; // 3s period, start at center
 
     if (!tethered) {
       // Untethered: oscillate without distance constraint
@@ -124,16 +155,28 @@ export class PuzzleShipManager {
       // Tethered: apply maxAllowedDistance constraint
       const timeProgress = Math.min(elapsed / (this.currentDelay / 1000), 1);
       const maxAllowedDistance = this.initialDistance * (1 - timeProgress);
-      const proposedDistance = Phaser.Math.Distance.Between(baseX, baseY, this.gunship.x, this.gunship.y);
+      const proposedDistance = Phaser.Math.Distance.Between(
+        baseX,
+        baseY,
+        this.gunship.x,
+        this.gunship.y,
+      );
 
       if (proposedDistance <= maxAllowedDistance) {
         this.puzzleShip.x = baseX;
         this.puzzleShip.y = baseY;
       } else {
         // Constrain to allowed distance from current gunship position
-        const angle = Phaser.Math.Angle.Between(this.gunship.x, this.gunship.y, baseX, baseY);
-        this.puzzleShip.x = this.gunship.x + Math.cos(angle) * maxAllowedDistance;
-        this.puzzleShip.y = this.gunship.y + Math.sin(angle) * maxAllowedDistance;
+        const angle = Phaser.Math.Angle.Between(
+          this.gunship.x,
+          this.gunship.y,
+          baseX,
+          baseY,
+        );
+        this.puzzleShip.x =
+          this.gunship.x + Math.cos(angle) * maxAllowedDistance;
+        this.puzzleShip.y =
+          this.gunship.y + Math.sin(angle) * maxAllowedDistance;
       }
     }
   }
@@ -158,7 +201,7 @@ export class PuzzleShipManager {
       duration: 800,
       yoyo: true,
       repeat: -1,
-      ease: 'Sine.easeInOut'
+      ease: 'Sine.easeInOut',
     });
 
     // Create lightningBolt
@@ -183,9 +226,17 @@ export class PuzzleShipManager {
     soundManager.tetheredSound.play();
   }
 
-  isMissileCollidingWithForceField(missileX: number, missileY: number): boolean {
+  isMissileCollidingWithForceField(
+    missileX: number,
+    missileY: number,
+  ): boolean {
     if (!this.puzzleShip) return false;
-    const distance = Phaser.Math.Distance.Between(missileX, missileY, this.puzzleShip.x, this.puzzleShip.y);
+    const distance = Phaser.Math.Distance.Between(
+      missileX,
+      missileY,
+      this.puzzleShip.x,
+      this.puzzleShip.y,
+    );
     return distance <= 80; // forcefield radius
   }
 
@@ -272,7 +323,7 @@ export class PuzzleShipManager {
       ease: 'Power2',
       onComplete: () => {
         this.forceField.setVisible(false);
-      }
+      },
     });
 
     if (this.lightningBolt) {

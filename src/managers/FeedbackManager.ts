@@ -1,6 +1,20 @@
 import Phaser from 'phaser';
-import { FEEDBACK_Y, PROGRESS_X, PROGRESS_Y, LIVES_COUNT, LIFE_ICON_SIZE, LIFE_ICON_SPACING, GAME_LENGTH } from '../constants/game';
-import { WaveProgress, WaveTransitionStats, WaveSpecialRule, WaveConfiguration, ScoreBreakdown } from '../interfaces/IWaveTypes';
+import {
+  FEEDBACK_Y,
+  PROGRESS_X,
+  PROGRESS_Y,
+  LIVES_COUNT,
+  LIFE_ICON_SIZE,
+  LIFE_ICON_SPACING,
+  GAME_LENGTH,
+} from '../constants/game';
+import {
+  WaveProgress,
+  WaveTransitionStats,
+  WaveSpecialRule,
+  WaveConfiguration,
+  ScoreBreakdown,
+} from '../interfaces/IWaveTypes';
 
 export class FeedbackManager {
   scene: Phaser.Scene;
@@ -19,12 +33,22 @@ export class FeedbackManager {
   }
 
   createProgress() {
-    this.progressText = this.scene.add.text(PROGRESS_X, PROGRESS_Y, `1 / ${GAME_LENGTH}`, { fontSize: '24px', color: '#ffffff', fontFamily: 'Orbitron' }).setOrigin(1, 0);
+    this.progressText = this.scene.add
+      .text(PROGRESS_X, PROGRESS_Y, `1 / ${GAME_LENGTH}`, {
+        fontSize: '24px',
+        color: '#ffffff',
+        fontFamily: 'Orbitron',
+      })
+      .setOrigin(1, 0);
   }
 
   createLives(lives: number) {
     for (let i = 0; i < lives; i++) {
-      const icon = this.scene.add.sprite(50 + i * LIFE_ICON_SPACING, 550, 'ship');
+      const icon = this.scene.add.sprite(
+        50 + i * LIFE_ICON_SPACING,
+        550,
+        'ship',
+      );
       icon.setScale(1);
       this.lifeIcons.push(icon);
     }
@@ -32,7 +56,7 @@ export class FeedbackManager {
 
   createReserveShips(count: number) {
     // Clear existing reserve ships
-    this.reserveShips.forEach(ship => ship.destroy());
+    this.reserveShips.forEach((ship) => ship.destroy());
     this.reserveShips = [];
 
     for (let i = 0; i < count; i++) {
@@ -46,7 +70,7 @@ export class FeedbackManager {
         x: x + 20,
         duration: 2000,
         yoyo: true,
-        repeat: -1
+        repeat: -1,
       });
       this.reserveShips.push(ship);
     }
@@ -58,8 +82,20 @@ export class FeedbackManager {
     const parts = text.split(' Correct sequence was: ');
     const topText = parts[0] + ' Correct sequence was:';
     const bottomText = parts[1];
-    const topTextObj = this.scene.add.text(0, -30, topText, { fontSize: '16px', color: '#ff0000', fontFamily: 'Orbitron' }).setOrigin(0.5);
-    const bottomTextObj = this.scene.add.text(0, 20, bottomText, { fontSize: '64px', color: '#ff6666', fontFamily: 'Orbitron' }).setOrigin(0.5);
+    const topTextObj = this.scene.add
+      .text(0, -30, topText, {
+        fontSize: '16px',
+        color: '#ff0000',
+        fontFamily: 'Orbitron',
+      })
+      .setOrigin(0.5);
+    const bottomTextObj = this.scene.add
+      .text(0, 20, bottomText, {
+        fontSize: '64px',
+        color: '#ff6666',
+        fontFamily: 'Orbitron',
+      })
+      .setOrigin(0.5);
     this.feedbackContainer.add(topTextObj);
     this.feedbackContainer.add(bottomTextObj);
     this.feedbackContainer.setDepth(15);
@@ -72,7 +108,7 @@ export class FeedbackManager {
       duration: 100,
       yoyo: true,
       repeat: 3,
-      ease: 'Linear'
+      ease: 'Linear',
     });
   }
 
@@ -81,14 +117,20 @@ export class FeedbackManager {
     const displayText = isCorrect ? `+${Math.abs(delta)}` : `-${delta}`;
     const color = isCorrect ? '#00ff00' : '#ff0000';
     const targetY = isCorrect ? y - 50 : y + 50;
-    const deltaText = this.scene.add.text(x, y, displayText, { fontSize: '64px', color, fontFamily: 'Orbitron' }).setOrigin(0.5);
+    const deltaText = this.scene.add
+      .text(x, y, displayText, {
+        fontSize: '64px',
+        color,
+        fontFamily: 'Orbitron',
+      })
+      .setOrigin(0.5);
     this.scene.tweens.add({
       targets: deltaText,
       x: x + 40,
       y: targetY,
       alpha: 0,
       duration: 1000,
-      onComplete: () => deltaText.destroy()
+      onComplete: () => deltaText.destroy(),
     });
   }
 
@@ -112,21 +154,39 @@ export class FeedbackManager {
 
   showPuzzleScore(score: number, x: number = 400, y: number = 300) {
     // Animate score text similar to delta text for correct answers
-    const scoreText = this.scene.add.text(x, y, `+${score}`, { fontSize: '64px', color: '#00ff00', fontFamily: 'Orbitron' }).setOrigin(0.5);
+    const scoreText = this.scene.add
+      .text(x, y, `+${score}`, {
+        fontSize: '64px',
+        color: '#00ff00',
+        fontFamily: 'Orbitron',
+      })
+      .setOrigin(0.5);
     this.scene.tweens.add({
       targets: scoreText,
       x: x + 40,
       y: y - 50,
       alpha: 0,
       duration: 1000,
-      onComplete: () => scoreText.destroy()
+      onComplete: () => scoreText.destroy(),
     });
   }
 
   showWaveComplete(waveNumber: number, bonus: number) {
     // Simple implementation - show wave complete message
-    const waveText = this.scene.add.text(400, 250, `Wave ${waveNumber} Complete!`, { fontSize: '48px', color: '#00ff00', fontFamily: 'Orbitron' }).setOrigin(0.5);
-    const bonusText = this.scene.add.text(400, 320, `Bonus: ${bonus}`, { fontSize: '32px', color: '#ffff00', fontFamily: 'Orbitron' }).setOrigin(0.5);
+    const waveText = this.scene.add
+      .text(400, 250, `Wave ${waveNumber} Complete!`, {
+        fontSize: '48px',
+        color: '#00ff00',
+        fontFamily: 'Orbitron',
+      })
+      .setOrigin(0.5);
+    const bonusText = this.scene.add
+      .text(400, 320, `Bonus: ${bonus}`, {
+        fontSize: '32px',
+        color: '#ffff00',
+        fontFamily: 'Orbitron',
+      })
+      .setOrigin(0.5);
     this.scene.tweens.add({
       targets: [waveText, bonusText],
       alpha: 0,
@@ -135,20 +195,28 @@ export class FeedbackManager {
       onComplete: () => {
         waveText.destroy();
         bonusText.destroy();
-      }
+      },
     });
   }
 
   showWaveProgress(progress: WaveProgress) {
     // Update progress text to show wave progress
     if (this.progressText) {
-      this.progressText.setText(`Wave ${progress.currentWave}/${progress.totalWaves}: ${progress.puzzlesCompleted}/${progress.puzzlesRequired}`);
+      this.progressText.setText(
+        `Wave ${progress.currentWave}/${progress.totalWaves}: ${progress.puzzlesCompleted}/${progress.puzzlesRequired}`,
+      );
     }
   }
 
   showScoreDisplay(score: number) {
     // Display current total score
-    const scoreText = this.scene.add.text(700, 50, `Score: ${score}`, { fontSize: '24px', color: '#ffffff', fontFamily: 'Orbitron' }).setOrigin(1, 0);
+    const scoreText = this.scene.add
+      .text(700, 50, `Score: ${score}`, {
+        fontSize: '24px',
+        color: '#ffffff',
+        fontFamily: 'Orbitron',
+      })
+      .setOrigin(1, 0);
     // Keep it persistent, update when called again
     if (this.scene.data.get('scoreText')) {
       this.scene.data.get('scoreText').destroy();
@@ -159,13 +227,49 @@ export class FeedbackManager {
   showWaveTransition(waveNumber: number, stats: WaveTransitionStats) {
     // Show wave transition screen with stats
     const transitionContainer = this.scene.add.container(400, 300);
-    const titleText = this.scene.add.text(0, -100, `Wave ${waveNumber} Complete!`, { fontSize: '48px', color: '#00ff00', fontFamily: 'Orbitron' }).setOrigin(0.5);
-    const accuracyText = this.scene.add.text(0, -50, `Accuracy: ${(stats.accuracy * 100).toFixed(1)}%`, { fontSize: '24px', color: '#ffffff', fontFamily: 'Orbitron' }).setOrigin(0.5);
-    const timeBonusText = this.scene.add.text(0, 0, `Time Bonus: ${stats.timeBonus}`, { fontSize: '24px', color: '#ffffff', fontFamily: 'Orbitron' }).setOrigin(0.5);
-    const bonusText = this.scene.add.text(0, 50, `Wave Bonus: ${stats.bonus}`, { fontSize: '24px', color: '#ffff00', fontFamily: 'Orbitron' }).setOrigin(0.5);
-    const continueText = this.scene.add.text(0, 100, 'Press SPACE to continue', { fontSize: '18px', color: '#cccccc', fontFamily: 'Orbitron' }).setOrigin(0.5);
+    const titleText = this.scene.add
+      .text(0, -100, `Wave ${waveNumber} Complete!`, {
+        fontSize: '48px',
+        color: '#00ff00',
+        fontFamily: 'Orbitron',
+      })
+      .setOrigin(0.5);
+    const accuracyText = this.scene.add
+      .text(0, -50, `Accuracy: ${(stats.accuracy * 100).toFixed(1)}%`, {
+        fontSize: '24px',
+        color: '#ffffff',
+        fontFamily: 'Orbitron',
+      })
+      .setOrigin(0.5);
+    const timeBonusText = this.scene.add
+      .text(0, 0, `Time Bonus: ${stats.timeBonus}`, {
+        fontSize: '24px',
+        color: '#ffffff',
+        fontFamily: 'Orbitron',
+      })
+      .setOrigin(0.5);
+    const bonusText = this.scene.add
+      .text(0, 50, `Wave Bonus: ${stats.bonus}`, {
+        fontSize: '24px',
+        color: '#ffff00',
+        fontFamily: 'Orbitron',
+      })
+      .setOrigin(0.5);
+    const continueText = this.scene.add
+      .text(0, 100, 'Press SPACE to continue', {
+        fontSize: '18px',
+        color: '#cccccc',
+        fontFamily: 'Orbitron',
+      })
+      .setOrigin(0.5);
 
-    transitionContainer.add([titleText, accuracyText, timeBonusText, bonusText, continueText]);
+    transitionContainer.add([
+      titleText,
+      accuracyText,
+      timeBonusText,
+      bonusText,
+      continueText,
+    ]);
     transitionContainer.setDepth(20);
 
     // Store reference for cleanup
@@ -176,7 +280,12 @@ export class FeedbackManager {
     // Display special rules for the current wave
     const rulesContainer = this.scene.add.container(50, 100);
     rules.forEach((rule, index) => {
-      const ruleText = this.scene.add.text(0, index * 30, `${rule.type}: ${JSON.stringify(rule.parameters)}`, { fontSize: '16px', color: '#ffaa00', fontFamily: 'Orbitron' });
+      const ruleText = this.scene.add.text(
+        0,
+        index * 30,
+        `${rule.type}: ${JSON.stringify(rule.parameters)}`,
+        { fontSize: '16px', color: '#ffaa00', fontFamily: 'Orbitron' },
+      );
       rulesContainer.add(ruleText);
     });
     rulesContainer.setDepth(10);
@@ -188,7 +297,13 @@ export class FeedbackManager {
   updateWaveUI(config: WaveConfiguration) {
     // Update UI elements based on wave configuration
     // For example, update timer bar color or show wave name
-    const waveNameText = this.scene.add.text(400, 20, config.name, { fontSize: '20px', color: '#ffffff', fontFamily: 'Orbitron' }).setOrigin(0.5);
+    const waveNameText = this.scene.add
+      .text(400, 20, config.name, {
+        fontSize: '20px',
+        color: '#ffffff',
+        fontFamily: 'Orbitron',
+      })
+      .setOrigin(0.5);
     if (this.scene.data.get('waveNameText')) {
       this.scene.data.get('waveNameText').destroy();
     }
@@ -198,38 +313,128 @@ export class FeedbackManager {
   showScoreBreakdown(breakdown: ScoreBreakdown) {
     // Show detailed score breakdown
     const breakdownContainer = this.scene.add.container(400, 300);
-    const titleText = this.scene.add.text(0, -150, 'Score Breakdown', { fontSize: '36px', color: '#ffffff', fontFamily: 'Orbitron' }).setOrigin(0.5);
-    const totalText = this.scene.add.text(0, -100, `Total Score: ${breakdown.totalScore}`, { fontSize: '28px', color: '#00ff00', fontFamily: 'Orbitron' }).setOrigin(0.5);
-    const wavesText = this.scene.add.text(0, -50, `Waves Completed: ${breakdown.waveReached}`, { fontSize: '24px', color: '#ffffff', fontFamily: 'Orbitron' }).setOrigin(0.5);
-    const puzzleTotal = breakdown.puzzleScores.reduce((sum, score) => sum + score, 0);
-    const puzzleText = this.scene.add.text(0, 0, `Puzzle Scores: ${puzzleTotal}`, { fontSize: '20px', color: '#ffffff', fontFamily: 'Orbitron' }).setOrigin(0.5);
-    const bonusTotal = breakdown.waveBonuses.reduce((sum, bonus) => sum + bonus, 0);
-    const bonusText = this.scene.add.text(0, 50, `Wave Bonuses: ${bonusTotal}`, { fontSize: '20px', color: '#ffff00', fontFamily: 'Orbitron' }).setOrigin(0.5);
+    const titleText = this.scene.add
+      .text(0, -150, 'Score Breakdown', {
+        fontSize: '36px',
+        color: '#ffffff',
+        fontFamily: 'Orbitron',
+      })
+      .setOrigin(0.5);
+    const totalText = this.scene.add
+      .text(0, -100, `Total Score: ${breakdown.totalScore}`, {
+        fontSize: '28px',
+        color: '#00ff00',
+        fontFamily: 'Orbitron',
+      })
+      .setOrigin(0.5);
+    const wavesText = this.scene.add
+      .text(0, -50, `Waves Completed: ${breakdown.waveReached}`, {
+        fontSize: '24px',
+        color: '#ffffff',
+        fontFamily: 'Orbitron',
+      })
+      .setOrigin(0.5);
+    const puzzleTotal = breakdown.puzzleScores.reduce(
+      (sum, score) => sum + score,
+      0,
+    );
+    const puzzleText = this.scene.add
+      .text(0, 0, `Puzzle Scores: ${puzzleTotal}`, {
+        fontSize: '20px',
+        color: '#ffffff',
+        fontFamily: 'Orbitron',
+      })
+      .setOrigin(0.5);
+    const bonusTotal = breakdown.waveBonuses.reduce(
+      (sum, bonus) => sum + bonus,
+      0,
+    );
+    const bonusText = this.scene.add
+      .text(0, 50, `Wave Bonuses: ${bonusTotal}`, {
+        fontSize: '20px',
+        color: '#ffff00',
+        fontFamily: 'Orbitron',
+      })
+      .setOrigin(0.5);
 
-    breakdownContainer.add([titleText, totalText, wavesText, puzzleText, bonusText]);
+    breakdownContainer.add([
+      titleText,
+      totalText,
+      wavesText,
+      puzzleText,
+      bonusText,
+    ]);
     breakdownContainer.setDepth(25);
 
     // Store reference for cleanup
     this.scene.data.set('scoreBreakdown', breakdownContainer);
   }
 
-  showIntermission(waveNumber: number, stats: WaveTransitionStats, canRefillLives: boolean) {
+  showIntermission(
+    waveNumber: number,
+    stats: WaveTransitionStats,
+    canRefillLives: boolean,
+  ) {
     // Create intermission display with life refill option
     const intermissionContainer = this.scene.add.container(400, 300);
-    const background = this.scene.add.rectangle(0, 0, 600, 400, 0x000000, 0.8).setOrigin(0.5);
-    const titleText = this.scene.add.text(0, -150, `Wave ${waveNumber} Complete!`, { fontSize: '48px', color: '#00ff00', fontFamily: 'Orbitron' }).setOrigin(0.5);
-    const accuracyText = this.scene.add.text(0, -100, `Accuracy: ${(stats.accuracy * 100).toFixed(1)}%`, { fontSize: '24px', color: '#ffffff', fontFamily: 'Orbitron' }).setOrigin(0.5);
-    const timeBonusText = this.scene.add.text(0, -60, `Time Bonus: ${stats.timeBonus}`, { fontSize: '24px', color: '#ffffff', fontFamily: 'Orbitron' }).setOrigin(0.5);
-    const bonusText = this.scene.add.text(0, -20, `Wave Bonus: ${stats.bonus}`, { fontSize: '24px', color: '#ffff00', fontFamily: 'Orbitron' }).setOrigin(0.5);
+    const background = this.scene.add
+      .rectangle(0, 0, 600, 400, 0x000000, 0.8)
+      .setOrigin(0.5);
+    const titleText = this.scene.add
+      .text(0, -150, `Wave ${waveNumber} Complete!`, {
+        fontSize: '48px',
+        color: '#00ff00',
+        fontFamily: 'Orbitron',
+      })
+      .setOrigin(0.5);
+    const accuracyText = this.scene.add
+      .text(0, -100, `Accuracy: ${(stats.accuracy * 100).toFixed(1)}%`, {
+        fontSize: '24px',
+        color: '#ffffff',
+        fontFamily: 'Orbitron',
+      })
+      .setOrigin(0.5);
+    const timeBonusText = this.scene.add
+      .text(0, -60, `Time Bonus: ${stats.timeBonus}`, {
+        fontSize: '24px',
+        color: '#ffffff',
+        fontFamily: 'Orbitron',
+      })
+      .setOrigin(0.5);
+    const bonusText = this.scene.add
+      .text(0, -20, `Wave Bonus: ${stats.bonus}`, {
+        fontSize: '24px',
+        color: '#ffff00',
+        fontFamily: 'Orbitron',
+      })
+      .setOrigin(0.5);
 
-    intermissionContainer.add([background, titleText, accuracyText, timeBonusText, bonusText]);
+    intermissionContainer.add([
+      background,
+      titleText,
+      accuracyText,
+      timeBonusText,
+      bonusText,
+    ]);
 
     if (canRefillLives) {
-      const refillText = this.scene.add.text(0, 40, 'Refill Lives? (Y/N)', { fontSize: '20px', color: '#ffaa00', fontFamily: 'Orbitron' }).setOrigin(0.5);
+      const refillText = this.scene.add
+        .text(0, 40, 'Refill Lives? (Y/N)', {
+          fontSize: '20px',
+          color: '#ffaa00',
+          fontFamily: 'Orbitron',
+        })
+        .setOrigin(0.5);
       intermissionContainer.add(refillText);
     }
 
-    const continueText = this.scene.add.text(0, 80, 'Press SPACE to continue', { fontSize: '18px', color: '#cccccc', fontFamily: 'Orbitron' }).setOrigin(0.5);
+    const continueText = this.scene.add
+      .text(0, 80, 'Press SPACE to continue', {
+        fontSize: '18px',
+        color: '#cccccc',
+        fontFamily: 'Orbitron',
+      })
+      .setOrigin(0.5);
     intermissionContainer.add(continueText);
 
     intermissionContainer.setDepth(20);
@@ -243,17 +448,31 @@ export class FeedbackManager {
     const indicatorsContainer = this.scene.add.container(50, 50);
 
     // Wave name
-    const waveNameText = this.scene.add.text(0, 0, config.name, { fontSize: '20px', color: '#ffffff', fontFamily: 'Orbitron' });
+    const waveNameText = this.scene.add.text(0, 0, config.name, {
+      fontSize: '20px',
+      color: '#ffffff',
+      fontFamily: 'Orbitron',
+    });
     indicatorsContainer.add(waveNameText);
 
     // Difficulty indicator
-    const difficultyText = this.scene.add.text(0, 30, `Difficulty: ${config.difficultyMultiplier.toFixed(1)}x`, { fontSize: '16px', color: '#ffaa00', fontFamily: 'Orbitron' });
+    const difficultyText = this.scene.add.text(
+      0,
+      30,
+      `Difficulty: ${config.difficultyMultiplier.toFixed(1)}x`,
+      { fontSize: '16px', color: '#ffaa00', fontFamily: 'Orbitron' },
+    );
     indicatorsContainer.add(difficultyText);
 
     // Special rules indicators
     if (config.specialRules && config.specialRules.length > 0) {
       config.specialRules.forEach((rule, index) => {
-        const ruleText = this.scene.add.text(0, 60 + index * 20, `${rule.type}`, { fontSize: '14px', color: '#ff6666', fontFamily: 'Orbitron' });
+        const ruleText = this.scene.add.text(
+          0,
+          60 + index * 20,
+          `${rule.type}`,
+          { fontSize: '14px', color: '#ff6666', fontFamily: 'Orbitron' },
+        );
         indicatorsContainer.add(ruleText);
       });
     }

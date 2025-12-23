@@ -14,7 +14,7 @@ import {
   EXPLOSION_MEDIUM_DURATION,
   EXPLOSION_MEDIUM_COLOR,
   EXPLOSION_SLOW_DURATION,
-  EXPLOSION_SLOW_COLOR
+  EXPLOSION_SLOW_COLOR,
 } from '../constants/game';
 
 export class ExplosionManager {
@@ -62,7 +62,9 @@ export class ExplosionManager {
         color = EXPLOSION_MEDIUM_COLOR;
     }
 
-    const explosion = this.scene.add.sprite(config.x, config.y, 'explosion').play('explode');
+    const explosion = this.scene.add
+      .sprite(config.x, config.y, 'explosion')
+      .play('explode');
     explosion.setScale(2);
     explosion.setTint(color);
     this.scene.time.delayedCall(duration, () => explosion.destroy());

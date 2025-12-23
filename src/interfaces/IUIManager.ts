@@ -1,7 +1,13 @@
 import Phaser from 'phaser';
 import { IGameMechanics } from './IGameMechanics';
 import { SoundManager } from '../managers/SoundManager';
-import { WaveProgress, WaveTransitionStats, WaveSpecialRule, WaveConfiguration, ScoreBreakdown } from './IWaveTypes';
+import {
+  WaveProgress,
+  WaveTransitionStats,
+  WaveSpecialRule,
+  WaveConfiguration,
+  ScoreBreakdown,
+} from './IWaveTypes';
 
 export interface IUIManager {
   scene: Phaser.Scene;
@@ -19,7 +25,14 @@ export interface IUIManager {
   createProgress(): void;
   createLives(lives: number): void;
   createReserveShips(count: number): void;
-  presentPuzzle(puzzle: string, gameMechanics: IGameMechanics, initialX?: number, initialY?: number, initialScale?: number, initialFontSize?: string): void;
+  presentPuzzle(
+    puzzle: string,
+    gameMechanics: IGameMechanics,
+    initialX?: number,
+    initialY?: number,
+    initialScale?: number,
+    initialFontSize?: string,
+  ): void;
   setInputText(text: string): void;
   startTimer(callback: () => void, delay?: number): void;
   stopTimer(): void;
@@ -45,6 +58,10 @@ export interface IUIManager {
   showWaveSpecialRules(rules: WaveSpecialRule[]): void;
   updateWaveUI(config: WaveConfiguration): void;
   showScoreBreakdown(breakdown: ScoreBreakdown): void;
-  showIntermission(waveNumber: number, stats: WaveTransitionStats, canRefillLives: boolean): void;
+  showIntermission(
+    waveNumber: number,
+    stats: WaveTransitionStats,
+    canRefillLives: boolean,
+  ): void;
   showWaveIndicators(config: WaveConfiguration): void;
 }

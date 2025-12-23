@@ -22,26 +22,45 @@ export class SoundManager {
     this.scene.load.audio('puzzlePresentation', '/assets/doorOpen_000.ogg');
     this.scene.load.audio('correctAnswer', '/assets/laserRetro_000.ogg');
     this.scene.load.audio('gunshipMissile', '/assets/laserRetro_000.ogg');
-    this.scene.load.audio('correctAnswerPost', '/assets/explosionCrunch_000.ogg');
+    this.scene.load.audio(
+      'correctAnswerPost',
+      '/assets/explosionCrunch_000.ogg',
+    );
     this.scene.load.audio('incorrectAnswer', '/assets/explosionCrunch_004.ogg');
     this.scene.load.audio('timerWarning', '/assets/impactMetal_003.ogg');
     this.scene.load.audio('sessionEnd', '/assets/doorClose_000.ogg');
     this.scene.load.audio('backgroundMusic', '/assets/ObservingTheStar.ogg');
-    this.scene.load.audio('tethered', '/assets/41815__noisecollector__tractorbeamlongsequence.wav');
+    this.scene.load.audio(
+      'tethered',
+      '/assets/41815__noisecollector__tractorbeamlongsequence.wav',
+    );
     this.scene.load.audio('laserSmall', '/assets/laserSmall_000.ogg');
   }
 
   create() {
-    this.puzzlePresentationSound = this.scene.sound.add('puzzlePresentation', { volume: 0.5 });
-    this.correctAnswerSound = this.scene.sound.add('correctAnswer', { volume: 0.2 });
-    this.gunshipMissileSound = this.scene.sound.add('gunshipMissile', { volume: 0.2 });
-    this.correctAnswerPostSound = this.scene.sound.add('correctAnswerPost', { volume: 0.5 });
-    this.incorrectAnswerSound = this.scene.sound.add('incorrectAnswer', { volume: 0.5 });
+    this.puzzlePresentationSound = this.scene.sound.add('puzzlePresentation', {
+      volume: 0.5,
+    });
+    this.correctAnswerSound = this.scene.sound.add('correctAnswer', {
+      volume: 0.2,
+    });
+    this.gunshipMissileSound = this.scene.sound.add('gunshipMissile', {
+      volume: 0.2,
+    });
+    this.correctAnswerPostSound = this.scene.sound.add('correctAnswerPost', {
+      volume: 0.5,
+    });
+    this.incorrectAnswerSound = this.scene.sound.add('incorrectAnswer', {
+      volume: 0.5,
+    });
     this.explosionSound = this.scene.sound.add('incorrectAnswer');
     this.timerWarningSound = this.scene.sound.add('timerWarning');
     this.sessionEndSound = this.scene.sound.add('sessionEnd');
     this.backgroundMusic = this.scene.sound.add('backgroundMusic');
-    this.tetheredSound = this.scene.sound.add('tethered', { loop: true, volume: 0.1 });
+    this.tetheredSound = this.scene.sound.add('tethered', {
+      loop: true,
+      volume: 0.1,
+    });
     this.laserSmallSound = this.scene.sound.add('laserSmall', { volume: 0.2 });
 
     // Audio unlock on pointerdown
@@ -63,8 +82,13 @@ export class SoundManager {
     this.timerWarningSound.play({ volume });
     this.scene.time.addEvent({
       delay: interval,
-      callback: () => this.playWarningBeat(remaining - interval / 1000, warningStart, interval),
-      callbackScope: this
+      callback: () =>
+        this.playWarningBeat(
+          remaining - interval / 1000,
+          warningStart,
+          interval,
+        ),
+      callbackScope: this,
     });
   }
 }

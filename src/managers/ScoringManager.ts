@@ -1,6 +1,14 @@
 import { IScoringManager, ScoreBreakdown } from '../interfaces/IScoringManager';
 import { PuzzleEntry } from './PuzzleManager';
-import { BASE_SCORE, TIME_BONUS_MAX, TIME_BONUS_FACTOR, WAVE_BONUS_BASE, MIN_RATING, MAX_RATING, TIME_THRESHOLDS } from '../constants/game';
+import {
+  BASE_SCORE,
+  TIME_BONUS_MAX,
+  TIME_BONUS_FACTOR,
+  WAVE_BONUS_BASE,
+  MIN_RATING,
+  MAX_RATING,
+  TIME_THRESHOLDS,
+} from '../constants/game';
 import { TimeThreshold } from '../interfaces/ITimeThreshold';
 import { StorageService } from '../services/StorageService';
 import { initialTable } from '../constants/initialData';
@@ -17,10 +25,17 @@ export class ScoringManager implements IScoringManager {
   }
 
   // Score calculation methods from ScoringSystem
-  calculatePuzzleScore(correct: boolean, timeTaken: number, waveMultiplier: number): number {
+  calculatePuzzleScore(
+    correct: boolean,
+    timeTaken: number,
+    waveMultiplier: number,
+  ): number {
     if (!correct) return 0;
 
-    const timeBonus = Math.max(0, TIME_BONUS_MAX - Math.floor(timeTaken * TIME_BONUS_FACTOR));
+    const timeBonus = Math.max(
+      0,
+      TIME_BONUS_MAX - Math.floor(timeTaken * TIME_BONUS_FACTOR),
+    );
     const score = (BASE_SCORE + timeBonus) * waveMultiplier;
 
     this.puzzleScores.push(score);
@@ -29,7 +44,11 @@ export class ScoringManager implements IScoringManager {
     return score;
   }
 
-  calculateWaveBonus(waveNumber: number, accuracy: number, timeBonus: number): number {
+  calculateWaveBonus(
+    waveNumber: number,
+    accuracy: number,
+    timeBonus: number,
+  ): number {
     const baseBonus = waveNumber * WAVE_BONUS_BASE;
     const bonus = Math.floor(baseBonus * accuracy + timeBonus);
 
@@ -48,7 +67,7 @@ export class ScoringManager implements IScoringManager {
       puzzleScores: [...this.puzzleScores],
       waveBonuses: [...this.waveBonuses],
       totalScore: this.currentScore,
-      waveReached: 0 // To be set by WaveManager
+      waveReached: 0, // To be set by WaveManager
     };
   }
 
@@ -68,7 +87,10 @@ export class ScoringManager implements IScoringManager {
   }
 
   private getTimeThreshold(timeTaken: number): TimeThreshold {
-    return TIME_THRESHOLDS.find(threshold => timeTaken <= threshold.maxTime) || TIME_THRESHOLDS[TIME_THRESHOLDS.length - 1];
+    return (
+      TIME_THRESHOLDS.find((threshold) => timeTaken <= threshold.maxTime) ||
+      TIME_THRESHOLDS[TIME_THRESHOLDS.length - 1]
+    );
   }
 
   private getCorrectDelta(timeTaken: number): number {
@@ -80,10 +102,15 @@ export class ScoringManager implements IScoringManager {
   }
 
   updateRating(puzzle: string, isCorrect: boolean, timeTaken: number): number {
-    const entry = this.competencyTable.find(e => e.puzzle === puzzle)!;
+    const entry = this.competencyTable.find((e) => e.puzzle === puzzle)!;
     const oldRating = entry.userRating;
-    const delta = isCorrect ? this.getCorrectDelta(timeTaken) : this.getIncorrectDelta(entry.userRating);
-    entry.userRating = Math.min(MAX_RATING, Math.max(MIN_RATING, entry.userRating + delta));
+    const delta = isCorrect
+      ? this.getCorrectDelta(timeTaken)
+      : this.getIncorrectDelta(entry.userRating);
+    entry.userRating = Math.min(
+      MAX_RATING,
+      Math.max(MIN_RATING, entry.userRating + delta),
+    );
     return delta;
   }
 

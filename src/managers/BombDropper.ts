@@ -9,7 +9,11 @@ export class BombDropper {
   dropTimer: Phaser.Time.TimerEvent | null = null;
   pauseTimer: Phaser.Time.TimerEvent | null = null;
 
-  constructor(scene: Phaser.Scene, uiManager: any, puzzleShip: Phaser.GameObjects.Container) {
+  constructor(
+    scene: Phaser.Scene,
+    uiManager: any,
+    puzzleShip: Phaser.GameObjects.Container,
+  ) {
     this.scene = scene;
     this.uiManager = uiManager;
     this.puzzleShip = puzzleShip;
@@ -45,9 +49,19 @@ export class BombDropper {
     if (this.dropCount >= 5) {
       this.dropCount = 0;
       const pauseTime = Phaser.Math.Between(1000, 4000);
-      this.pauseTimer = this.scene.time.delayedCall(pauseTime, this.dropCycle, [], this);
+      this.pauseTimer = this.scene.time.delayedCall(
+        pauseTime,
+        this.dropCycle,
+        [],
+        this,
+      );
     } else {
-      this.dropTimer = this.scene.time.delayedCall(2000, this.dropCycle, [], this);
+      this.dropTimer = this.scene.time.delayedCall(
+        2000,
+        this.dropCycle,
+        [],
+        this,
+      );
     }
   }
 }

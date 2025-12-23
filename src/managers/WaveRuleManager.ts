@@ -16,7 +16,11 @@ export class WaveRuleManager implements IWaveRuleManager {
   consecutiveCorrect: number = 0;
   comboRequiredCount: number = 0;
 
-  constructor(scene: Phaser.Scene, uiManager: IUIManager, waveConfig?: WaveConfiguration) {
+  constructor(
+    scene: Phaser.Scene,
+    uiManager: IUIManager,
+    waveConfig?: WaveConfiguration,
+  ) {
     this.scene = scene;
     this.uiManager = uiManager;
     this.waveConfig = waveConfig;
@@ -48,7 +52,8 @@ export class WaveRuleManager implements IWaveRuleManager {
 
   handleBombStorm(rule: any, currentTime: number) {
     const { interval, duration } = rule.parameters;
-    if (currentTime % (interval * 1000) < 100) { // Check every interval seconds
+    if (currentTime % (interval * 1000) < 100) {
+      // Check every interval seconds
       this.bombStormActive = true;
       this.bombStormEndTime = currentTime + duration * 1000;
     }
@@ -69,7 +74,9 @@ export class WaveRuleManager implements IWaveRuleManager {
   updateMovingTargets() {
     if (!this.waveConfig?.specialRules) return;
 
-    const movingRule = this.waveConfig.specialRules.find(r => r.type === 'movingTargets');
+    const movingRule = this.waveConfig.specialRules.find(
+      (r) => r.type === 'movingTargets',
+    );
     if (!movingRule) return;
 
     const { speed } = movingRule.parameters;
@@ -100,7 +107,7 @@ export class WaveRuleManager implements IWaveRuleManager {
       delay: interval,
       callback: () => this.dropBombs(onDropBombs),
       callbackScope: this,
-      loop: true
+      loop: true,
     });
   }
 
@@ -131,7 +138,9 @@ export class WaveRuleManager implements IWaveRuleManager {
 
     // Check combo required
     if (this.waveConfig?.specialRules) {
-      const comboRule = this.waveConfig.specialRules.find(r => r.type === 'comboRequired');
+      const comboRule = this.waveConfig.specialRules.find(
+        (r) => r.type === 'comboRequired',
+      );
       if (comboRule) {
         this.comboRequiredCount = comboRule.parameters.required;
         // Logic for combo requirement would be handled in InputHandler
@@ -143,7 +152,9 @@ export class WaveRuleManager implements IWaveRuleManager {
   isComboMet(): boolean {
     if (!this.waveConfig?.specialRules) return true;
 
-    const comboRule = this.waveConfig.specialRules.find(r => r.type === 'comboRequired');
+    const comboRule = this.waveConfig.specialRules.find(
+      (r) => r.type === 'comboRequired',
+    );
     if (!comboRule) return true;
 
     return this.consecutiveCorrect >= comboRule.parameters.required;
@@ -164,7 +175,11 @@ export class WaveRuleManager implements IWaveRuleManager {
     this.updateSpecialRules();
 
     // Handle moving targets special rule
-    if (this.movingTargetsActive && this.uiManager.puzzleShip && this.uiManager.puzzleShip.body) {
+    if (
+      this.movingTargetsActive &&
+      this.uiManager.puzzleShip &&
+      this.uiManager.puzzleShip.body
+    ) {
       this.updateMovingTargets();
     }
   }

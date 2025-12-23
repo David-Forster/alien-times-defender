@@ -6,18 +6,23 @@ export class WaveFeedbackStrategy implements IFeedbackStrategy {
   private cumulativeScore: number = 0;
   private scoreText!: Phaser.GameObjects.Text;
 
-  constructor(private feedbackManager: FeedbackManager, initialScore: number = 0) {
+  constructor(
+    private feedbackManager: FeedbackManager,
+    initialScore: number = 0,
+  ) {
     this.cumulativeScore = initialScore;
     // Delay creation until first use to ensure scene is ready
   }
 
   private createScoreDisplay(): void {
     const displayScore = Math.round(this.cumulativeScore);
-    this.scoreText = this.feedbackManager.scene.add.text(400, 50, displayScore.toString(), {
-      fontSize: '32px',
-      color: '#ffffff',
-      fontFamily: 'Orbitron'
-    }).setOrigin(0.5);
+    this.scoreText = this.feedbackManager.scene.add
+      .text(400, 50, displayScore.toString(), {
+        fontSize: '32px',
+        color: '#ffffff',
+        fontFamily: 'Orbitron',
+      })
+      .setOrigin(0.5);
   }
 
   showFeedback(text: string, color: string, y?: number): void {

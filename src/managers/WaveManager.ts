@@ -31,7 +31,6 @@ interface WaveProgress {
   puzzlesRequired: number;
 }
 
-
 export interface IWaveManager {
   currentWave: number;
   totalWaves: number;
@@ -52,7 +51,12 @@ export class WaveManager implements IWaveManager {
   private scoringManager: IScoringManager;
   private gameMode: GameMode;
 
-  constructor(waveConfigs: WaveConfiguration[], scoringManager: IScoringManager, initialWaveIndex: number = 0, gameMode: GameMode = 'classic') {
+  constructor(
+    waveConfigs: WaveConfiguration[],
+    scoringManager: IScoringManager,
+    initialWaveIndex: number = 0,
+    gameMode: GameMode = 'classic',
+  ) {
     this.waveConfigs = waveConfigs;
     this.scoringManager = scoringManager;
     this.currentWaveIndex = initialWaveIndex;
@@ -98,7 +102,7 @@ export class WaveManager implements IWaveManager {
       currentWave: this.currentWave,
       totalWaves: this.totalWaves,
       puzzlesCompleted: this.puzzlesCompletedInWave,
-      puzzlesRequired: this.waveConfig.puzzleCount
+      puzzlesRequired: this.waveConfig.puzzleCount,
     };
   }
 
@@ -115,8 +119,8 @@ export const SINGLE_WAVE_CONFIG: WaveConfiguration[] = [
     timeLimit: 25,
     difficultyMultiplier: 1.0,
     enemySpeedMultiplier: 1.0,
-    bombSpawnRate: 0.5
-  }
+    bombSpawnRate: 0.5,
+  },
 ];
 
 export const DEFAULT_WAVE_CONFIGS: WaveConfiguration[] = [
@@ -127,7 +131,7 @@ export const DEFAULT_WAVE_CONFIGS: WaveConfiguration[] = [
     timeLimit: 25,
     difficultyMultiplier: 1.0,
     enemySpeedMultiplier: 1.0,
-    bombSpawnRate: 0.5
+    bombSpawnRate: 0.5,
   },
   {
     id: 'wave2',
@@ -136,7 +140,7 @@ export const DEFAULT_WAVE_CONFIGS: WaveConfiguration[] = [
     timeLimit: 20,
     difficultyMultiplier: 1.2,
     enemySpeedMultiplier: 1.1,
-    bombSpawnRate: 0.7
+    bombSpawnRate: 0.7,
   },
   {
     id: 'wave3',
@@ -146,7 +150,7 @@ export const DEFAULT_WAVE_CONFIGS: WaveConfiguration[] = [
     difficultyMultiplier: 1.4,
     enemySpeedMultiplier: 1.2,
     bombSpawnRate: 0.9,
-    specialRules: [{ type: 'timePressure', parameters: { warningAt: 15 } }]
+    specialRules: [{ type: 'timePressure', parameters: { warningAt: 15 } }],
   },
   {
     id: 'wave4',
@@ -157,8 +161,8 @@ export const DEFAULT_WAVE_CONFIGS: WaveConfiguration[] = [
     enemySpeedMultiplier: 1.3,
     bombSpawnRate: 1.1,
     specialRules: [
-      { type: 'bombStorm', parameters: { interval: 30, duration: 5 } }
-    ]
+      { type: 'bombStorm', parameters: { interval: 30, duration: 5 } },
+    ],
   },
   {
     id: 'wave5',
@@ -170,7 +174,7 @@ export const DEFAULT_WAVE_CONFIGS: WaveConfiguration[] = [
     bombSpawnRate: 1.3,
     specialRules: [
       { type: 'movingTargets', parameters: { speed: 50 } },
-      { type: 'comboRequired', parameters: { required: 3 } }
-    ]
-  }
+      { type: 'comboRequired', parameters: { required: 3 } },
+    ],
+  },
 ];

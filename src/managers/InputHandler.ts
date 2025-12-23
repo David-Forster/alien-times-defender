@@ -1,5 +1,15 @@
 import Phaser from 'phaser';
-import { CORRECT_FEEDBACK_DELAY_MS, TIMEOUT_TIME, GT_X, GT_Y, INPUT_Y, SCREEN_CENTER_X, FEEDBACK_Y, INCORRECT_FEEDBACK_DELAY_MS, WAVE_SUMMARY_DELAY_MS } from '../constants/game';
+import {
+  CORRECT_FEEDBACK_DELAY_MS,
+  TIMEOUT_TIME,
+  GT_X,
+  GT_Y,
+  INPUT_Y,
+  SCREEN_CENTER_X,
+  FEEDBACK_Y,
+  INCORRECT_FEEDBACK_DELAY_MS,
+  WAVE_SUMMARY_DELAY_MS,
+} from '../constants/game';
 import { PuzzleManager } from './PuzzleManager';
 import { IUIManager } from '../interfaces/IUIManager';
 import { IGameMechanics } from '../interfaces/IGameMechanics';
@@ -13,58 +23,71 @@ import { WaveSummaryData } from '../services/WaveSummarySceneService';
 import { ScoreBreakdown } from '../interfaces/IWaveTypes';
 
 export class InputHandler implements IInputHandler {
-    scene: Phaser.Scene;
-    puzzleManager: PuzzleManager;
-    uiManager: IUIManager;
-    gameMechanics: IGameMechanics;
-    soundManager: SoundManager;
-    waveManager: IWaveManager;
-    scoringManager: IScoringManager;
-    highScoreManager: IHighScoreManager;
-    answer: string;
-    startTime: number;
-    keyA: Phaser.Input.Keyboard.Key;
-    keyD: Phaser.Input.Keyboard.Key;
-    private waveCorrectAnswers: number;
-    private waveTotalAnswers: number;
-    private waveAnswers: {
-        deltas: number[];
-        presented: Array<{ puzzle: string; rating: number; userRating: number }>;
-        times: number[];
-        correctness: boolean[];
+  scene: Phaser.Scene;
+  puzzleManager: PuzzleManager;
+  uiManager: IUIManager;
+  gameMechanics: IGameMechanics;
+  soundManager: SoundManager;
+  waveManager: IWaveManager;
+  scoringManager: IScoringManager;
+  highScoreManager: IHighScoreManager;
+  answer: string;
+  startTime: number;
+  keyA: Phaser.Input.Keyboard.Key;
+  keyD: Phaser.Input.Keyboard.Key;
+  private waveCorrectAnswers: number;
+  private waveTotalAnswers: number;
+  private waveAnswers: {
+    deltas: number[];
+    presented: Array<{ puzzle: string; rating: number; userRating: number }>;
+    times: number[];
+    correctness: boolean[];
+  };
+  private isTransitioning: boolean = false;
+
+  constructor(
+    scene: Phaser.Scene,
+    puzzleManager: PuzzleManager,
+    uiManager: IUIManager,
+    gameMechanics: IGameMechanics,
+    soundManager: SoundManager,
+    waveManager: IWaveManager,
+    scoringManager: IScoringManager,
+    highScoreManager: IHighScoreManager,
+  ) {
+    this.scene = scene;
+    this.puzzleManager = puzzleManager;
+    this.uiManager = uiManager;
+    this.gameMechanics = gameMechanics;
+    this.soundManager = soundManager;
+    this.waveManager = waveManager;
+    this.scoringManager = scoringManager;
+    this.highScoreManager = highScoreManager;
+    this.reset();
+  }
+
+  reset() {
+    this.answer = '';
+    this.startTime = 0;
+    this.waveCorrectAnswers = 0;
+    this.waveTotalAnswers = 0;
+    this.waveAnswers = {
+      deltas: [],
+      presented: [],
+      times: [],
+      correctness: [],
     };
-    private isTransitioning: boolean = false;
-
-   constructor(scene: Phaser.Scene, puzzleManager: PuzzleManager, uiManager: IUIManager, gameMechanics: IGameMechanics, soundManager: SoundManager, waveManager: IWaveManager, scoringManager: IScoringManager, highScoreManager: IHighScoreManager) {
-     this.scene = scene;
-     this.puzzleManager = puzzleManager;
-     this.uiManager = uiManager;
-     this.gameMechanics = gameMechanics;
-     this.soundManager = soundManager;
-     this.waveManager = waveManager;
-     this.scoringManager = scoringManager;
-     this.highScoreManager = highScoreManager;
-     this.reset();
-   }
-
-   reset() {
-     this.answer = '';
-     this.startTime = 0;
-     this.waveCorrectAnswers = 0;
-     this.waveTotalAnswers = 0;
-     this.waveAnswers = {
-         deltas: [],
-         presented: [],
-         times: [],
-         correctness: []
-     };
-     this.isTransitioning = false;
-   }
+    this.isTransitioning = false;
+  }
 
   setupInput() {
     this.scene.input.keyboard.on('keydown', this.handleKey, this);
-    this.keyA = this.scene.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.A);
-    this.keyD = this.scene.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.D);
+    this.keyA = this.scene.input.keyboard.addKey(
+      Phaser.Input.Keyboard.KeyCodes.A,
+    );
+    this.keyD = this.scene.input.keyboard.addKey(
+      Phaser.Input.Keyboard.KeyCodes.D,
+    );
   }
 
   removeInput() {
@@ -98,14 +121,22 @@ export class InputHandler implements IInputHandler {
   moveGunshipLeft() {
     if (this.uiManager.gunship) {
       this.uiManager.gunship.x -= 5;
-      this.uiManager.gunship.x = Phaser.Math.Clamp(this.uiManager.gunship.x, 0, 800);
+      this.uiManager.gunship.x = Phaser.Math.Clamp(
+        this.uiManager.gunship.x,
+        0,
+        800,
+      );
     }
   }
 
   moveGunshipRight() {
     if (this.uiManager.gunship) {
       this.uiManager.gunship.x += 5;
-      this.uiManager.gunship.x = Phaser.Math.Clamp(this.uiManager.gunship.x, 0, 800);
+      this.uiManager.gunship.x = Phaser.Math.Clamp(
+        this.uiManager.gunship.x,
+        0,
+        800,
+      );
     }
   }
 
@@ -124,13 +155,19 @@ export class InputHandler implements IInputHandler {
     this.uiManager.stopTimer();
     this.uiManager.collapseForceField();
     const timeTaken = (Date.now() - this.startTime) / 1000;
-    this.uiManager.updateTimerBarColor(this.puzzleManager.getTimeTakenColor(timeTaken));
+    this.uiManager.updateTimerBarColor(
+      this.puzzleManager.getTimeTakenColor(timeTaken),
+    );
     const puzzle = this.puzzleManager.getCurrentPuzzle();
     const [a, b] = puzzle.puzzle.split(' x ').map(Number);
     const correct = a * b;
     const userAnswer = parseInt(this.answer) || 0;
     const isCorrect = userAnswer === correct;
-    const delta = this.puzzleManager.updateRating(puzzle.puzzle, isCorrect, timeTaken);
+    const delta = this.puzzleManager.updateRating(
+      puzzle.puzzle,
+      isCorrect,
+      timeTaken,
+    );
     this.puzzleManager.recordAnswer(puzzle.puzzle, timeTaken, isCorrect);
 
     // Track wave-specific data
@@ -146,25 +183,49 @@ export class InputHandler implements IInputHandler {
     if (isCorrect) {
       this.soundManager.correctAnswerSound.play();
       this.gameMechanics.fireMissile(this.uiManager.puzzleShip, timeTaken);
-      this.gameMechanics.setupCollision(this.uiManager.puzzleShip, delta, () => {
-        this.uiManager.showPuzzleScore(puzzleScore, this.uiManager.puzzleShip.x + 130, this.uiManager.puzzleShip.y);
-        this.nextPuzzle();
-      });
+      this.gameMechanics.setupCollision(
+        this.uiManager.puzzleShip,
+        delta,
+        () => {
+          this.uiManager.showPuzzleScore(
+            puzzleScore,
+            this.uiManager.puzzleShip.x + 130,
+            this.uiManager.puzzleShip.y,
+          );
+          this.nextPuzzle();
+        },
+      );
     } else {
       this.soundManager.incorrectAnswerSound.play();
       this.gameMechanics.explodeGunship();
-      this.gameMechanics.destroyPuzzleShip(this.uiManager.puzzleShip, timeTaken);
+      this.gameMechanics.destroyPuzzleShip(
+        this.uiManager.puzzleShip,
+        timeTaken,
+      );
       this.gameMechanics.loseLife(this.uiManager);
-      this.uiManager.showFeedback(`Overheated!! Correct sequence was: ${correct}`, '#ffffff', INPUT_Y);
-      this.uiManager.showDeltaText(delta, this.uiManager.puzzleShip.x + 130, this.uiManager.puzzleShip.y);
-      this.scene.time.delayedCall(INCORRECT_FEEDBACK_DELAY_MS, this.nextPuzzle, [], this);
+      this.uiManager.showFeedback(
+        `Overheated!! Correct sequence was: ${correct}`,
+        '#ffffff',
+        INPUT_Y,
+      );
+      this.uiManager.showDeltaText(
+        delta,
+        this.uiManager.puzzleShip.x + 130,
+        this.uiManager.puzzleShip.y,
+      );
+      this.scene.time.delayedCall(
+        INCORRECT_FEEDBACK_DELAY_MS,
+        this.nextPuzzle,
+        [],
+        this,
+      );
     }
 
     const waveMultiplier = this.waveManager.waveConfig.difficultyMultiplier;
     const puzzleScore = this.scoringManager.calculatePuzzleScore(
       isCorrect,
       timeTaken,
-      waveMultiplier
+      waveMultiplier,
     );
 
     // Increment wave puzzle count
@@ -176,10 +237,16 @@ export class InputHandler implements IInputHandler {
     this.uiManager.stopTimer();
     this.uiManager.collapseForceField();
     const timeTaken = TIMEOUT_TIME;
-    this.uiManager.updateTimerBarColor(this.puzzleManager.getTimeTakenColor(timeTaken));
+    this.uiManager.updateTimerBarColor(
+      this.puzzleManager.getTimeTakenColor(timeTaken),
+    );
     const isCorrect = false;
     const puzzle = this.puzzleManager.getCurrentPuzzle();
-    const delta = this.puzzleManager.updateRating(puzzle.puzzle, isCorrect, timeTaken);
+    const delta = this.puzzleManager.updateRating(
+      puzzle.puzzle,
+      isCorrect,
+      timeTaken,
+    );
     this.puzzleManager.recordAnswer(puzzle.puzzle, timeTaken, isCorrect);
 
     // Track wave-specific data
@@ -196,7 +263,11 @@ export class InputHandler implements IInputHandler {
     this.gameMechanics.setupCollision(this.uiManager.puzzleShip, delta);
 
     this.uiManager.swoopPuzzleShip(() => {
-      this.gameMechanics.createExplosion(this.uiManager.puzzleShip.x, this.uiManager.puzzleShip.y, -2);
+      this.gameMechanics.createExplosion(
+        this.uiManager.puzzleShip.x,
+        this.uiManager.puzzleShip.y,
+        -2,
+      );
       this.uiManager.puzzleShip.destroy();
       this.soundManager.tetheredSound.stop();
       this.gameMechanics.loseLife(this.uiManager);
@@ -204,13 +275,26 @@ export class InputHandler implements IInputHandler {
 
     const [a, b] = puzzle.puzzle.split(' x ').map(Number);
     const correct = a * b;
-    this.uiManager.showFeedback(`Overheated!! Correct sequence was: ${correct}`, '#ffffff', INPUT_Y);
+    this.uiManager.showFeedback(
+      `Overheated!! Correct sequence was: ${correct}`,
+      '#ffffff',
+      INPUT_Y,
+    );
 
-    this.uiManager.showDeltaText(delta, this.uiManager.puzzleShip.x + 100, this.uiManager.puzzleShip.y);
+    this.uiManager.showDeltaText(
+      delta,
+      this.uiManager.puzzleShip.x + 100,
+      this.uiManager.puzzleShip.y,
+    );
 
     this.soundManager.incorrectAnswerSound.play();
 
-    this.scene.time.delayedCall(INCORRECT_FEEDBACK_DELAY_MS, this.nextPuzzle, [], this);
+    this.scene.time.delayedCall(
+      INCORRECT_FEEDBACK_DELAY_MS,
+      this.nextPuzzle,
+      [],
+      this,
+    );
   }
 
   nextPuzzle() {
@@ -229,7 +313,10 @@ export class InputHandler implements IInputHandler {
     if (this.waveManager.totalWaves > 1) {
       const waveProgress = this.waveManager.getWaveProgress();
       // Update puzzlesCompleted to reflect current puzzle (since we just completed one)
-      const updatedProgress = { ...waveProgress, puzzlesCompleted: waveProgress.puzzlesCompleted + 1 };
+      const updatedProgress = {
+        ...waveProgress,
+        puzzlesCompleted: waveProgress.puzzlesCompleted + 1,
+      };
       this.uiManager.showWaveProgress(updatedProgress);
     } else {
       const progress = this.puzzleManager.getProgress();
@@ -253,9 +340,12 @@ export class InputHandler implements IInputHandler {
       const isMultiWave = this.waveManager.totalWaves > 1;
       const data: SummaryData = {
         deltas: this.puzzleManager.deltas,
-        presented: this.puzzleManager.puzzles.slice(0, this.puzzleManager.currentIndex),
+        presented: this.puzzleManager.puzzles.slice(
+          0,
+          this.puzzleManager.currentIndex,
+        ),
         times: this.puzzleManager.times,
-        correctness: this.puzzleManager.correctness
+        correctness: this.puzzleManager.correctness,
       };
       if (isMultiWave) {
         data.scoreBreakdown = this.scoringManager.getScoreBreakdown();
@@ -271,7 +361,10 @@ export class InputHandler implements IInputHandler {
 
   presentPuzzle() {
     // Show wave entry overlay for multi mode at start of each wave
-    if (this.waveManager.totalWaves > 1 && this.waveManager.puzzlesCompletedInWave === 0) {
+    if (
+      this.waveManager.totalWaves > 1 &&
+      this.waveManager.puzzlesCompletedInWave === 0
+    ) {
       (this.scene as any).showWaveEntryOverlay(this.waveManager.currentWave);
     }
 
@@ -281,14 +374,24 @@ export class InputHandler implements IInputHandler {
     let initialScale = 0.5;
     const initialFontSize = '36px';
     if (this.uiManager.reserveShips && this.uiManager.reserveShips.length > 0) {
-      const randomIndex = Phaser.Math.Between(0, this.uiManager.reserveShips.length - 1);
+      const randomIndex = Phaser.Math.Between(
+        0,
+        this.uiManager.reserveShips.length - 1,
+      );
       const ship = this.uiManager.reserveShips.splice(randomIndex, 1)[0];
       initialX = ship.x;
       initialY = ship.y;
       initialScale = 0.2;
       ship.destroy();
     }
-    this.uiManager.presentPuzzle(puzzle.puzzle, this.gameMechanics, initialX, initialY, initialScale, initialFontSize);
+    this.uiManager.presentPuzzle(
+      puzzle.puzzle,
+      this.gameMechanics,
+      initialX,
+      initialY,
+      initialScale,
+      initialFontSize,
+    );
     this.answer = '';
     this.startTime = Date.now();
     this.setupInput();
@@ -304,7 +407,7 @@ export class InputHandler implements IInputHandler {
     const waveBonus = this.scoringManager.calculateWaveBonus(
       waveNumber,
       this.calculateWaveAccuracy(),
-      this.calculateTimeBonus()
+      this.calculateTimeBonus(),
     );
 
     this.uiManager.showWaveComplete(waveNumber, waveBonus);
@@ -325,7 +428,7 @@ export class InputHandler implements IInputHandler {
         currentWaveIndex: this.waveManager.currentWave - 1, // 0-based index
         gameMode: (this.waveManager as any).gameMode,
         lives: this.gameMechanics.lives,
-        currentScore: this.scoringManager.getTotalScore()
+        currentScore: this.scoringManager.getTotalScore(),
       };
 
       this.scene.time.delayedCall(WAVE_SUMMARY_DELAY_MS, () => {
@@ -338,7 +441,9 @@ export class InputHandler implements IInputHandler {
   }
 
   private calculateWaveAccuracy(): number {
-    return this.waveTotalAnswers > 0 ? this.waveCorrectAnswers / this.waveTotalAnswers : 0;
+    return this.waveTotalAnswers > 0
+      ? this.waveCorrectAnswers / this.waveTotalAnswers
+      : 0;
   }
 
   private calculateTimeBonus(): number {
@@ -351,7 +456,9 @@ export class InputHandler implements IInputHandler {
     this.waveCorrectAnswers = 0;
     this.waveTotalAnswers = 0;
     // Recreate reserve ships for the new wave
-    (this.scene as any).uiManager.createReserveShips(this.waveManager.waveConfig.puzzleCount);
+    (this.scene as any).uiManager.createReserveShips(
+      this.waveManager.waveConfig.puzzleCount,
+    );
     // Implementation for starting next wave
     this.presentPuzzle();
   }
@@ -362,9 +469,12 @@ export class InputHandler implements IInputHandler {
     const isMultiWave = this.waveManager.totalWaves > 1;
     const data: SummaryData = {
       deltas: this.puzzleManager.deltas,
-      presented: this.puzzleManager.puzzles.slice(0, this.puzzleManager.currentIndex),
+      presented: this.puzzleManager.puzzles.slice(
+        0,
+        this.puzzleManager.currentIndex,
+      ),
       times: this.puzzleManager.times,
-      correctness: this.puzzleManager.correctness
+      correctness: this.puzzleManager.correctness,
     };
     if (isMultiWave) {
       data.scoreBreakdown = this.scoringManager.getScoreBreakdown();

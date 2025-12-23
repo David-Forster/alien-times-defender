@@ -10,12 +10,24 @@ export class PuzzleShipUIManager {
     this.puzzleShipManager = new PuzzleShipManager(scene);
   }
 
-  get gunship() { return this.puzzleShipManager.gunship; }
-  get puzzleShip() { return this.puzzleShipManager.puzzleShip; }
-  get isSwooping() { return this.puzzleShipManager.isSwooping; }
-  set isSwooping(value: boolean) { this.puzzleShipManager.isSwooping = value; }
-  get isActivated() { return this.puzzleShipManager.isActivated; }
-  get lightningBolt() { return this.puzzleShipManager.lightningBolt; }
+  get gunship() {
+    return this.puzzleShipManager.gunship;
+  }
+  get puzzleShip() {
+    return this.puzzleShipManager.puzzleShip;
+  }
+  get isSwooping() {
+    return this.puzzleShipManager.isSwooping;
+  }
+  set isSwooping(value: boolean) {
+    this.puzzleShipManager.isSwooping = value;
+  }
+  get isActivated() {
+    return this.puzzleShipManager.isActivated;
+  }
+  get lightningBolt() {
+    return this.puzzleShipManager.lightningBolt;
+  }
 
   launchBomb(x: number, y: number) {
     this.puzzleShipManager.launchBomb(x, y);
@@ -29,8 +41,22 @@ export class PuzzleShipUIManager {
     this.puzzleShipManager.createGunship();
   }
 
-  presentPuzzle(puzzle: string, gameMechanics: IGameMechanics, initialX: number = 400, initialY: number = 100, initialScale: number = 0.5, initialFontSize: string = '48px') {
-    this.puzzleShipManager.presentPuzzle(puzzle, gameMechanics, initialX, initialY, initialScale, initialFontSize);
+  presentPuzzle(
+    puzzle: string,
+    gameMechanics: IGameMechanics,
+    initialX: number = 400,
+    initialY: number = 100,
+    initialScale: number = 0.5,
+    initialFontSize: string = '48px',
+  ) {
+    this.puzzleShipManager.presentPuzzle(
+      puzzle,
+      gameMechanics,
+      initialX,
+      initialY,
+      initialScale,
+      initialFontSize,
+    );
   }
 
   updatePuzzleShipPosition(timerEvent: Phaser.Time.TimerEvent) {
@@ -41,8 +67,14 @@ export class PuzzleShipUIManager {
     this.puzzleShipManager.activatePuzzleShip(soundManager, delay);
   }
 
-  isMissileCollidingWithForceField(missileX: number, missileY: number): boolean {
-    return this.puzzleShipManager.isMissileCollidingWithForceField(missileX, missileY);
+  isMissileCollidingWithForceField(
+    missileX: number,
+    missileY: number,
+  ): boolean {
+    return this.puzzleShipManager.isMissileCollidingWithForceField(
+      missileX,
+      missileY,
+    );
   }
 
   stopPuzzleShipTween() {
@@ -54,7 +86,17 @@ export class PuzzleShipUIManager {
   }
 
   updateTimerBarColor(color: string) {
-    this.puzzleShipManager.drawForceField(color === 'green' ? 0x00ff00 : color === 'yellow' ? 0xffff00 : color === 'orange' ? 0xffa500 : color === 'red' ? 0xff0000 : 0xffffff);
+    this.puzzleShipManager.drawForceField(
+      color === 'green'
+        ? 0x00ff00
+        : color === 'yellow'
+          ? 0xffff00
+          : color === 'orange'
+            ? 0xffa500
+            : color === 'red'
+              ? 0xff0000
+              : 0xffffff,
+    );
   }
 
   drawLightningBolt() {

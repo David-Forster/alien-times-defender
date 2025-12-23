@@ -64,22 +64,44 @@ export class NavigationManager {
   private handleDialogKey(event: KeyboardEvent) {
     if (event.key === 'Tab') {
       event.preventDefault();
-      this.dialogFocusIndex = (this.dialogFocusIndex + (event.shiftKey ? -1 : 1) + this.dialogElements.length) % this.dialogElements.length;
+      this.dialogFocusIndex =
+        (this.dialogFocusIndex +
+          (event.shiftKey ? -1 : 1) +
+          this.dialogElements.length) %
+        this.dialogElements.length;
       this.highlightDialog();
       if (this.dialogElements[this.dialogFocusIndex].type === 'input') {
-        ((this.dialogElements[this.dialogFocusIndex].obj as Phaser.GameObjects.DOMElement).node as HTMLInputElement).focus();
+        (
+          (
+            this.dialogElements[this.dialogFocusIndex]
+              .obj as Phaser.GameObjects.DOMElement
+          ).node as HTMLInputElement
+        ).focus();
       }
     } else if (event.key === 'ArrowDown') {
-      this.dialogFocusIndex = (this.dialogFocusIndex + 1) % this.dialogElements.length;
+      this.dialogFocusIndex =
+        (this.dialogFocusIndex + 1) % this.dialogElements.length;
       this.highlightDialog();
       if (this.dialogElements[this.dialogFocusIndex].type === 'input') {
-        ((this.dialogElements[this.dialogFocusIndex].obj as Phaser.GameObjects.DOMElement).node as HTMLInputElement).focus();
+        (
+          (
+            this.dialogElements[this.dialogFocusIndex]
+              .obj as Phaser.GameObjects.DOMElement
+          ).node as HTMLInputElement
+        ).focus();
       }
     } else if (event.key === 'ArrowUp') {
-      this.dialogFocusIndex = (this.dialogFocusIndex - 1 + this.dialogElements.length) % this.dialogElements.length;
+      this.dialogFocusIndex =
+        (this.dialogFocusIndex - 1 + this.dialogElements.length) %
+        this.dialogElements.length;
       this.highlightDialog();
       if (this.dialogElements[this.dialogFocusIndex].type === 'input') {
-        ((this.dialogElements[this.dialogFocusIndex].obj as Phaser.GameObjects.DOMElement).node as HTMLInputElement).focus();
+        (
+          (
+            this.dialogElements[this.dialogFocusIndex]
+              .obj as Phaser.GameObjects.DOMElement
+          ).node as HTMLInputElement
+        ).focus();
       }
     } else if (event.key === 'Enter') {
       if (this.dialogElements[this.dialogFocusIndex].type !== 'input') {
@@ -91,7 +113,11 @@ export class NavigationManager {
   }
 
   private handleTab(shift: boolean) {
-    this.currentFocusIndex = (this.currentFocusIndex + (shift ? -1 : 1) + this.focusableElements.length) % this.focusableElements.length;
+    this.currentFocusIndex =
+      (this.currentFocusIndex +
+        (shift ? -1 : 1) +
+        this.focusableElements.length) %
+      this.focusableElements.length;
     this.highlightMain();
   }
 
@@ -99,9 +125,15 @@ export class NavigationManager {
     const playerCount = this.uiManager.getPlayerCount();
     const maxVisible = this.uiManager.getMaxVisible();
     const scrollOffset = this.uiManager.getScrollOffset();
-    if (this.currentFocusIndex === playerCount - 1 && scrollOffset < playerCount - maxVisible) {
+    if (
+      this.currentFocusIndex === playerCount - 1 &&
+      scrollOffset < playerCount - maxVisible
+    ) {
       this.uiManager.scrollDown();
-      this.currentFocusIndex = Math.min(this.currentFocusIndex, this.focusableElements.length - 1);
+      this.currentFocusIndex = Math.min(
+        this.currentFocusIndex,
+        this.focusableElements.length - 1,
+      );
     } else if (this.currentFocusIndex < this.focusableElements.length - 1) {
       this.currentFocusIndex++;
     }
@@ -112,7 +144,10 @@ export class NavigationManager {
     const scrollOffset = this.uiManager.getScrollOffset();
     if (this.currentFocusIndex === 0 && scrollOffset > 0) {
       this.uiManager.scrollUp();
-      this.currentFocusIndex = Math.min(this.currentFocusIndex, this.focusableElements.length - 1);
+      this.currentFocusIndex = Math.min(
+        this.currentFocusIndex,
+        this.focusableElements.length - 1,
+      );
     } else if (this.currentFocusIndex > 0) {
       this.currentFocusIndex--;
     }
@@ -121,22 +156,34 @@ export class NavigationManager {
 
   private handlePageUp() {
     this.uiManager.pageUp();
-    this.currentFocusIndex = Math.min(this.currentFocusIndex, this.focusableElements.length - 1);
+    this.currentFocusIndex = Math.min(
+      this.currentFocusIndex,
+      this.focusableElements.length - 1,
+    );
     this.highlightMain();
   }
 
   private handlePageDown() {
     this.uiManager.pageDown();
-    this.currentFocusIndex = Math.min(this.currentFocusIndex, this.focusableElements.length - 1);
+    this.currentFocusIndex = Math.min(
+      this.currentFocusIndex,
+      this.focusableElements.length - 1,
+    );
     this.highlightMain();
   }
 
   private handleArrowLeft() {
     if (this.focusableElements[this.currentFocusIndex].type === 'add') {
-      const startIndex = this.focusableElements.findIndex(el => el.type === 'start');
+      const startIndex = this.focusableElements.findIndex(
+        (el) => el.type === 'start',
+      );
       if (startIndex !== -1) this.currentFocusIndex = startIndex;
-    } else if (this.focusableElements[this.currentFocusIndex].type === 'start') {
-      const addIndex = this.focusableElements.findIndex(el => el.type === 'add');
+    } else if (
+      this.focusableElements[this.currentFocusIndex].type === 'start'
+    ) {
+      const addIndex = this.focusableElements.findIndex(
+        (el) => el.type === 'add',
+      );
       if (addIndex !== -1) this.currentFocusIndex = addIndex;
     }
     this.highlightMain();
@@ -157,12 +204,18 @@ export class NavigationManager {
   private highlightMain() {
     this.focusableElements.forEach((el, i) => {
       const isFocused = i === this.currentFocusIndex;
-      let color = isFocused ? (el.type === 'start' ? 0x00aa00 : 0x666666) : (el.originalColor as number | string);
+      let color = isFocused
+        ? el.type === 'start'
+          ? 0x00aa00
+          : 0x666666
+        : (el.originalColor as number | string);
 
       if (el.obj instanceof Phaser.GameObjects.Rectangle) {
         (el.obj as Phaser.GameObjects.Rectangle).setFillStyle(color as number);
       } else if (el.obj instanceof Phaser.GameObjects.Text) {
-        (el.obj as Phaser.GameObjects.Text).setStyle({ backgroundColor: color as string });
+        (el.obj as Phaser.GameObjects.Text).setStyle({
+          backgroundColor: color as string,
+        });
       }
     });
   }
@@ -171,11 +224,19 @@ export class NavigationManager {
     this.dialogElements.forEach((el, i) => {
       if (el.type === 'ok' || el.type === 'cancel') {
         const text = el.obj as Phaser.GameObjects.Text;
-        text.setStyle({ color: i === this.dialogFocusIndex ? '#ffff00' : (el.type === 'ok' ? '#00ff00' : '#ff0000') });
+        text.setStyle({
+          color:
+            i === this.dialogFocusIndex
+              ? '#ffff00'
+              : el.type === 'ok'
+                ? '#00ff00'
+                : '#ff0000',
+        });
       }
       if (el.type === 'input') {
         const inputEl = el.obj as Phaser.GameObjects.DOMElement;
-        (inputEl.node as HTMLInputElement).style.border = i === this.dialogFocusIndex ? '2px solid yellow' : '1px solid #ccc';
+        (inputEl.node as HTMLInputElement).style.border =
+          i === this.dialogFocusIndex ? '2px solid yellow' : '1px solid #ccc';
       }
     });
   }
@@ -199,8 +260,14 @@ export class NavigationManager {
     this.onDialogClose = onClose;
     this.dialogFocusIndex = 0;
     this.highlightDialog();
-    if (this.dialogElements.length > 0 && this.dialogElements[0].type === 'input') {
-      ((this.dialogElements[0].obj as Phaser.GameObjects.DOMElement).node as HTMLInputElement).focus();
+    if (
+      this.dialogElements.length > 0 &&
+      this.dialogElements[0].type === 'input'
+    ) {
+      (
+        (this.dialogElements[0].obj as Phaser.GameObjects.DOMElement)
+          .node as HTMLInputElement
+      ).focus();
     }
   }
 

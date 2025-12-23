@@ -51,7 +51,6 @@ export const initializePlayerData = (name: string) => {
   }
 };
 
-
 export const renamePlayer = (oldName: string, newName: string): boolean => {
   if (!newName.trim() || newName.length > 20) return false;
   const players = getPlayerList();

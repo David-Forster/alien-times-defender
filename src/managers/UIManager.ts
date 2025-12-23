@@ -6,7 +6,13 @@ import { InputUIManager } from './InputUIManager';
 import { FeedbackUIManager } from './FeedbackUIManager';
 import { IUIManager } from '../interfaces/IUIManager';
 import { IGameMechanics } from '../interfaces/IGameMechanics';
-import { WaveProgress, WaveTransitionStats, WaveSpecialRule, WaveConfiguration, ScoreBreakdown } from '../interfaces/IWaveTypes';
+import {
+  WaveProgress,
+  WaveTransitionStats,
+  WaveSpecialRule,
+  WaveConfiguration,
+  ScoreBreakdown,
+} from '../interfaces/IWaveTypes';
 import { GameMode } from '../constants/game';
 
 export class UIManager implements IUIManager {
@@ -15,21 +21,45 @@ export class UIManager implements IUIManager {
   inputUIManager: InputUIManager;
   feedbackUIManager: FeedbackUIManager;
 
-  constructor(scene: Phaser.Scene, gameMode: GameMode, initialScore: number = 0) {
+  constructor(
+    scene: Phaser.Scene,
+    gameMode: GameMode,
+    initialScore: number = 0,
+  ) {
     this.scene = scene;
     this.puzzleShipUIManager = new PuzzleShipUIManager(scene);
     this.inputUIManager = new InputUIManager(scene);
-    this.feedbackUIManager = new FeedbackUIManager(scene, gameMode, initialScore);
+    this.feedbackUIManager = new FeedbackUIManager(
+      scene,
+      gameMode,
+      initialScore,
+    );
   }
 
-  get gunship() { return this.puzzleShipUIManager.gunship; }
-  get puzzleShip() { return this.puzzleShipUIManager.puzzleShip; }
-  get isSwooping() { return this.puzzleShipUIManager.isSwooping; }
-  set isSwooping(value: boolean) { this.puzzleShipUIManager.isSwooping = value; }
-  get isActivated() { return this.puzzleShipUIManager.isActivated; }
-  get reserveShips() { return this.feedbackUIManager.reserveShips; }
-  get timerEvent() { return this.inputUIManager.timerEvent; }
-  get lightningBolt() { return this.puzzleShipUIManager.lightningBolt; }
+  get gunship() {
+    return this.puzzleShipUIManager.gunship;
+  }
+  get puzzleShip() {
+    return this.puzzleShipUIManager.puzzleShip;
+  }
+  get isSwooping() {
+    return this.puzzleShipUIManager.isSwooping;
+  }
+  set isSwooping(value: boolean) {
+    this.puzzleShipUIManager.isSwooping = value;
+  }
+  get isActivated() {
+    return this.puzzleShipUIManager.isActivated;
+  }
+  get reserveShips() {
+    return this.feedbackUIManager.reserveShips;
+  }
+  get timerEvent() {
+    return this.inputUIManager.timerEvent;
+  }
+  get lightningBolt() {
+    return this.puzzleShipUIManager.lightningBolt;
+  }
 
   // Delegated methods
   launchBomb(x: number, y: number) {
@@ -56,8 +86,22 @@ export class UIManager implements IUIManager {
     this.feedbackUIManager.createReserveShips(count);
   }
 
-  presentPuzzle(puzzle: string, gameMechanics: IGameMechanics, initialX: number = 400, initialY: number = 100, initialScale: number = 0.5, initialFontSize: string = '48px') {
-    this.puzzleShipUIManager.presentPuzzle(puzzle, gameMechanics, initialX, initialY, initialScale, initialFontSize);
+  presentPuzzle(
+    puzzle: string,
+    gameMechanics: IGameMechanics,
+    initialX: number = 400,
+    initialY: number = 100,
+    initialScale: number = 0.5,
+    initialFontSize: string = '48px',
+  ) {
+    this.puzzleShipUIManager.presentPuzzle(
+      puzzle,
+      gameMechanics,
+      initialX,
+      initialY,
+      initialScale,
+      initialFontSize,
+    );
   }
 
   setInputText(text: string) {
@@ -82,8 +126,14 @@ export class UIManager implements IUIManager {
     this.inputUIManager.createTimerBar(delay);
   }
 
-  isMissileCollidingWithForceField(missileX: number, missileY: number): boolean {
-    return this.puzzleShipUIManager.isMissileCollidingWithForceField(missileX, missileY);
+  isMissileCollidingWithForceField(
+    missileX: number,
+    missileY: number,
+  ): boolean {
+    return this.puzzleShipUIManager.isMissileCollidingWithForceField(
+      missileX,
+      missileY,
+    );
   }
 
   showFeedback(text: string, color: string, y: number = 0) {
@@ -166,7 +216,11 @@ export class UIManager implements IUIManager {
     this.feedbackUIManager.showScoreBreakdown(breakdown);
   }
 
-  showIntermission(waveNumber: number, stats: WaveTransitionStats, canRefillLives: boolean) {
+  showIntermission(
+    waveNumber: number,
+    stats: WaveTransitionStats,
+    canRefillLives: boolean,
+  ) {
     this.feedbackUIManager.showIntermission(waveNumber, stats, canRefillLives);
   }
 

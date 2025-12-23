@@ -17,7 +17,12 @@ export interface IGameMechanics {
   lives: number;
   lastTimeTaken: number;
   hitThisFrame: boolean;
-  onGameOver?: (deltas: number[], presented: any[], times: number[], correctness: boolean[]) => void;
+  onGameOver?: (
+    deltas: number[],
+    presented: any[],
+    times: number[],
+    correctness: boolean[],
+  ) => void;
   waveConfig?: WaveConfiguration;
   scoringManager?: IScoringManager;
   onWaveComplete?: (waveNumber: number, score: number) => void;
@@ -25,14 +30,29 @@ export interface IGameMechanics {
 
   createMissiles(): void;
   createBombs(): void;
-  fireMissile(puzzleShip: Phaser.GameObjects.Container, timeTaken: number): void;
+  fireMissile(
+    puzzleShip: Phaser.GameObjects.Container,
+    timeTaken: number,
+  ): void;
   fireGunshipMissile(): void;
-  setTrajectory(bomb: any, direction: {x: number, y: number}): void;
+  setTrajectory(bomb: any, direction: { x: number; y: number }): void;
   launchBomb(x: number, y: number): void;
-  destroyPuzzleShip(puzzleShip: Phaser.GameObjects.Container, timeTaken: number): void;
+  destroyPuzzleShip(
+    puzzleShip: Phaser.GameObjects.Container,
+    timeTaken: number,
+  ): void;
   setupBombGunshipCollision(): void;
-  setupCollision(puzzleShip: Phaser.GameObjects.Container, delta: number, onHit?: () => void): void;
-  onMissileHit(puzzleShip: any, missile: any, delta: number, onHit?: () => void): void;
+  setupCollision(
+    puzzleShip: Phaser.GameObjects.Container,
+    delta: number,
+    onHit?: () => void,
+  ): void;
+  onMissileHit(
+    puzzleShip: any,
+    missile: any,
+    delta: number,
+    onHit?: () => void,
+  ): void;
   onGunshipCollision(puzzleShip: any, gunship: any): void;
   onBombHit(puzzleShip: any, bomb: any): void;
   onBombHitGunship(gunship: any, bomb: any): void;

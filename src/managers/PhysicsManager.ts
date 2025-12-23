@@ -17,7 +17,12 @@ export class PhysicsManager implements IPhysicsManager {
   bombs!: Phaser.Physics.Arcade.Group;
   lastTimeTaken: number;
 
-  constructor(scene: Phaser.Scene, uiManager: IUIManager, soundManager: SoundManager, explosionManager: ExplosionManager) {
+  constructor(
+    scene: Phaser.Scene,
+    uiManager: IUIManager,
+    soundManager: SoundManager,
+    explosionManager: ExplosionManager,
+  ) {
     this.scene = scene;
     this.uiManager = uiManager;
     this.soundManager = soundManager;
@@ -28,14 +33,14 @@ export class PhysicsManager implements IPhysicsManager {
   createMissiles() {
     this.missiles = this.scene.physics.add.group({
       defaultKey: 'bullet',
-      maxSize: 10
+      maxSize: 10,
     });
   }
 
   createBombs() {
     this.bombs = this.scene.physics.add.group({
       defaultKey: 'bullet6',
-      maxSize: 10
+      maxSize: 10,
     });
   }
 
@@ -47,7 +52,12 @@ export class PhysicsManager implements IPhysicsManager {
     if (missile) {
       missile.setActive(true);
       missile.setVisible(true);
-      const angle = Phaser.Math.Angle.Between(gunshipX, gunshipY, puzzleShip.x, puzzleShip.y);
+      const angle = Phaser.Math.Angle.Between(
+        gunshipX,
+        gunshipY,
+        puzzleShip.x,
+        puzzleShip.y,
+      );
       missile.body.velocity.x = Math.cos(angle) * MISSILE_SPEED;
       missile.body.velocity.y = Math.sin(angle) * MISSILE_SPEED;
     }
@@ -55,11 +65,18 @@ export class PhysicsManager implements IPhysicsManager {
 
   fireGunshipMissile() {
     // Check if any gunship missile is currently in-flight
-    if (this.missiles.getChildren().some((m: any) => m.active && m.isGunshipMissile)) {
+    if (
+      this.missiles
+        .getChildren()
+        .some((m: any) => m.active && m.isGunshipMissile)
+    ) {
       return;
     }
 
-    const missile = this.missiles.get(this.uiManager.gunship.x, this.uiManager.gunship.y);
+    const missile = this.missiles.get(
+      this.uiManager.gunship.x,
+      this.uiManager.gunship.y,
+    );
     if (missile) {
       missile.setActive(true);
       missile.setVisible(true);
@@ -69,7 +86,7 @@ export class PhysicsManager implements IPhysicsManager {
     }
   }
 
-  setTrajectory(bomb: any, direction: {x: number, y: number}) {
+  setTrajectory(bomb: any, direction: { x: number; y: number }) {
     bomb.body.velocity.x = direction.x * BOMB_SPEED;
     bomb.body.velocity.y = direction.y * BOMB_SPEED;
   }
@@ -79,12 +96,15 @@ export class PhysicsManager implements IPhysicsManager {
     if (bomb) {
       bomb.setActive(true);
       bomb.setVisible(true);
-      this.setTrajectory(bomb, {x: 0, y: 1});
+      this.setTrajectory(bomb, { x: 0, y: 1 });
       this.soundManager.laserSmallSound.play();
     }
   }
 
-  destroyPuzzleShip(puzzleShip: Phaser.GameObjects.Container, timeTaken: number) {
+  destroyPuzzleShip(
+    puzzleShip: Phaser.GameObjects.Container,
+    timeTaken: number,
+  ) {
     this.soundManager.tetheredSound.stop();
     this.uiManager.collapseForceField();
     if (timeTaken > 10) {
@@ -98,34 +118,79 @@ export class PhysicsManager implements IPhysicsManager {
         alpha: 0, // fade out
         duration: 2000,
         ease: 'Linear',
-        onComplete: () => puzzleShip.destroy()
+        onComplete: () => puzzleShip.destroy(),
       });
     } else {
-      this.explosionManager.createExplosion({ x: puzzleShip.x - 60, y: puzzleShip.y - 70, type: this.getExplosionType(timeTaken) });
+      this.explosionManager.createExplosion({
+        x: puzzleShip.x - 60,
+        y: puzzleShip.y - 70,
+        type: this.getExplosionType(timeTaken),
+      });
       puzzleShip.destroy();
     }
   }
 
-  setupBombGunshipCollision(onBombHitGunship: (gunship: any, bomb: any) => void) {
-    this.scene.physics.add.overlap(this.bombs, this.uiManager.gunship, onBombHitGunship, null, this);
+  setupBombGunshipCollision(
+    onBombHitGunship: (gunship: any, bomb: any) => void,
+  ) {
+    this.scene.physics.add.overlap(
+      this.bombs,
+      this.uiManager.gunship,
+      onBombHitGunship,
+      null,
+      this,
+    );
   }
 
-  setupCollision(puzzleShip: Phaser.GameObjects.Container, delta: number, onMissileHit: (missile: any, puzzleShip: any) => void, onGunshipCollision: (puzzleShip: any, gunship: any) => void) {
-    this.scene.physics.add.overlap(this.missiles, puzzleShip, onMissileHit, null, this);
-    this.scene.physics.add.overlap(puzzleShip, this.uiManager.gunship, onGunshipCollision, null, this);
+  setupCollision(
+    puzzleShip: Phaser.GameObjects.Container,
+    delta: number,
+    onMissileHit: (missile: any, puzzleShip: any) => void,
+    onGunshipCollision: (puzzleShip: any, gunship: any) => void,
+  ) {
+    this.scene.physics.add.overlap(
+      this.missiles,
+      puzzleShip,
+      onMissileHit,
+      null,
+      this,
+    );
+    this.scene.physics.add.overlap(
+      puzzleShip,
+      this.uiManager.gunship,
+      onGunshipCollision,
+      null,
+      this,
+    );
   }
 
-  onMissileHit(puzzleShip: any, missile: any, delta: number, onHit?: () => void) {
-
+  onMissileHit(
+    puzzleShip: any,
+    missile: any,
+    delta: number,
+    onHit?: () => void,
+  ) {
     if (testMode.isTestMode()) {
       // Emit event for testing
-      testMode.emit('missileHit', { puzzleShip, missile, delta, timeTaken: this.lastTimeTaken });
+      testMode.emit('missileHit', {
+        puzzleShip,
+        missile,
+        delta,
+        timeTaken: this.lastTimeTaken,
+      });
     }
 
     missile.destroy();
     this.soundManager.explosionSound.play();
-    this.destroyPuzzleShip(puzzleShip as Phaser.GameObjects.Container, this.lastTimeTaken);
-    this.uiManager.showDeltaText(delta, this.uiManager.puzzleShip.x + 130, this.uiManager.puzzleShip.y);
+    this.destroyPuzzleShip(
+      puzzleShip as Phaser.GameObjects.Container,
+      this.lastTimeTaken,
+    );
+    this.uiManager.showDeltaText(
+      delta,
+      this.uiManager.puzzleShip.x + 130,
+      this.uiManager.puzzleShip.y,
+    );
     if (onHit) onHit();
   }
 
@@ -138,7 +203,11 @@ export class PhysicsManager implements IPhysicsManager {
     this.uiManager.isSwooping = false;
     this.soundManager.explosionSound.play();
     this.destroyPuzzleShip(puzzleShip as Phaser.GameObjects.Container, -2);
-    this.explosionManager.createExplosion({ x: gunship.x, y: gunship.y, type: 'collision' });
+    this.explosionManager.createExplosion({
+      x: gunship.x,
+      y: gunship.y,
+      type: 'collision',
+    });
     gunship.setVisible(false);
     gunship.setActive(false);
     // Note: loseLife is handled by GameMechanics orchestrator
@@ -156,7 +225,6 @@ export class PhysicsManager implements IPhysicsManager {
   }
 
   onBombHitGunship(gunship: any, bomb: any) {
-
     if (testMode.isTestMode()) {
       // Emit event for testing
       testMode.emit('bombHitGunship', { gunship, bomb });
@@ -164,23 +232,44 @@ export class PhysicsManager implements IPhysicsManager {
 
     bomb.destroy();
     this.soundManager.explosionSound.play();
-    this.explosionManager.createExplosion({ x: gunship.x, y: gunship.y, type: 'collision' });
+    this.explosionManager.createExplosion({
+      x: gunship.x,
+      y: gunship.y,
+      type: 'collision',
+    });
     gunship.setVisible(false);
     gunship.setActive(false);
     // Note: loseLife and respawn logic handled by GameMechanics orchestrator
   }
 
   explodeGunship() {
-    this.explosionManager.createExplosion({ x: GT_X, y: GT_Y, type: 'overheat' });
+    this.explosionManager.createExplosion({
+      x: GT_X,
+      y: GT_Y,
+      type: 'overheat',
+    });
     this.uiManager.gunship.setVisible(false);
     this.uiManager.gunship.setActive(false);
   }
 
   createExplosion(x: number, y: number, timeTaken: number) {
-    this.explosionManager.createExplosion({ x, y, type: this.getExplosionType(timeTaken) });
+    this.explosionManager.createExplosion({
+      x,
+      y,
+      type: this.getExplosionType(timeTaken),
+    });
   }
 
-  private getExplosionType(timeTaken: number): 'collision' | 'overheat' | 'instant' | 'veryFast' | 'fast' | 'medium' | 'slow' {
+  private getExplosionType(
+    timeTaken: number,
+  ):
+    | 'collision'
+    | 'overheat'
+    | 'instant'
+    | 'veryFast'
+    | 'fast'
+    | 'medium'
+    | 'slow' {
     if (timeTaken === -2) return 'collision';
     if (timeTaken === -1) return 'overheat';
     if (timeTaken <= 2) return 'instant';

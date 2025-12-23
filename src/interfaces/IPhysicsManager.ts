@@ -14,14 +14,32 @@ export interface IPhysicsManager {
 
   createMissiles(): void;
   createBombs(): void;
-  fireMissile(puzzleShip: Phaser.GameObjects.Container, timeTaken: number): void;
+  fireMissile(
+    puzzleShip: Phaser.GameObjects.Container,
+    timeTaken: number,
+  ): void;
   fireGunshipMissile(): void;
-  setTrajectory(bomb: any, direction: {x: number, y: number}): void;
+  setTrajectory(bomb: any, direction: { x: number; y: number }): void;
   launchBomb(x: number, y: number): void;
-  destroyPuzzleShip(puzzleShip: Phaser.GameObjects.Container, timeTaken: number): void;
-  setupBombGunshipCollision(onBombHitGunship: (gunship: any, bomb: any) => void): void;
-  setupCollision(puzzleShip: Phaser.GameObjects.Container, delta: number, onMissileHit: (missile: any, puzzleShip: any) => void, onGunshipCollision: (puzzleShip: any, gunship: any) => void): void;
-  onMissileHit(puzzleShip: any, missile: any, delta: number, onHit?: () => void): void;
+  destroyPuzzleShip(
+    puzzleShip: Phaser.GameObjects.Container,
+    timeTaken: number,
+  ): void;
+  setupBombGunshipCollision(
+    onBombHitGunship: (gunship: any, bomb: any) => void,
+  ): void;
+  setupCollision(
+    puzzleShip: Phaser.GameObjects.Container,
+    delta: number,
+    onMissileHit: (missile: any, puzzleShip: any) => void,
+    onGunshipCollision: (puzzleShip: any, gunship: any) => void,
+  ): void;
+  onMissileHit(
+    puzzleShip: any,
+    missile: any,
+    delta: number,
+    onHit?: () => void,
+  ): void;
   onGunshipCollision(puzzleShip: any, gunship: any): void;
   onBombHit(puzzleShip: any, bomb: any): void;
   onBombHitGunship(gunship: any, bomb: any): void;

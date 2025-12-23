@@ -10,14 +10,16 @@ export class KeyboardNavigation {
   setupNavigation(
     scene: Phaser.Scene,
     elements: FocusableElement[],
-    onSelect: (element: FocusableElement) => void
+    onSelect: (element: FocusableElement) => void,
   ) {
     let currentFocusIndex = 0;
 
     const highlight = (index: number) => {
       elements.forEach((el, i) => {
         const text = el.obj as Phaser.GameObjects.Text;
-        text.setStyle({ backgroundColor: i === index ? '#00aa00' : el.originalColor });
+        text.setStyle({
+          backgroundColor: i === index ? '#00aa00' : el.originalColor,
+        });
       });
     };
 
@@ -27,7 +29,8 @@ export class KeyboardNavigation {
       if (event.key === 'Tab') {
         event.preventDefault();
         if (event.shiftKey) {
-          currentFocusIndex = (currentFocusIndex - 1 + elements.length) % elements.length;
+          currentFocusIndex =
+            (currentFocusIndex - 1 + elements.length) % elements.length;
         } else {
           currentFocusIndex = (currentFocusIndex + 1) % elements.length;
         }
@@ -36,7 +39,8 @@ export class KeyboardNavigation {
         currentFocusIndex = (currentFocusIndex + 1) % elements.length;
         highlight(currentFocusIndex);
       } else if (event.key === 'ArrowUp') {
-        currentFocusIndex = (currentFocusIndex - 1 + elements.length) % elements.length;
+        currentFocusIndex =
+          (currentFocusIndex - 1 + elements.length) % elements.length;
         highlight(currentFocusIndex);
       } else if (event.key === 'Enter') {
         onSelect(elements[currentFocusIndex]);
