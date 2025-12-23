@@ -53,8 +53,8 @@ export class FeedbackUIManager {
     this.feedbackManager.destroyLifeIcon(index);
   }
 
-  showPuzzleScore(score: number) {
-    this.feedbackContext.showPuzzleScore(score);
+  showPuzzleScore(score: number, x?: number, y?: number) {
+    this.feedbackContext.showPuzzleScore(score, x, y);
   }
 
   showWaveComplete(waveNumber: number, bonus: number) {

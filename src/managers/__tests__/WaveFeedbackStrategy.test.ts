@@ -21,7 +21,8 @@ mockScene.add.text.mockReturnValue(mockText);
 // Mock FeedbackManager
 const mockFeedbackManager = {
   scene: mockScene,
-  showFeedback: vi.fn()
+  showFeedback: vi.fn(),
+  showPuzzleScore: vi.fn()
 };
 
 // Mock localStorage

@@ -13,7 +13,7 @@ export class ClassicFeedbackStrategy implements IFeedbackStrategy {
     this.feedbackManager.showDeltaText(delta, x, y);
   }
 
-  showPuzzleScore(score: number): void {
+  showPuzzleScore(score: number, x?: number, y?: number): void {
     // Do nothing - hide puzzle score
   }
 

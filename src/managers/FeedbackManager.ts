@@ -110,13 +110,15 @@ export class FeedbackManager {
     // Note: progressText, reserveShips, and lifeIcons are not destroyed as they persist across puzzles
   }
 
-  showPuzzleScore(score: number) {
-    // Simple implementation - show score text
-    const scoreText = this.scene.add.text(400, 300, `Score: ${score}`, { fontSize: '32px', color: '#ffffff', fontFamily: 'Orbitron' }).setOrigin(0.5);
+  showPuzzleScore(score: number, x: number = 400, y: number = 300) {
+    // Animate score text similar to delta text for correct answers
+    const scoreText = this.scene.add.text(x, y, `+${score}`, { fontSize: '64px', color: '#00ff00', fontFamily: 'Orbitron' }).setOrigin(0.5);
     this.scene.tweens.add({
       targets: scoreText,
+      x: x + 40,
+      y: y - 50,
       alpha: 0,
-      duration: 2000,
+      duration: 1000,
       onComplete: () => scoreText.destroy()
     });
   }

@@ -366,7 +366,7 @@ describe('UIManager', () => {
     it('should delegate showPuzzleScore to feedbackUIManager', () => {
       uiManager.showPuzzleScore(1000);
 
-      expect(uiManager['feedbackUIManager'].showPuzzleScore).toHaveBeenCalledWith(1000);
+      expect(uiManager['feedbackUIManager'].showPuzzleScore).toHaveBeenCalledWith(1000, undefined, undefined);
     });
 
     it('should delegate showWaveComplete to feedbackUIManager', () => {

@@ -11,7 +11,7 @@ export class FeedbackContext {
     this.strategy.showDeltaText(delta, x, y);
   }
 
-  showPuzzleScore(score: number): void {
-    this.strategy.showPuzzleScore(score);
+  showPuzzleScore(score: number, x?: number, y?: number): void {
+    this.strategy.showPuzzleScore(score, x, y);
   }
 }

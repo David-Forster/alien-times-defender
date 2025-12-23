@@ -28,7 +28,7 @@ export class WaveFeedbackStrategy implements IFeedbackStrategy {
     // Do nothing - hide delta text
   }
 
-  showPuzzleScore(score: number): void {
+  showPuzzleScore(score: number, x?: number, y?: number): void {
     this.cumulativeScore += score;
     const displayScore = Math.round(this.cumulativeScore);
     if (!this.scoreText || !this.scoreText.scene) {
@@ -36,6 +36,8 @@ export class WaveFeedbackStrategy implements IFeedbackStrategy {
     } else {
       this.scoreText.setText(displayScore.toString());
     }
+    // Show the individual puzzle score animation
+    this.feedbackManager.showPuzzleScore(score, x, y);
   }
 
   showWaveComplete(waveNumber: number, bonus: number): void {

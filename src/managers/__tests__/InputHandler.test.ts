@@ -43,6 +43,7 @@ vi.mock('../UIManager', () => ({
     this.showWaveComplete = vi.fn();
     this.presentPuzzle = vi.fn();
     this.isActivated = true;
+    this.puzzleShip = { x: 400, y: 300 };
     return this;
   })
 }));

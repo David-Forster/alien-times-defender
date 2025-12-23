@@ -124,7 +124,7 @@ describe('FeedbackContext', () => {
 
       context.showPuzzleScore(score);
 
-      expect(mockStrategy.showPuzzleScore).toHaveBeenCalledWith(score);
+      expect(mockStrategy.showPuzzleScore).toHaveBeenCalledWith(score, undefined, undefined);
       expect(mockStrategy.showPuzzleScore).toHaveBeenCalledTimes(1);
     });
 
@@ -133,7 +133,7 @@ describe('FeedbackContext', () => {
 
       context.showPuzzleScore(score);
 
-      expect(mockStrategy.showPuzzleScore).toHaveBeenCalledWith(score);
+      expect(mockStrategy.showPuzzleScore).toHaveBeenCalledWith(score, undefined, undefined);
     });
 
     it('should delegate to strategy.showPuzzleScore with negative score', () => {
@@ -141,7 +141,7 @@ describe('FeedbackContext', () => {
 
       context.showPuzzleScore(score);
 
-      expect(mockStrategy.showPuzzleScore).toHaveBeenCalledWith(score);
+      expect(mockStrategy.showPuzzleScore).toHaveBeenCalledWith(score, undefined, undefined);
     });
 
     it('should delegate to strategy.showPuzzleScore with large score', () => {
@@ -149,7 +149,7 @@ describe('FeedbackContext', () => {
 
       context.showPuzzleScore(score);
 
-      expect(mockStrategy.showPuzzleScore).toHaveBeenCalledWith(score);
+      expect(mockStrategy.showPuzzleScore).toHaveBeenCalledWith(score, undefined, undefined);
     });
 
     it('should propagate errors from strategy', () => {
@@ -179,7 +179,7 @@ describe('FeedbackContext', () => {
       ctx.showPuzzleScore(150);
 
       expect(classicMock.showDeltaText).toHaveBeenCalledWith(5, 10, 20);
-      expect(classicMock.showPuzzleScore).toHaveBeenCalledWith(150);
+      expect(classicMock.showPuzzleScore).toHaveBeenCalledWith(150, undefined, undefined);
     });
 
     it('should work with WaveFeedbackStrategy-like mock', () => {
@@ -199,7 +199,7 @@ describe('FeedbackContext', () => {
       ctx.showPuzzleScore(200);
 
       expect(waveMock.showDeltaText).toHaveBeenCalledWith(-3, 50, 100);
-      expect(waveMock.showPuzzleScore).toHaveBeenCalledWith(200);
+      expect(waveMock.showPuzzleScore).toHaveBeenCalledWith(200, undefined, undefined);
     });
   });
 });

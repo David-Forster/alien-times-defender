@@ -222,20 +222,22 @@ describe('FeedbackManager', () => {
   });
 
   describe('showPuzzleScore', () => {
-    it('should show puzzle score with fade animation', () => {
+    it('should show puzzle score with animation', () => {
       const score = 100;
 
       feedbackManager.showPuzzleScore(score);
 
-      expect(mockScene.add.text).toHaveBeenCalledWith(400, 300, 'Score: 100', {
-        fontSize: '32px',
-        color: '#ffffff',
+      expect(mockScene.add.text).toHaveBeenCalledWith(400, 300, '+100', {
+        fontSize: '64px',
+        color: '#00ff00',
         fontFamily: 'Orbitron'
       });
       expect(mockScene.tweens.add).toHaveBeenCalledWith({
         targets: expect.any(Object),
+        x: 440,
+        y: 250,
         alpha: 0,
-        duration: 2000,
+        duration: 1000,
         onComplete: expect.any(Function)
       });
     });

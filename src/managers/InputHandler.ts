@@ -160,7 +160,7 @@ export class InputHandler implements IInputHandler {
     );
 
     // Update UI with score
-    this.uiManager.showPuzzleScore(puzzleScore);
+    this.uiManager.showPuzzleScore(puzzleScore, this.uiManager.puzzleShip.x + 130, this.uiManager.puzzleShip.y);
 
     // Increment wave puzzle count
     this.waveManager.incrementPuzzleCount();
