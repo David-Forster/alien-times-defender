@@ -36,6 +36,7 @@ export class MenuUIManager implements IUIManager {
   }
 
   createUI() {
+    this.focusableElements = [];
     // Load and sort players
     this.loadAndSortPlayers();
 

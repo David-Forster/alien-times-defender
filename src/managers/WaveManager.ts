@@ -103,7 +103,6 @@ export class WaveManager implements IWaveManager {
   }
 
   reset(): void {
-    this.currentWaveIndex = 0;
     this.puzzlesCompletedInWave = 0;
   }
 }
