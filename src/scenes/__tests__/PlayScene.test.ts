@@ -316,13 +316,14 @@ describe('PlayScene', () => {
   });
 
   describe('startWarning', () => {
-    it('should call uiManager.startWarning with soundManager', () => {
+    it('should call uiManager.startWarning with soundManager and delay', () => {
       const mockUIManager = { startWarning: vi.fn() };
       scene.uiManager = mockUIManager as any;
+      scene.waveManager = { waveConfig: { timeLimit: 25 } } as any;
 
       scene.startWarning();
 
-      expect(mockUIManager.startWarning).toHaveBeenCalledWith(scene.soundManager);
+      expect(mockUIManager.startWarning).toHaveBeenCalledWith(scene.soundManager, 25000);
     });
   });
 

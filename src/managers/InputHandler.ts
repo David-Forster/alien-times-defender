@@ -69,7 +69,8 @@ export class InputHandler implements IInputHandler {
   }
 
   startTimerAfterActivation() {
-    this.uiManager.startTimer(() => this.onTimeout());
+    const delay = this.waveManager.waveConfig.timeLimit * 1000;
+    this.uiManager.startTimer(() => this.onTimeout(), delay);
   }
 
   handleKey(event: KeyboardEvent) {

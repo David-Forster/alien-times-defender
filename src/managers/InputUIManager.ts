@@ -43,20 +43,20 @@ export class InputUIManager {
     this.inputPanelSprite.setScale(scaleX, 2); // Keep height scaled to exceed font size
   }
 
-  createTimerBar() {
+  createTimerBar(delay: number = TIMER_DELAY_MS) {
     // Create and start timerBar countdown
     this.timerBar = this.scene.add.rectangle(400, TIMER_BAR_Y, TIMER_BAR_WIDTH, TIMER_BAR_HEIGHT, TIMER_BAR_COLOR).setOrigin(0.5);
     this.timerBar.setDepth(1);
     this.scene.tweens.add({
       targets: this.timerBar,
       scaleX: 0,
-      duration: TIMER_DELAY_MS,
+      duration: delay,
       ease: 'Linear',
     });
   }
 
-  startTimer(callback: () => void) {
-    this.timerEvent = this.scene.time.addEvent({ delay: TIMER_DELAY_MS, callback, callbackScope: this.scene });
+  startTimer(callback: () => void, delay: number = TIMER_DELAY_MS) {
+    this.timerEvent = this.scene.time.addEvent({ delay, callback, callbackScope: this.scene });
   }
 
   stopTimer() {
@@ -102,11 +102,11 @@ export class InputUIManager {
     }
   }
 
-  startWarning(soundManager: any) {
+  startWarning(soundManager: any, delay: number = TIMER_DELAY_MS) {
     if (!this.timerEvent) return;
     const remaining = this.timerEvent.getRemaining();
     if (remaining <= 0) return;
-    const warningStart = 3000; // TIMER_DELAY_MS * 0.3
+    const warningStart = delay * 0.3;
     const progress = remaining / warningStart;
     const interval = (0.1 + 0.9 * progress) * 1000;
     soundManager.playWarningBeat(remaining, warningStart, interval);

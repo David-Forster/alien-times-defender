@@ -138,12 +138,18 @@ describe('GameMechanics', () => {
     mockSoundManager = new SoundManager(mockScene);
     mockOnGameOver = vi.fn();
 
+    const mockWaveManager = { waveConfig: { timeLimit: 25 } };
     gameMechanics = new GameMechanics(
       mockScene,
       mockUIManager as any,
       mockSoundManager,
       mockInputHandler as any,
-      mockOnGameOver
+      mockOnGameOver,
+      undefined, // waveConfig
+      undefined, // scoringSystem
+      undefined, // onWaveComplete
+      undefined, // onGameComplete
+      mockWaveManager as any
     );
   });
 
@@ -485,7 +491,7 @@ describe('GameMechanics', () => {
       gameMechanics.update();
 
       expect(mockMissile.destroy).toHaveBeenCalled();
-      expect(mockUIManager.activatePuzzleShip).toHaveBeenCalledWith(mockSoundManager);
+      expect(mockUIManager.activatePuzzleShip).toHaveBeenCalledWith(mockSoundManager, 25000);
       expect(mockInputHandler.startTimerAfterActivation).toHaveBeenCalled();
     });
 

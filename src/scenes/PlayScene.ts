@@ -149,7 +149,8 @@ export default class PlayScene extends Phaser.Scene {
   }
 
   startWarning() {
-    this.uiManager.startWarning(this.soundManager);
+    const currentDelay = this.waveManager.waveConfig.timeLimit * 1000;
+    this.uiManager.startWarning(this.soundManager, currentDelay);
   }
 
   puzzleShipTethered() {
@@ -189,9 +190,10 @@ export default class PlayScene extends Phaser.Scene {
       this.uiManager.drawLightningBolt();
     }
 
+    const currentDelay = this.waveManager.waveConfig.timeLimit * 1000;
     const timeRunningOutThreshold = this.uiManager
       && this.uiManager.timerEvent
-      && this.uiManager.timerEvent.getRemaining() < TIMER_DELAY_MS * 0.3
+      && this.uiManager.timerEvent.getRemaining() < currentDelay * 0.3
       && !this.warningActive;
     if (timeRunningOutThreshold) {
       this.warningActive = true;

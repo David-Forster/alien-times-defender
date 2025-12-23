@@ -19,6 +19,7 @@ export class PuzzleShipManager {
   isActivated: boolean;
   gameMechanics: IGameMechanics | null = null;
   bombDropper: BombDropper | null = null;
+  currentDelay: number = TIMER_DELAY_MS;
 
   constructor(scene: Phaser.Scene) {
     this.scene = scene;
@@ -97,8 +98,8 @@ export class PuzzleShipManager {
   }
 
   updatePuzzleShipPosition(timerEvent: Phaser.Time.TimerEvent) {
-    if (timerEvent.getRemaining() < TIMER_DELAY_MS * 0.5) {
-      const progress = 1 - timerEvent.getRemaining() / TIMER_DELAY_MS;
+    if (timerEvent.getRemaining() < this.currentDelay * 0.5) {
+      const progress = 1 - timerEvent.getRemaining() / this.currentDelay;
       const targetY = PS_START_Y + (GT_Y - PS_START_Y) * (progress - 0.5) * 2;
       if (targetY > PS_START_Y) {
         this.puzzleShip.y = Math.max(PS_START_Y, targetY);
@@ -122,7 +123,7 @@ export class PuzzleShipManager {
       this.puzzleShip.y = baseY;
     } else {
       // Tethered: apply maxAllowedDistance constraint
-      const timeProgress = Math.min(elapsed / (TIMER_DELAY_MS / 1000), 1);
+      const timeProgress = Math.min(elapsed / (this.currentDelay / 1000), 1);
       const maxAllowedDistance = this.initialDistance * (1 - timeProgress);
       const proposedDistance = Phaser.Math.Distance.Between(baseX, baseY, this.gunship.x, this.gunship.y);
 
@@ -142,7 +143,10 @@ export class PuzzleShipManager {
     this.updatePuzzleShipMovement(this.isTethered);
   }
 
-  activatePuzzleShip(soundManager: SoundManager) {
+  activatePuzzleShip(soundManager: SoundManager, delay?: number) {
+    if (delay !== undefined) {
+      this.currentDelay = delay;
+    }
     // Create and activate forceField
     this.forceField = this.scene.add.graphics();
     this.forceField.setDepth(5);

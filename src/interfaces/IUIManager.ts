@@ -21,10 +21,10 @@ export interface IUIManager {
   createReserveShips(count: number): void;
   presentPuzzle(puzzle: string, gameMechanics: IGameMechanics, initialX?: number, initialY?: number, initialScale?: number, initialFontSize?: string): void;
   setInputText(text: string): void;
-  startTimer(callback: () => void): void;
+  startTimer(callback: () => void, delay?: number): void;
   stopTimer(): void;
   updatePuzzleShipPosition(timerEvent: Phaser.Time.TimerEvent): void;
-  activatePuzzleShip(soundManager: SoundManager): void;
+  activatePuzzleShip(soundManager: SoundManager, delay?: number): void;
   isMissileCollidingWithForceField(missileX: number, missileY: number): boolean;
   showFeedback(text: string, color: string, y?: number): void;
   showDeltaText(delta: number, x: number, y: number): void;
@@ -36,7 +36,7 @@ export interface IUIManager {
   updateTimerBarColor(color: string): void;
   drawLightningBolt(): void;
   collapseForceField(): void;
-  startWarning(soundManager: any): void;
+  startWarning(soundManager: any, delay?: number): void;
   showPuzzleScore(score: number): void;
   showWaveComplete(waveNumber: number, bonus: number): void;
   showWaveProgress(progress: WaveProgress): void;

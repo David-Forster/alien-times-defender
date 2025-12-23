@@ -457,7 +457,8 @@ export class GameMechanics implements IGameMechanics {
        this.missiles.getChildren().forEach((missile: any) => {
          if (missile.active && missile.isGunshipMissile && this.uiManager.isMissileCollidingWithForceField(missile.x, missile.y)) {
            missile.destroy();
-           this.uiManager.activatePuzzleShip(this.soundManager);
+           const delay = this.waveManager?.waveConfig.timeLimit * 1000;
+           this.uiManager.activatePuzzleShip(this.soundManager, delay);
            this.inputHandler.startTimerAfterActivation();
          }
        });

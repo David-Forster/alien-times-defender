@@ -73,8 +73,8 @@ export class UIManager implements IUIManager {
     this.inputUIManager.setInputText(text);
   }
 
-  startTimer(callback: () => void) {
-    this.inputUIManager.startTimer(callback);
+  startTimer(callback: () => void, delay?: number) {
+    this.inputUIManager.startTimer(callback, delay);
   }
 
   stopTimer() {
@@ -85,10 +85,10 @@ export class UIManager implements IUIManager {
     this.puzzleShipManager.updatePuzzleShipPosition(timerEvent);
   }
 
-  activatePuzzleShip(soundManager: SoundManager) {
-    this.puzzleShipManager.activatePuzzleShip(soundManager);
+  activatePuzzleShip(soundManager: SoundManager, delay?: number) {
+    this.puzzleShipManager.activatePuzzleShip(soundManager, delay);
     this.inputUIManager.createInputUI();
-    this.inputUIManager.createTimerBar();
+    this.inputUIManager.createTimerBar(delay);
   }
 
   isMissileCollidingWithForceField(missileX: number, missileY: number): boolean {
@@ -139,8 +139,8 @@ export class UIManager implements IUIManager {
     this.puzzleShipManager.collapseForceField();
   }
 
-  startWarning(soundManager: any) {
-    this.inputUIManager.startWarning(soundManager);
+  startWarning(soundManager: any, delay?: number) {
+    this.inputUIManager.startWarning(soundManager, delay);
   }
 
   showPuzzleScore(score: number) {
