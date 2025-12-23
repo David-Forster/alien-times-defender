@@ -101,7 +101,7 @@ export class PhysicsManager implements IPhysicsManager {
         onComplete: () => puzzleShip.destroy()
       });
     } else {
-      this.explosionManager.createExplosion({ x: puzzleShip.x, y: puzzleShip.y, type: this.getExplosionType(timeTaken) });
+      this.explosionManager.createExplosion({ x: puzzleShip.x - 60, y: puzzleShip.y - 70, type: this.getExplosionType(timeTaken) });
       puzzleShip.destroy();
     }
   }

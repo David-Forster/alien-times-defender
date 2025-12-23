@@ -141,7 +141,10 @@ export class InputHandler implements IInputHandler {
     if (isCorrect) {
       this.soundManager.correctAnswerSound.play();
       this.gameMechanics.fireMissile(this.uiManager.puzzleShip, timeTaken);
-      this.gameMechanics.setupCollision(this.uiManager.puzzleShip, delta, () => this.nextPuzzle());
+      this.gameMechanics.setupCollision(this.uiManager.puzzleShip, delta, () => {
+        this.uiManager.showPuzzleScore(puzzleScore, this.uiManager.puzzleShip.x + 130, this.uiManager.puzzleShip.y);
+        this.nextPuzzle();
+      });
     } else {
       this.soundManager.incorrectAnswerSound.play();
       this.gameMechanics.explodeGunship();
@@ -158,9 +161,6 @@ export class InputHandler implements IInputHandler {
       timeTaken,
       waveMultiplier
     );
-
-    // Update UI with score
-    this.uiManager.showPuzzleScore(puzzleScore, this.uiManager.puzzleShip.x + 130, this.uiManager.puzzleShip.y);
 
     // Increment wave puzzle count
     this.waveManager.incrementPuzzleCount();
