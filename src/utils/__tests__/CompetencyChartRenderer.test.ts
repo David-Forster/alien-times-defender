@@ -75,8 +75,16 @@ describe('CompetencyChartRenderer', () => {
     });
 
     it('should handle empty table', () => {
-      const table: Array<{ puzzle: string; rating: number; userRating: number }> = [];
-      const presented: Array<{ puzzle: string; rating: number; userRating: number }> = [];
+      const table: Array<{
+        puzzle: string;
+        rating: number;
+        userRating: number;
+      }> = [];
+      const presented: Array<{
+        puzzle: string;
+        rating: number;
+        userRating: number;
+      }> = [];
       const correctness: boolean[] = [];
 
       renderer.renderChart(mockScene as any, table, presented, correctness);
@@ -105,12 +113,8 @@ describe('CompetencyChartRenderer', () => {
     });
 
     it('should handle presented puzzles with correctness', () => {
-      const table = [
-        { puzzle: '2 x 3', rating: 50, userRating: 20 },
-      ];
-      const presented = [
-        { puzzle: '2 x 3', rating: 50, userRating: 20 },
-      ];
+      const table = [{ puzzle: '2 x 3', rating: 50, userRating: 20 }];
+      const presented = [{ puzzle: '2 x 3', rating: 50, userRating: 20 }];
       const correctness = [true];
 
       renderer.renderChart(mockScene as any, table, presented, correctness);
@@ -120,12 +124,8 @@ describe('CompetencyChartRenderer', () => {
     });
 
     it('should handle incorrect presented puzzles', () => {
-      const table = [
-        { puzzle: '2 x 3', rating: 50, userRating: 20 },
-      ];
-      const presented = [
-        { puzzle: '2 x 3', rating: 50, userRating: 20 },
-      ];
+      const table = [{ puzzle: '2 x 3', rating: 50, userRating: 20 }];
+      const presented = [{ puzzle: '2 x 3', rating: 50, userRating: 20 }];
       const correctness = [false];
 
       renderer.renderChart(mockScene as any, table, presented, correctness);
@@ -203,15 +203,13 @@ describe('CompetencyChartRenderer', () => {
 
       // Check moveTo calls - should include x positions for multipliers
       const moveToCalls = mockGraphics.moveTo.mock.calls;
-      const xPositions = moveToCalls.map(call => call[0]);
+      const xPositions = moveToCalls.map((call) => call[0]);
       expect(xPositions).toContain(50); // first multiplier x
       expect(xPositions).toContain(750); // second multiplier x
     });
 
     it('should draw dashed vertical lines for multiplier groups', () => {
-      const table = [
-        { puzzle: '2 x 3', rating: 50, userRating: 20 },
-      ];
+      const table = [{ puzzle: '2 x 3', rating: 50, userRating: 20 }];
       const presented = [];
       const correctness: boolean[] = [];
 
@@ -239,23 +237,19 @@ describe('CompetencyChartRenderer', () => {
       expect(mockAdd.text).toHaveBeenCalledWith(expect.any(Number), 360, '2x', {
         fontSize: '16px',
         color: '#ffffff',
-        fontFamily: 'Orbitron'
+        fontFamily: 'Orbitron',
       });
       expect(mockAdd.text).toHaveBeenCalledWith(expect.any(Number), 360, '3x', {
         fontSize: '16px',
         color: '#ffffff',
-        fontFamily: 'Orbitron'
+        fontFamily: 'Orbitron',
       });
       expect(mockText.setOrigin).toHaveBeenCalledWith(0.5);
     });
 
     it('should handle presented puzzle not in table', () => {
-      const table = [
-        { puzzle: '2 x 3', rating: 50, userRating: 20 },
-      ];
-      const presented = [
-        { puzzle: '3 x 4', rating: 60, userRating: 30 },
-      ];
+      const table = [{ puzzle: '2 x 3', rating: 50, userRating: 20 }];
+      const presented = [{ puzzle: '3 x 4', rating: 60, userRating: 30 }];
       const correctness = [true];
 
       renderer.renderChart(mockScene as any, table, presented, correctness);
@@ -265,12 +259,8 @@ describe('CompetencyChartRenderer', () => {
     });
 
     it('should handle mismatched correctness array length', () => {
-      const table = [
-        { puzzle: '2 x 3', rating: 50, userRating: 20 },
-      ];
-      const presented = [
-        { puzzle: '2 x 3', rating: 50, userRating: 20 },
-      ];
+      const table = [{ puzzle: '2 x 3', rating: 50, userRating: 20 }];
+      const presented = [{ puzzle: '2 x 3', rating: 50, userRating: 20 }];
       const correctness = [true, false]; // Extra element
 
       expect(() => {

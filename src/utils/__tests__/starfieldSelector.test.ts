@@ -52,7 +52,7 @@ describe('starfieldSelector', () => {
       'assets/starfields/Starfield 4 - 1024x1024.png',
       'assets/starfields/Starfield 5 - 1024x1024.png',
       'assets/starfields/Starfield 7 - 1024x1024.png',
-      'assets/starfields/Starfield 8 - 1024x1024.png'
+      'assets/starfields/Starfield 8 - 1024x1024.png',
     ];
 
     beforeEach(() => {
@@ -81,7 +81,10 @@ describe('starfieldSelector', () => {
       const result = getRandomStarfieldPath();
 
       expect(result).toBe(expectedPaths[0]);
-      expect(Phaser.Math.RND.between).toHaveBeenCalledWith(0, expectedPaths.length - 1);
+      expect(Phaser.Math.RND.between).toHaveBeenCalledWith(
+        0,
+        expectedPaths.length - 1,
+      );
     });
 
     it('should return the last path when random index is 30', () => {
@@ -90,7 +93,10 @@ describe('starfieldSelector', () => {
       const result = getRandomStarfieldPath();
 
       expect(result).toBe(expectedPaths[30]);
-      expect(Phaser.Math.RND.between).toHaveBeenCalledWith(0, expectedPaths.length - 1);
+      expect(Phaser.Math.RND.between).toHaveBeenCalledWith(
+        0,
+        expectedPaths.length - 1,
+      );
     });
 
     it('should return a middle path when random index is 15', () => {
@@ -99,7 +105,10 @@ describe('starfieldSelector', () => {
       const result = getRandomStarfieldPath();
 
       expect(result).toBe(expectedPaths[15]);
-      expect(Phaser.Math.RND.between).toHaveBeenCalledWith(0, expectedPaths.length - 1);
+      expect(Phaser.Math.RND.between).toHaveBeenCalledWith(
+        0,
+        expectedPaths.length - 1,
+      );
     });
 
     it('should return a valid path from the expected paths array', () => {

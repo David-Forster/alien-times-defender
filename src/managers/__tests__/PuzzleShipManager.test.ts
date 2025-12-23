@@ -1,21 +1,27 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { PuzzleShipManager } from '../PuzzleShipManager';
 import { SoundManager } from '../SoundManager';
-import { SCREEN_CENTER_X, PS_START_Y, GT_X, GT_Y, TIMER_DELAY_MS } from '../../constants/game';
+import {
+  SCREEN_CENTER_X,
+  PS_START_Y,
+  GT_X,
+  GT_Y,
+  TIMER_DELAY_MS,
+} from '../../constants/game';
 import Phaser from 'phaser';
 
 // Mock dependencies
 vi.mock('../SoundManager', () => ({
   SoundManager: class {
     tetheredSound = { play: vi.fn(), stop: vi.fn() };
-  }
+  },
 }));
 
 vi.mock('../BombDropper', () => ({
   BombDropper: class {
     start = vi.fn();
     stop = vi.fn();
-  }
+  },
 }));
 
 // Mock Phaser
@@ -26,34 +32,34 @@ vi.mock('phaser', () => ({
       Container: vi.fn(),
       Graphics: vi.fn(),
       Sprite: vi.fn(),
-      Text: vi.fn()
+      Text: vi.fn(),
     },
     Tweens: {
-      Tween: vi.fn()
+      Tween: vi.fn(),
     },
     Time: {
-      TimerEvent: vi.fn()
+      TimerEvent: vi.fn(),
     },
     Physics: {
       Arcade: {
-        Body: vi.fn()
-      }
+        Body: vi.fn(),
+      },
     },
     Math: {
       Distance: {
-        Between: vi.fn(() => 50) // Default to 50 for collision tests
+        Between: vi.fn(() => 50), // Default to 50 for collision tests
       },
       Angle: {
-        Between: vi.fn(() => Math.PI / 4)
+        Between: vi.fn(() => Math.PI / 4),
       },
-      Between: vi.fn((min, max) => Math.floor((min + max) / 2))
-    }
-  }
+      Between: vi.fn((min, max) => Math.floor((min + max) / 2)),
+    },
+  },
 }));
 
 // Mock IGameMechanics
 const mockGameMechanics = {
-  launchBomb: vi.fn()
+  launchBomb: vi.fn(),
 };
 
 describe('PuzzleShipManager', () => {
@@ -72,7 +78,7 @@ describe('PuzzleShipManager', () => {
           setDepth: vi.fn(),
           destroy: vi.fn(),
           x: 400,
-          y: 100
+          y: 100,
         })),
         sprite: vi.fn(() => ({
           setScale: vi.fn(),
@@ -83,14 +89,14 @@ describe('PuzzleShipManager', () => {
           displayHeight: 50,
           body: {
             setImmovable: vi.fn(),
-            setSize: vi.fn()
-          }
+            setSize: vi.fn(),
+          },
         })),
         text: vi.fn(() => {
           const textObj = {
             setOrigin: vi.fn().mockReturnThis(),
             setVisible: vi.fn(),
-            destroy: vi.fn()
+            destroy: vi.fn(),
           };
           return textObj;
         }),
@@ -107,35 +113,35 @@ describe('PuzzleShipManager', () => {
           destroy: vi.fn(),
           alpha: 1,
           scaleX: 1,
-          scaleY: 1
+          scaleY: 1,
         })),
         tweens: {
           add: vi.fn(() => ({
-            stop: vi.fn()
-          }))
-        }
+            stop: vi.fn(),
+          })),
+        },
       },
       tweens: {
         add: vi.fn(() => ({
-          stop: vi.fn()
-        }))
+          stop: vi.fn(),
+        })),
       },
       physics: {
         world: {
-          enable: vi.fn()
-        }
+          enable: vi.fn(),
+        },
       },
       time: {
-        delayedCall: vi.fn()
+        delayedCall: vi.fn(),
       },
       events: {
         on: vi.fn(),
-        off: vi.fn()
+        off: vi.fn(),
       },
       anims: {
         create: vi.fn(),
-        generateFrameNumbers: vi.fn(() => [])
-      }
+        generateFrameNumbers: vi.fn(() => []),
+      },
     };
 
     mockSoundManager = new SoundManager(mockScene);
@@ -165,13 +171,13 @@ describe('PuzzleShipManager', () => {
         key: 'explode',
         frames: [],
         frameRate: 20,
-        repeat: 0
+        repeat: 0,
       });
       expect(mockScene.anims.create).toHaveBeenCalledWith({
         key: 'thrust',
         frames: [],
         frameRate: 20,
-        repeat: -1
+        repeat: -1,
       });
     });
   });
@@ -182,9 +188,15 @@ describe('PuzzleShipManager', () => {
 
       expect(mockScene.add.sprite).toHaveBeenCalledWith(GT_X, GT_Y, 'ship');
       expect(puzzleShipManager.gunship.setScale).toHaveBeenCalledWith(2);
-      expect(mockScene.physics.world.enable).toHaveBeenCalledWith(puzzleShipManager.gunship);
-      expect((puzzleShipManager.gunship.body as any).setImmovable).toHaveBeenCalledWith(true);
-      expect((puzzleShipManager.gunship.body as any).setSize).toHaveBeenCalledWith(100, 50);
+      expect(mockScene.physics.world.enable).toHaveBeenCalledWith(
+        puzzleShipManager.gunship,
+      );
+      expect(
+        (puzzleShipManager.gunship.body as any).setImmovable,
+      ).toHaveBeenCalledWith(true);
+      expect(
+        (puzzleShipManager.gunship.body as any).setSize,
+      ).toHaveBeenCalledWith(100, 50);
       expect(puzzleShipManager.gunship.play).toHaveBeenCalledWith('thrust');
     });
   });
@@ -199,7 +211,12 @@ describe('PuzzleShipManager', () => {
       const initialX = 400;
       const initialY = 100;
 
-      puzzleShipManager.presentPuzzle(puzzle, mockGameMechanics as any, initialX, initialY);
+      puzzleShipManager.presentPuzzle(
+        puzzle,
+        mockGameMechanics as any,
+        initialX,
+        initialY,
+      );
 
       expect(puzzleShipManager.gunship.setVisible).toHaveBeenCalledWith(true);
       expect(mockScene.add.container).toHaveBeenCalledWith(initialX, initialY);
@@ -207,7 +224,7 @@ describe('PuzzleShipManager', () => {
       expect(mockScene.add.text).toHaveBeenCalledWith(0, -60, puzzle, {
         fontSize: '48px',
         color: '#ffffff',
-        fontFamily: 'Orbitron'
+        fontFamily: 'Orbitron',
       });
       expect(mockScene.tweens.add).toHaveBeenCalledTimes(2);
     });
@@ -231,14 +248,14 @@ describe('PuzzleShipManager', () => {
     beforeEach(() => {
       puzzleShipManager.puzzleShip = {
         x: 400,
-        y: 100
+        y: 100,
       } as any;
     });
 
     it('should update position when timer is below half delay', () => {
       const mockTimerEvent = {
         getRemaining: vi.fn(() => 4000),
-        getOverallProgress: vi.fn(() => 0.6)
+        getOverallProgress: vi.fn(() => 0.6),
       };
 
       puzzleShipManager.currentDelay = 10000;
@@ -249,7 +266,7 @@ describe('PuzzleShipManager', () => {
 
     it('should not update position when timer is above half delay', () => {
       const mockTimerEvent = {
-        getRemaining: vi.fn(() => 6000)
+        getRemaining: vi.fn(() => 6000),
       };
 
       puzzleShipManager.currentDelay = 10000;
@@ -264,11 +281,11 @@ describe('PuzzleShipManager', () => {
     beforeEach(() => {
       puzzleShipManager.puzzleShip = {
         x: 400,
-        y: PS_START_Y
+        y: PS_START_Y,
       } as any;
       puzzleShipManager.gunship = {
         x: GT_X,
-        y: GT_Y
+        y: GT_Y,
       } as any;
       puzzleShipManager.movementStartTime = Date.now() - 1000; // 1 second ago
       puzzleShipManager.initialDistance = 100;
@@ -296,10 +313,10 @@ describe('PuzzleShipManager', () => {
       puzzleShipManager.puzzleShip = {
         add: vi.fn(),
         x: 400,
-        y: 200
+        y: 200,
       } as any;
       puzzleShipManager.puzzleText = {
-        setVisible: vi.fn()
+        setVisible: vi.fn(),
       } as any;
     });
 
@@ -308,9 +325,15 @@ describe('PuzzleShipManager', () => {
 
       expect(puzzleShipManager.forceField).toBeDefined();
       expect(puzzleShipManager.lightningBolt).toBeDefined();
-      expect(puzzleShipManager.puzzleShip.add).toHaveBeenCalledWith(puzzleShipManager.forceField);
-      expect(puzzleShipManager.puzzleShip.add).toHaveBeenCalledWith(puzzleShipManager.puzzleText);
-      expect(puzzleShipManager.puzzleText.setVisible).toHaveBeenCalledWith(true);
+      expect(puzzleShipManager.puzzleShip.add).toHaveBeenCalledWith(
+        puzzleShipManager.forceField,
+      );
+      expect(puzzleShipManager.puzzleShip.add).toHaveBeenCalledWith(
+        puzzleShipManager.puzzleText,
+      );
+      expect(puzzleShipManager.puzzleText.setVisible).toHaveBeenCalledWith(
+        true,
+      );
       expect(puzzleShipManager.isTethered).toBe(true);
       expect(puzzleShipManager.isActivated).toBe(true);
       expect(mockSoundManager.tetheredSound.play).toHaveBeenCalled();
@@ -318,7 +341,7 @@ describe('PuzzleShipManager', () => {
 
     it('should stop bomb dropping when activated', () => {
       const mockBombDropper = {
-        stop: vi.fn()
+        stop: vi.fn(),
       };
       puzzleShipManager.bombDropper = mockBombDropper as any;
 
@@ -341,12 +364,15 @@ describe('PuzzleShipManager', () => {
     beforeEach(() => {
       puzzleShipManager.puzzleShip = {
         x: 400,
-        y: 200
+        y: 200,
       } as any;
     });
 
     it('should return true when missile is within force field radius', () => {
-      const result = puzzleShipManager.isMissileCollidingWithForceField(420, 220);
+      const result = puzzleShipManager.isMissileCollidingWithForceField(
+        420,
+        220,
+      );
 
       expect(result).toBe(true);
     });
@@ -354,7 +380,10 @@ describe('PuzzleShipManager', () => {
     it('should return false when no puzzle ship exists', () => {
       puzzleShipManager.puzzleShip = undefined as any;
 
-      const result = puzzleShipManager.isMissileCollidingWithForceField(400, 200);
+      const result = puzzleShipManager.isMissileCollidingWithForceField(
+        400,
+        200,
+      );
 
       expect(result).toBe(false);
     });
@@ -363,13 +392,17 @@ describe('PuzzleShipManager', () => {
   describe('stopPuzzleShipTween', () => {
     it('should stop active tween and remove event listener', () => {
       puzzleShipManager.psTween = {
-        stop: vi.fn()
+        stop: vi.fn(),
       } as any;
 
       puzzleShipManager.stopPuzzleShipTween();
 
       expect(puzzleShipManager.psTween.stop).toHaveBeenCalled();
-      expect(mockScene.events.off).toHaveBeenCalledWith('update', expect.any(Function), puzzleShipManager);
+      expect(mockScene.events.off).toHaveBeenCalledWith(
+        'update',
+        expect.any(Function),
+        puzzleShipManager,
+      );
     });
   });
 
@@ -380,7 +413,10 @@ describe('PuzzleShipManager', () => {
       puzzleShipManager.swoopPuzzleShip(onComplete);
 
       expect(puzzleShipManager.isSwooping).toBe(true);
-      expect(mockScene.time.delayedCall).toHaveBeenCalledWith(5000, expect.any(Function));
+      expect(mockScene.time.delayedCall).toHaveBeenCalledWith(
+        5000,
+        expect.any(Function),
+      );
     });
 
     it('should call onComplete if swooping times out', () => {
@@ -402,7 +438,7 @@ describe('PuzzleShipManager', () => {
       puzzleShipManager.forceField = {
         clear: vi.fn(),
         lineStyle: vi.fn(),
-        strokeCircle: vi.fn()
+        strokeCircle: vi.fn(),
       } as any;
     });
 
@@ -412,8 +448,16 @@ describe('PuzzleShipManager', () => {
       puzzleShipManager.drawForceField(color);
 
       expect(puzzleShipManager.forceField.clear).toHaveBeenCalled();
-      expect(puzzleShipManager.forceField.lineStyle).toHaveBeenCalledWith(3, color, 0.8);
-      expect(puzzleShipManager.forceField.strokeCircle).toHaveBeenCalledWith(0, -15, 80);
+      expect(puzzleShipManager.forceField.lineStyle).toHaveBeenCalledWith(
+        3,
+        color,
+        0.8,
+      );
+      expect(puzzleShipManager.forceField.strokeCircle).toHaveBeenCalledWith(
+        0,
+        -15,
+        80,
+      );
     });
 
     it('should do nothing when force field does not exist', () => {
@@ -431,15 +475,15 @@ describe('PuzzleShipManager', () => {
         beginPath: vi.fn(),
         moveTo: vi.fn(),
         lineTo: vi.fn(),
-        strokePath: vi.fn()
+        strokePath: vi.fn(),
       } as any;
       puzzleShipManager.gunship = {
         x: GT_X,
-        y: GT_Y
+        y: GT_Y,
       } as any;
       puzzleShipManager.puzzleShip = {
         x: 400,
-        y: 200
+        y: 200,
       } as any;
     });
 
@@ -447,7 +491,11 @@ describe('PuzzleShipManager', () => {
       puzzleShipManager.drawLightningBolt();
 
       expect(puzzleShipManager.lightningBolt.clear).toHaveBeenCalled();
-      expect(puzzleShipManager.lightningBolt.lineStyle).toHaveBeenCalledWith(2, 0xffffff, 1);
+      expect(puzzleShipManager.lightningBolt.lineStyle).toHaveBeenCalledWith(
+        2,
+        0xffffff,
+        1,
+      );
       expect(puzzleShipManager.lightningBolt.beginPath).toHaveBeenCalled();
       expect(puzzleShipManager.lightningBolt.strokePath).toHaveBeenCalled();
     });
@@ -465,10 +513,10 @@ describe('PuzzleShipManager', () => {
     beforeEach(() => {
       puzzleShipManager.forceField = {
         setVisible: vi.fn(),
-        destroy: vi.fn()
+        destroy: vi.fn(),
       } as any;
       mockLightningBolt = {
-        destroy: vi.fn()
+        destroy: vi.fn(),
       };
       puzzleShipManager.lightningBolt = mockLightningBolt;
     });
@@ -483,7 +531,7 @@ describe('PuzzleShipManager', () => {
         alpha: 0,
         duration: 500,
         ease: 'Power2',
-        onComplete: expect.any(Function)
+        onComplete: expect.any(Function),
       });
       expect(mockLightningBolt.destroy).toHaveBeenCalled();
       expect(puzzleShipManager.lightningBolt).toBeNull();
@@ -496,19 +544,19 @@ describe('PuzzleShipManager', () => {
 
     beforeEach(() => {
       puzzleShipManager.puzzleText = {
-        destroy: vi.fn()
+        destroy: vi.fn(),
       } as any;
       puzzleShipManager.puzzleShip = {
-        destroy: vi.fn()
+        destroy: vi.fn(),
       } as any;
       puzzleShipManager.forceField = {
-        destroy: vi.fn()
+        destroy: vi.fn(),
       } as any;
       puzzleShipManager.lightningBolt = {
-        destroy: vi.fn()
+        destroy: vi.fn(),
       } as any;
       mockBombDropper = {
-        stop: vi.fn()
+        stop: vi.fn(),
       };
       puzzleShipManager.bombDropper = mockBombDropper;
     });
@@ -523,7 +571,11 @@ describe('PuzzleShipManager', () => {
       expect(mockBombDropper.stop).toHaveBeenCalled();
       expect(puzzleShipManager.bombDropper).toBeNull();
       expect(puzzleShipManager.isSwooping).toBe(false);
-      expect(mockScene.events.off).toHaveBeenCalledWith('update', expect.any(Function), puzzleShipManager);
+      expect(mockScene.events.off).toHaveBeenCalledWith(
+        'update',
+        expect.any(Function),
+        puzzleShipManager,
+      );
       expect(mockSoundManager.tetheredSound.stop).toHaveBeenCalled();
     });
   });

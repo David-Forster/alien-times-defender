@@ -11,15 +11,15 @@ import { testMode } from '../../utils/testMode';
 
 // Mock all dependencies
 vi.mock('../../managers/PuzzleManager', () => ({
-  PuzzleManager: vi.fn().mockImplementation(function(this: any) {
+  PuzzleManager: vi.fn().mockImplementation(function (this: any) {
     this.loadData = vi.fn();
     this.getTimeTakenColor = vi.fn().mockReturnValue('green');
     return this;
-  })
+  }),
 }));
 
 vi.mock('../../managers/UIManager', () => ({
-  UIManager: vi.fn().mockImplementation(function(this: any) {
+  UIManager: vi.fn().mockImplementation(function (this: any) {
     const getRemainingMock = vi.fn().mockReturnValue(1000);
     this.createAnimations = vi.fn();
     this.createGunship = vi.fn();
@@ -29,57 +29,57 @@ vi.mock('../../managers/UIManager', () => ({
     this.startWarning = vi.fn();
     this.updateTimerBarColor = vi.fn();
     this.timerEvent = {
-      getRemaining: getRemainingMock
+      getRemaining: getRemainingMock,
     };
     this.lightningBolt = null;
     this.drawLightningBolt = vi.fn();
     this._getRemainingMock = getRemainingMock; // Store reference for tests
     return this;
-  })
+  }),
 }));
 
 vi.mock('../../managers/GameMechanics', () => ({
-  GameMechanics: vi.fn().mockImplementation(function(this: any) {
+  GameMechanics: vi.fn().mockImplementation(function (this: any) {
     this.createMissiles = vi.fn();
     this.createBombs = vi.fn();
     this.setupBombGunshipCollision = vi.fn();
     this.update = vi.fn();
     this.inputHandler = null;
     return this;
-  })
+  }),
 }));
 
 vi.mock('../../managers/InputHandler', () => ({
-  InputHandler: vi.fn().mockImplementation(function(this: any) {
+  InputHandler: vi.fn().mockImplementation(function (this: any) {
     this.presentPuzzle = vi.fn();
     this.update = vi.fn();
     this.startTime = Date.now();
     return this;
-  })
+  }),
 }));
 
 vi.mock('../../managers/SoundManager', () => ({
-  SoundManager: vi.fn().mockImplementation(function(this: any) {
+  SoundManager: vi.fn().mockImplementation(function (this: any) {
     this.preload = vi.fn();
     this.create = vi.fn();
     return this;
-  })
+  }),
 }));
 
 vi.mock('../../utils/player', () => ({
-  getActivePlayer: vi.fn()
+  getActivePlayer: vi.fn(),
 }));
 
 vi.mock('../../utils/starfieldSelector', () => ({
-  getRandomStarfieldPath: vi.fn()
+  getRandomStarfieldPath: vi.fn(),
 }));
 
 vi.mock('../../utils/testMode', () => ({
   testMode: {
     isTestMode: vi.fn().mockReturnValue(true),
     exposeGameState: vi.fn(),
-    addTestFunctions: vi.fn()
-  }
+    addTestFunctions: vi.fn(),
+  },
 }));
 
 // Mock localStorage
@@ -87,29 +87,29 @@ const localStorageMock = {
   getItem: vi.fn(),
   setItem: vi.fn(),
   removeItem: vi.fn(),
-  clear: vi.fn()
+  clear: vi.fn(),
 };
 
 Object.defineProperty(window, 'localStorage', {
-  value: localStorageMock
+  value: localStorageMock,
 });
 
 // Mock Phaser components
 const mockLoad = {
   spritesheet: vi.fn(),
-  image: vi.fn()
+  image: vi.fn(),
 };
 
 const mockAdd = {
   blitter: vi.fn(() => ({
     create: vi.fn(),
-    y: 0
+    y: 0,
   })),
   text: vi.fn(() => ({
     setOrigin: vi.fn().mockReturnThis(),
-    destroy: vi.fn()
+    destroy: vi.fn(),
   })),
-  tweens: vi.fn()
+  tweens: vi.fn(),
 };
 
 const mockScene = {
@@ -117,25 +117,25 @@ const mockScene = {
   key: undefined as string | undefined,
   add: mockAdd,
   tweens: {
-    add: vi.fn()
-  }
+    add: vi.fn(),
+  },
 };
 
 const mockInput = {
   keyboard: {
     emit: vi.fn(),
-    on: vi.fn()
-  }
+    on: vi.fn(),
+  },
 };
 
 const mockTextures = {
   get: vi.fn(() => ({
-    getSourceImage: vi.fn(() => ({ height: 1024 }))
-  }))
+    getSourceImage: vi.fn(() => ({ height: 1024 })),
+  })),
 };
 
 const mockTime = {
-  now: 0
+  now: 0,
 };
 
 vi.mock('phaser', () => ({
@@ -152,8 +152,8 @@ vi.mock('phaser', () => ({
       constructor(key?: string) {
         this.scene.key = key || 'MockScene';
       }
-    }
-  }
+    },
+  },
 }));
 
 describe('PlayScene', () => {
@@ -179,24 +179,51 @@ describe('PlayScene', () => {
     it('should load all required assets', () => {
       scene.preload();
 
-      expect(mockLoad.spritesheet).toHaveBeenCalledWith('explosion', '/assets/explosion.png', {
-        frameWidth: 64,
-        frameHeight: 64,
-        endFrame: 23
-      });
-      expect(mockLoad.spritesheet).toHaveBeenCalledWith('enemy', '/assets/bsquadron-enemies.png', {
-        frameWidth: 192,
-        frameHeight: 160
-      });
-      expect(mockLoad.spritesheet).toHaveBeenCalledWith('ship', '/assets/ship.png', {
-        frameWidth: 16,
-        frameHeight: 24
-      });
-      expect(mockLoad.image).toHaveBeenCalledWith('bullet', '/assets/bullet7.png');
-      expect(mockLoad.image).toHaveBeenCalledWith('bullet6', '/assets/bullet6.png');
-      expect(mockLoad.image).toHaveBeenCalledWith('starfield', '/starfields/Starfield1.png');
-      expect(mockLoad.image).toHaveBeenCalledWith('button_panel', '/assets/blue_panel.svg');
-      expect(mockLoad.image).toHaveBeenCalledWith('feedback_panel', '/assets/red_panel.svg');
+      expect(mockLoad.spritesheet).toHaveBeenCalledWith(
+        'explosion',
+        '/assets/explosion.png',
+        {
+          frameWidth: 64,
+          frameHeight: 64,
+          endFrame: 23,
+        },
+      );
+      expect(mockLoad.spritesheet).toHaveBeenCalledWith(
+        'enemy',
+        '/assets/bsquadron-enemies.png',
+        {
+          frameWidth: 192,
+          frameHeight: 160,
+        },
+      );
+      expect(mockLoad.spritesheet).toHaveBeenCalledWith(
+        'ship',
+        '/assets/ship.png',
+        {
+          frameWidth: 16,
+          frameHeight: 24,
+        },
+      );
+      expect(mockLoad.image).toHaveBeenCalledWith(
+        'bullet',
+        '/assets/bullet7.png',
+      );
+      expect(mockLoad.image).toHaveBeenCalledWith(
+        'bullet6',
+        '/assets/bullet6.png',
+      );
+      expect(mockLoad.image).toHaveBeenCalledWith(
+        'starfield',
+        '/starfields/Starfield1.png',
+      );
+      expect(mockLoad.image).toHaveBeenCalledWith(
+        'button_panel',
+        '/assets/blue_panel.svg',
+      );
+      expect(mockLoad.image).toHaveBeenCalledWith(
+        'feedback_panel',
+        '/assets/red_panel.svg',
+      );
     });
 
     it('should create and preload SoundManager', () => {
@@ -287,7 +314,7 @@ describe('PlayScene', () => {
         highScoreManager: scene.highScoreManager,
         waveManager: scene.waveManager,
         scoringManager: scene.scoringManager,
-        scene: scene
+        scene: scene,
       });
     });
 
@@ -297,7 +324,7 @@ describe('PlayScene', () => {
       expect(mockTestMode.addTestFunctions).toHaveBeenCalledWith({
         resetGame: expect.any(Function),
         simulateKey: expect.any(Function),
-        fastForwardTimers: expect.any(Function)
+        fastForwardTimers: expect.any(Function),
       });
     });
 
@@ -324,7 +351,10 @@ describe('PlayScene', () => {
 
       scene.startWarning();
 
-      expect(mockUIManager.startWarning).toHaveBeenCalledWith(scene.soundManager, 25000);
+      expect(mockUIManager.startWarning).toHaveBeenCalledWith(
+        scene.soundManager,
+        25000,
+      );
     });
   });
 
@@ -332,8 +362,8 @@ describe('PlayScene', () => {
     it('should return true when timer is active and has remaining time', () => {
       const mockUIManager = {
         timerEvent: {
-          getRemaining: vi.fn().mockReturnValue(1000)
-        }
+          getRemaining: vi.fn().mockReturnValue(1000),
+        },
       };
       scene.uiManager = mockUIManager as any;
 
@@ -363,8 +393,8 @@ describe('PlayScene', () => {
     it('should return false when timer has no remaining time', () => {
       const mockUIManager = {
         timerEvent: {
-          getRemaining: vi.fn().mockReturnValue(0)
-        }
+          getRemaining: vi.fn().mockReturnValue(0),
+        },
       };
       scene.uiManager = mockUIManager as any;
 
@@ -376,7 +406,9 @@ describe('PlayScene', () => {
 
   describe('updateTetheredUi', () => {
     it('should update timer bar color based on elapsed time', () => {
-      const mockPuzzleManager = { getTimeTakenColor: vi.fn().mockReturnValue('green') };
+      const mockPuzzleManager = {
+        getTimeTakenColor: vi.fn().mockReturnValue('green'),
+      };
       const mockUIManager = { updateTimerBarColor: vi.fn() };
       const mockInputHandler = { startTime: Date.now() - 2000 }; // 2 seconds ago
 
@@ -395,30 +427,35 @@ describe('PlayScene', () => {
     it('should create and display wave entry text with correct styling', () => {
       // Mock waveManager with wave config
       scene.waveManager = {
-        waveConfig: { name: 'Wave 2: Building Momentum' }
+        waveConfig: { name: 'Wave 2: Building Momentum' },
       } as any;
 
       scene.showWaveEntryOverlay(2);
 
-      expect(mockAdd.text).toHaveBeenCalledWith(400, 300, 'Wave 2: Building Momentum', {
-        fontSize: '48px',
-        color: '#ffffff',
-        stroke: '#000000',
-        strokeThickness: 4,
-      });
+      expect(mockAdd.text).toHaveBeenCalledWith(
+        400,
+        300,
+        'Wave 2: Building Momentum',
+        {
+          fontSize: '48px',
+          color: '#ffffff',
+          stroke: '#000000',
+          strokeThickness: 4,
+        },
+      );
     });
 
     it('should fade out the overlay text over 2.5 seconds', () => {
       const mockText = {
         setOrigin: vi.fn().mockReturnThis(),
         destroy: vi.fn(),
-        alpha: 1
+        alpha: 1,
       };
       mockAdd.text.mockReturnValue(mockText);
 
       // Mock waveManager with wave config
       scene.waveManager = {
-        waveConfig: { name: 'Wave 1: Getting Started' }
+        waveConfig: { name: 'Wave 1: Getting Started' },
       } as any;
 
       scene.showWaveEntryOverlay(1);
@@ -428,20 +465,20 @@ describe('PlayScene', () => {
         alpha: 0,
         duration: 2500,
         ease: 'Power2',
-        onComplete: expect.any(Function)
+        onComplete: expect.any(Function),
       });
     });
 
     it('should destroy the text when fade completes', () => {
       const mockText = {
         setOrigin: vi.fn().mockReturnThis(),
-        destroy: vi.fn()
+        destroy: vi.fn(),
       };
       mockAdd.text.mockReturnValue(mockText);
 
       // Mock waveManager with wave config
       scene.waveManager = {
-        waveConfig: { name: 'Wave 3: Rising Challenge' }
+        waveConfig: { name: 'Wave 3: Rising Challenge' },
       } as any;
 
       scene.showWaveEntryOverlay(3);

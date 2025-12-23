@@ -11,25 +11,25 @@ const mockScene = {
       setOrigin: vi.fn().mockReturnThis(),
       setInteractive: vi.fn().mockReturnThis(),
       on: vi.fn().mockReturnThis(),
-      setStyle: vi.fn().mockReturnThis()
+      setStyle: vi.fn().mockReturnThis(),
     })),
     rectangle: vi.fn().mockReturnValue({
       setInteractive: vi.fn().mockReturnThis(),
       on: vi.fn().mockReturnThis(),
-      setFillStyle: vi.fn().mockReturnThis()
+      setFillStyle: vi.fn().mockReturnThis(),
     }),
     container: vi.fn().mockReturnValue({
       setDepth: vi.fn().mockReturnThis(),
       add: vi.fn().mockReturnThis(),
-      removeAll: vi.fn().mockReturnThis()
-    })
-  }
+      removeAll: vi.fn().mockReturnThis(),
+    }),
+  },
 };
 
 vi.mock('phaser', () => ({
   default: {
-    Scene: class MockScene {}
-  }
+    Scene: class MockScene {},
+  },
 }));
 
 // Mock player utilities
@@ -37,12 +37,12 @@ vi.mock('../../utils/player', () => ({
   getActivePlayer: vi.fn(),
   getPlayerList: vi.fn(),
   addPlayer: vi.fn(),
-  setActivePlayer: vi.fn()
+  setActivePlayer: vi.fn(),
 }));
 
 // Mock mastery calculation
 vi.mock('../../utils/mastery', () => ({
-  calculateMastery: vi.fn()
+  calculateMastery: vi.fn(),
 }));
 
 // Mock localStorage
@@ -50,10 +50,10 @@ const localStorageMock = {
   getItem: vi.fn(),
   setItem: vi.fn(),
   removeItem: vi.fn(),
-  clear: vi.fn()
+  clear: vi.fn(),
 };
 Object.defineProperty(window, 'localStorage', {
-  value: localStorageMock
+  value: localStorageMock,
 });
 
 describe('MenuUIManager', () => {
@@ -71,13 +71,15 @@ describe('MenuUIManager', () => {
       avgResponseTime: 5.0,
       recentAccuracy: 0.8,
       puzzlesAtMastery: 10,
-      totalPuzzles: 20
+      totalPuzzles: 20,
     });
 
     // Mock localStorage data
     localStorageMock.getItem.mockImplementation((key: string) => {
       if (key === 'player_TestPlayer_competencyTable') {
-        return JSON.stringify([{ puzzle: '2 x 2', rating: 50, userRating: 50 }]);
+        return JSON.stringify([
+          { puzzle: '2 x 2', rating: 50, userRating: 50 },
+        ]);
       }
       if (key === 'player_TestPlayer_answerHistory') {
         return JSON.stringify([]);
@@ -93,7 +95,7 @@ describe('MenuUIManager', () => {
       onStartGame: vi.fn(),
       onAddPlayer: vi.fn(),
       onShowAbout: vi.fn(),
-      onShowManage: vi.fn()
+      onShowManage: vi.fn(),
     };
 
     uiManager = new MenuUIManager(mockScene as any, mockCallbacks);
@@ -111,7 +113,9 @@ describe('MenuUIManager', () => {
           return 'waveChallenge';
         }
         if (key === 'player_TestPlayer_competencyTable') {
-          return JSON.stringify([{ puzzle: '2 x 2', rating: 50, userRating: 50 }]);
+          return JSON.stringify([
+            { puzzle: '2 x 2', rating: 50, userRating: 50 },
+          ]);
         }
         if (key === 'player_TestPlayer_answerHistory') {
           return JSON.stringify([]);
@@ -129,7 +133,9 @@ describe('MenuUIManager', () => {
       // Setup localStorage to return null for gameMode
       localStorageMock.getItem.mockImplementation((key: string) => {
         if (key === 'player_TestPlayer_competencyTable') {
-          return JSON.stringify([{ puzzle: '2 x 2', rating: 50, userRating: 50 }]);
+          return JSON.stringify([
+            { puzzle: '2 x 2', rating: 50, userRating: 50 },
+          ]);
         }
         if (key === 'player_TestPlayer_answerHistory') {
           return JSON.stringify([]);
@@ -150,7 +156,10 @@ describe('MenuUIManager', () => {
       uiManager['selectMode']('waveChallenge');
 
       // Verify localStorage.setItem was called with correct key and value
-      expect(localStorageMock.setItem).toHaveBeenCalledWith('player_TestPlayer_gameMode', 'waveChallenge');
+      expect(localStorageMock.setItem).toHaveBeenCalledWith(
+        'player_TestPlayer_gameMode',
+        'waveChallenge',
+      );
     });
 
     it('should save different modes correctly', () => {
@@ -158,11 +167,17 @@ describe('MenuUIManager', () => {
 
       // Change to waveChallenge mode
       uiManager['selectMode']('waveChallenge');
-      expect(localStorageMock.setItem).toHaveBeenCalledWith('player_TestPlayer_gameMode', 'waveChallenge');
+      expect(localStorageMock.setItem).toHaveBeenCalledWith(
+        'player_TestPlayer_gameMode',
+        'waveChallenge',
+      );
 
       // Change to classic mode
       uiManager['selectMode']('classic');
-      expect(localStorageMock.setItem).toHaveBeenCalledWith('player_TestPlayer_gameMode', 'classic');
+      expect(localStorageMock.setItem).toHaveBeenCalledWith(
+        'player_TestPlayer_gameMode',
+        'classic',
+      );
     });
 
     it('should not save mode when no active player', () => {
@@ -174,7 +189,10 @@ describe('MenuUIManager', () => {
       uiManager['selectMode']('waveChallenge');
 
       // localStorage.setItem should not have been called for gameMode
-      expect(localStorageMock.setItem).not.toHaveBeenCalledWith('player_TestPlayer_gameMode', 'waveChallenge');
+      expect(localStorageMock.setItem).not.toHaveBeenCalledWith(
+        'player_TestPlayer_gameMode',
+        'waveChallenge',
+      );
     });
 
     it('should persist mode selection across multiple instances', () => {
@@ -196,7 +214,7 @@ describe('MenuUIManager', () => {
 
       const mockTextObj = {
         text: 'Classic Mode',
-        setStyle: vi.fn()
+        setStyle: vi.fn(),
       };
 
       // Mock the focusableElements to include mode buttons
@@ -205,15 +223,15 @@ describe('MenuUIManager', () => {
           obj: mockTextObj as any,
           type: 'mode',
           action: () => {},
-          originalColor: '#333333'
-        }
+          originalColor: '#333333',
+        },
       ];
 
       uiManager['selectMode']('classic');
 
       // Should update the button style
       expect(mockTextObj.setStyle).toHaveBeenCalledWith({
-        backgroundColor: '#006600'
+        backgroundColor: '#006600',
       });
     });
   });

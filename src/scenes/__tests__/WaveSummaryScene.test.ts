@@ -2,22 +2,25 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import WaveSummaryScene from '../WaveSummaryScene';
 import { getActivePlayer } from '../../utils/player';
 import { getRandomStarfieldPath } from '../../utils/starfieldSelector';
-import { WaveSummarySceneService, WaveSummaryData } from '../../services/WaveSummarySceneService';
+import {
+  WaveSummarySceneService,
+  WaveSummaryData,
+} from '../../services/WaveSummarySceneService';
 import { WAVE_SUMMARY_TIMEOUT_MS } from '../../constants/game';
 
 // Mock utils
 vi.mock('../../utils/player', () => ({
-  getActivePlayer: vi.fn()
+  getActivePlayer: vi.fn(),
 }));
 
 vi.mock('../../utils/starfieldSelector', () => ({
-  getRandomStarfieldPath: vi.fn()
+  getRandomStarfieldPath: vi.fn(),
 }));
 
 // Don't mock WaveSummarySceneService so we can test the real separated classes
 
 vi.mock('../../constants', () => ({
-  WAVE_SUMMARY_TIMEOUT_MS: 10000
+  WAVE_SUMMARY_TIMEOUT_MS: 10000,
 }));
 
 // Mock Phaser
@@ -28,29 +31,29 @@ const graphicsMock = {
   lineTo: vi.fn(),
   strokePath: vi.fn(),
   fillStyle: vi.fn(),
-  fillCircle: vi.fn()
+  fillCircle: vi.fn(),
 };
 
 const blitterMock = {
   create: vi.fn(),
-  y: 0
+  y: 0,
 };
 
 const texturesMock = {
   get: vi.fn(() => ({
-    getSourceImage: vi.fn(() => ({ height: 1024 }))
-  }))
+    getSourceImage: vi.fn(() => ({ height: 1024 })),
+  })),
 };
 
 const timeMock = {
-  delayedCall: vi.fn(() => ({ destroy: vi.fn() }))
+  delayedCall: vi.fn(() => ({ destroy: vi.fn() })),
 };
 
 vi.mock('phaser', () => ({
   default: {
     Scene: class MockScene {
       load = {
-        image: vi.fn()
+        image: vi.fn(),
       };
       add = {
         text: vi.fn(() => {
@@ -61,7 +64,7 @@ vi.mock('phaser', () => ({
             setOrigin: vi.fn(() => textObj),
             setInteractive: vi.fn(() => textObj),
             on: vi.fn(() => textObj),
-            setStyle: vi.fn(() => textObj)
+            setStyle: vi.fn(() => textObj),
           };
           return textObj;
         }),
@@ -71,20 +74,20 @@ vi.mock('phaser', () => ({
             height: 20,
             depth: 0,
             setOrigin: vi.fn(() => rectObj),
-            setDepth: vi.fn(() => rectObj)
+            setDepth: vi.fn(() => rectObj),
           };
           return rectObj;
         }),
         graphics: vi.fn(() => graphicsMock),
-        blitter: vi.fn(() => blitterMock)
+        blitter: vi.fn(() => blitterMock),
       };
       textures = texturesMock;
       time = timeMock;
       scene = {
-        start: vi.fn()
+        start: vi.fn(),
       };
-    }
-  }
+    },
+  },
 }));
 
 describe('WaveSummaryScene', () => {
@@ -95,7 +98,9 @@ describe('WaveSummaryScene', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockGetActivePlayer.mockReturnValue('Test Player');
-    mockGetRandomStarfieldPath.mockReturnValue('starfields/Blue Nebula 1 - 1024x1024.png');
+    mockGetRandomStarfieldPath.mockReturnValue(
+      'starfields/Blue Nebula 1 - 1024x1024.png',
+    );
 
     scene = new WaveSummaryScene();
   });
@@ -107,7 +112,7 @@ describe('WaveSummaryScene', () => {
     timeLimit: 25,
     difficultyMultiplier: 1.0,
     enemySpeedMultiplier: 1.0,
-    bombSpawnRate: 0.5
+    bombSpawnRate: 0.5,
   };
 
   const mockData: WaveSummaryData = {
@@ -115,11 +120,11 @@ describe('WaveSummaryScene', () => {
     deltas: [5, -3],
     presented: [
       { puzzle: '2 x 3', rating: 50, userRating: 45 },
-      { puzzle: '3 x 4', rating: 60, userRating: 63 }
+      { puzzle: '3 x 4', rating: 60, userRating: 63 },
     ],
     times: [2.5, 3.1],
     correctness: [true, false],
-    currentScore: 2500
+    currentScore: 2500,
   };
 
   describe('preload', () => {
@@ -127,7 +132,10 @@ describe('WaveSummaryScene', () => {
       scene.preload();
 
       expect(mockGetRandomStarfieldPath).toHaveBeenCalled();
-      expect(scene.load.image).toHaveBeenCalledWith('starfield', '/starfields/Blue Nebula 1 - 1024x1024.png');
+      expect(scene.load.image).toHaveBeenCalledWith(
+        'starfield',
+        '/starfields/Blue Nebula 1 - 1024x1024.png',
+      );
     });
   });
 
@@ -151,7 +159,6 @@ describe('WaveSummaryScene', () => {
       expect(blitterMock.create).toHaveBeenNthCalledWith(2, 0, -1024);
     });
 
-
     it('should process wave summary data', async () => {
       await scene.create(mockData);
 
@@ -169,20 +176,30 @@ describe('WaveSummaryScene', () => {
     it('should set up auto-transition timeout', async () => {
       await scene.create(mockData);
 
-      expect(scene.time.delayedCall).toHaveBeenCalledWith(WAVE_SUMMARY_TIMEOUT_MS, expect.any(Function));
+      expect(scene.time.delayedCall).toHaveBeenCalledWith(
+        WAVE_SUMMARY_TIMEOUT_MS,
+        expect.any(Function),
+      );
     });
 
     it('should transition to PlayScene after timeout', async () => {
       await scene.create(mockData);
 
-      expect(timeMock.delayedCall).toHaveBeenCalledWith(WAVE_SUMMARY_TIMEOUT_MS, expect.any(Function));
+      expect(timeMock.delayedCall).toHaveBeenCalledWith(
+        WAVE_SUMMARY_TIMEOUT_MS,
+        expect.any(Function),
+      );
       const calls = timeMock.delayedCall.mock.calls;
       expect(calls.length).toBe(1);
       // @ts-ignore
       const timeoutCallback = calls[0][1] as unknown as Function;
       timeoutCallback();
 
-      expect(scene.scene.start).toHaveBeenCalledWith('PlayScene', { currentWaveIndex: undefined, gameMode: undefined, currentScore: 2500 });
+      expect(scene.scene.start).toHaveBeenCalledWith('PlayScene', {
+        currentWaveIndex: undefined,
+        gameMode: undefined,
+        currentScore: 2500,
+      });
     });
 
     it('should store timeout timer reference', async () => {

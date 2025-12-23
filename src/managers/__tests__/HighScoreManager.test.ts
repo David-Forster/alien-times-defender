@@ -5,16 +5,18 @@ import { HighScoreManager, HighScoreEntry } from '../HighScoreManager';
 const localStorageMock = {
   store: new Map(),
   getItem: vi.fn((key: string) => localStorageMock.store.get(key) || null),
-  setItem: vi.fn((key: string, value: string) => localStorageMock.store.set(key, value)),
+  setItem: vi.fn((key: string, value: string) =>
+    localStorageMock.store.set(key, value),
+  ),
   removeItem: vi.fn((key: string) => localStorageMock.store.delete(key)),
   clear: vi.fn(() => localStorageMock.store.clear()),
   key: vi.fn(),
-  length: 0
+  length: 0,
 };
 
 Object.defineProperty(window, 'localStorage', {
   value: localStorageMock,
-  writable: true
+  writable: true,
 });
 
 describe('HighScoreManager', () => {
@@ -25,12 +27,16 @@ describe('HighScoreManager', () => {
     highScoreManager = new HighScoreManager();
     // Reset localStorage mock completely
     localStorageMock.store.clear();
-    localStorageMock.setItem.mockImplementation((key: string, value: string) => localStorageMock.store.set(key, value));
+    localStorageMock.setItem.mockImplementation((key: string, value: string) =>
+      localStorageMock.store.set(key, value),
+    );
   });
 
   describe('initialization', () => {
     it('should initialize with correct storage key', () => {
-      expect((highScoreManager as any).storageKey).toBe('mathMaster_highScores');
+      expect((highScoreManager as any).storageKey).toBe(
+        'mathMaster_highScores',
+      );
       expect((highScoreManager as any).MAX_SCORES).toBe(10);
     });
   });
@@ -42,7 +48,7 @@ describe('HighScoreManager', () => {
         score: 1000,
         wavesCompleted: 3,
         accuracy: 0.85,
-        averageTime: 12.5
+        averageTime: 12.5,
       };
 
       const result = await highScoreManager.submitScore(entry);
@@ -50,11 +56,11 @@ describe('HighScoreManager', () => {
       expect(result).toBe(true);
       expect(localStorageMock.setItem).toHaveBeenCalledWith(
         'mathMaster_highScores',
-        expect.stringContaining('"playerName":"Alice"')
+        expect.stringContaining('"playerName":"Alice"'),
       );
       expect(localStorageMock.setItem).toHaveBeenCalledWith(
         'mathMaster_highScores',
-        expect.stringContaining('"score":1000')
+        expect.stringContaining('"score":1000'),
       );
     });
 
@@ -64,7 +70,7 @@ describe('HighScoreManager', () => {
         score: 500,
         wavesCompleted: 2,
         accuracy: 0.75,
-        averageTime: 15.0
+        averageTime: 15.0,
       };
 
       await highScoreManager.submitScore(entry);
@@ -81,27 +87,27 @@ describe('HighScoreManager', () => {
         score: 500,
         wavesCompleted: 2,
         accuracy: 0.8,
-        averageTime: 10.0
+        averageTime: 10.0,
       });
       await highScoreManager.submitScore({
         playerName: 'Dave',
         score: 1000,
         wavesCompleted: 3,
         accuracy: 0.9,
-        averageTime: 8.0
+        averageTime: 8.0,
       });
       await highScoreManager.submitScore({
         playerName: 'Eve',
         score: 750,
         wavesCompleted: 2,
         accuracy: 0.85,
-        averageTime: 12.0
+        averageTime: 12.0,
       });
 
       const storedData = JSON.parse(localStorageMock.setItem.mock.calls[2][1]);
       expect(storedData[0].score).toBe(1000); // Dave
-      expect(storedData[1].score).toBe(750);  // Eve
-      expect(storedData[2].score).toBe(500);  // Charlie
+      expect(storedData[1].score).toBe(750); // Eve
+      expect(storedData[2].score).toBe(500); // Charlie
     });
 
     it('should limit to MAX_SCORES entries', async () => {
@@ -112,7 +118,7 @@ describe('HighScoreManager', () => {
           score: i * 100,
           wavesCompleted: 1,
           accuracy: 0.8,
-          averageTime: 10.0
+          averageTime: 10.0,
         });
       }
 
@@ -131,7 +137,7 @@ describe('HighScoreManager', () => {
           score: 1000 + i,
           wavesCompleted: 1,
           accuracy: 0.8,
-          averageTime: 10.0
+          averageTime: 10.0,
         });
       }
 
@@ -141,7 +147,7 @@ describe('HighScoreManager', () => {
         score: 500,
         wavesCompleted: 1,
         accuracy: 0.8,
-        averageTime: 10.0
+        averageTime: 10.0,
       });
 
       expect(result).toBe(false);
@@ -151,24 +157,26 @@ describe('HighScoreManager', () => {
   describe('getTopScores', () => {
     beforeEach(async () => {
       // Set up some test data
-      localStorageMock.getItem.mockReturnValue(JSON.stringify([
-        {
-          playerName: 'Alice',
-          score: 1000,
-          wavesCompleted: 3,
-          accuracy: 0.85,
-          averageTime: 12.5,
-          date: new Date('2023-01-01').toISOString()
-        },
-        {
-          playerName: 'Bob',
-          score: 800,
-          wavesCompleted: 2,
-          accuracy: 0.75,
-          averageTime: 15.0,
-          date: new Date('2023-01-02').toISOString()
-        }
-      ]));
+      localStorageMock.getItem.mockReturnValue(
+        JSON.stringify([
+          {
+            playerName: 'Alice',
+            score: 1000,
+            wavesCompleted: 3,
+            accuracy: 0.85,
+            averageTime: 12.5,
+            date: new Date('2023-01-01').toISOString(),
+          },
+          {
+            playerName: 'Bob',
+            score: 800,
+            wavesCompleted: 2,
+            accuracy: 0.75,
+            averageTime: 15.0,
+            date: new Date('2023-01-02').toISOString(),
+          },
+        ]),
+      );
     });
 
     it('should return top scores with default limit', () => {
@@ -206,32 +214,34 @@ describe('HighScoreManager', () => {
 
   describe('getPlayerBest', () => {
     beforeEach(() => {
-      localStorageMock.getItem.mockReturnValue(JSON.stringify([
-        {
-          playerName: 'Alice',
-          score: 1000,
-          wavesCompleted: 3,
-          accuracy: 0.85,
-          averageTime: 12.5,
-          date: new Date('2023-01-01').toISOString()
-        },
-        {
-          playerName: 'Bob',
-          score: 800,
-          wavesCompleted: 2,
-          accuracy: 0.75,
-          averageTime: 15.0,
-          date: new Date('2023-01-02').toISOString()
-        },
-        {
-          playerName: 'Alice',
-          score: 1200,
-          wavesCompleted: 4,
-          accuracy: 0.90,
-          averageTime: 10.0,
-          date: new Date('2023-01-03').toISOString()
-        }
-      ]));
+      localStorageMock.getItem.mockReturnValue(
+        JSON.stringify([
+          {
+            playerName: 'Alice',
+            score: 1000,
+            wavesCompleted: 3,
+            accuracy: 0.85,
+            averageTime: 12.5,
+            date: new Date('2023-01-01').toISOString(),
+          },
+          {
+            playerName: 'Bob',
+            score: 800,
+            wavesCompleted: 2,
+            accuracy: 0.75,
+            averageTime: 15.0,
+            date: new Date('2023-01-02').toISOString(),
+          },
+          {
+            playerName: 'Alice',
+            score: 1200,
+            wavesCompleted: 4,
+            accuracy: 0.9,
+            averageTime: 10.0,
+            date: new Date('2023-01-03').toISOString(),
+          },
+        ]),
+      );
     });
 
     it('should return player best score', () => {
@@ -257,9 +267,18 @@ describe('HighScoreManager', () => {
 
   describe('isNewHighScore', () => {
     it('should return true when less than MAX_SCORES exist', () => {
-      localStorageMock.getItem.mockReturnValue(JSON.stringify([
-        { playerName: 'Alice', score: 1000, wavesCompleted: 1, accuracy: 0.8, averageTime: 10, date: new Date().toISOString() }
-      ]));
+      localStorageMock.getItem.mockReturnValue(
+        JSON.stringify([
+          {
+            playerName: 'Alice',
+            score: 1000,
+            wavesCompleted: 1,
+            accuracy: 0.8,
+            averageTime: 10,
+            date: new Date().toISOString(),
+          },
+        ]),
+      );
 
       const result = highScoreManager.isNewHighScore(500);
 
@@ -273,7 +292,7 @@ describe('HighScoreManager', () => {
         wavesCompleted: 1,
         accuracy: 0.8,
         averageTime: 10,
-        date: new Date().toISOString()
+        date: new Date().toISOString(),
       }));
       localStorageMock.getItem.mockReturnValue(JSON.stringify(scores));
 
@@ -289,7 +308,7 @@ describe('HighScoreManager', () => {
         wavesCompleted: 1,
         accuracy: 0.8,
         averageTime: 10,
-        date: new Date().toISOString()
+        date: new Date().toISOString(),
       }));
       localStorageMock.getItem.mockReturnValue(JSON.stringify(scores));
 
@@ -324,8 +343,8 @@ describe('HighScoreManager', () => {
           wavesCompleted: 3,
           accuracy: 0.85,
           averageTime: 12.5,
-          date: new Date('2023-01-01').toISOString()
-        }
+          date: new Date('2023-01-01').toISOString(),
+        },
       ];
       localStorageMock.getItem.mockReturnValue(JSON.stringify(storedData));
 
@@ -353,9 +372,9 @@ describe('HighScoreManager', () => {
           score: 1000,
           wavesCompleted: 3,
           accuracy: 0.85,
-          averageTime: 12.5
+          averageTime: 12.5,
           // missing date
-        }
+        },
       ];
       localStorageMock.getItem.mockReturnValue(JSON.stringify(storedData));
 
@@ -373,13 +392,15 @@ describe('HighScoreManager', () => {
         throw new Error('Storage quota exceeded');
       });
 
-      await expect(highScoreManager.submitScore({
-        playerName: 'Test',
-        score: 1000,
-        wavesCompleted: 1,
-        accuracy: 0.8,
-        averageTime: 10
-      })).rejects.toThrow('Storage quota exceeded');
+      await expect(
+        highScoreManager.submitScore({
+          playerName: 'Test',
+          score: 1000,
+          wavesCompleted: 1,
+          accuracy: 0.8,
+          averageTime: 10,
+        }),
+      ).rejects.toThrow('Storage quota exceeded');
     });
 
     it('should handle very high scores', async () => {
@@ -388,7 +409,7 @@ describe('HighScoreManager', () => {
         score: 999999,
         wavesCompleted: 5,
         accuracy: 1.0,
-        averageTime: 1.0
+        averageTime: 1.0,
       });
 
       expect(result).toBe(true);
@@ -400,7 +421,7 @@ describe('HighScoreManager', () => {
         score: 0,
         wavesCompleted: 1,
         accuracy: 0.0,
-        averageTime: 25.0
+        averageTime: 25.0,
       });
 
       expect(result).toBe(true);
@@ -412,47 +433,51 @@ describe('HighScoreManager', () => {
         score: -100,
         wavesCompleted: 1,
         accuracy: 0.5,
-        averageTime: 20.0
+        averageTime: 20.0,
       });
 
       expect(result).toBe(true);
     });
 
     it('should handle duplicate player names correctly', () => {
-      localStorageMock.getItem.mockReturnValue(JSON.stringify([
-        {
-          playerName: 'Duplicate',
-          score: 500,
-          wavesCompleted: 1,
-          accuracy: 0.8,
-          averageTime: 10,
-          date: new Date('2023-01-01').toISOString()
-        },
-        {
-          playerName: 'Duplicate',
-          score: 700,
-          wavesCompleted: 2,
-          accuracy: 0.9,
-          averageTime: 8,
-          date: new Date('2023-01-02').toISOString()
-        }
-      ]));
+      localStorageMock.getItem.mockReturnValue(
+        JSON.stringify([
+          {
+            playerName: 'Duplicate',
+            score: 500,
+            wavesCompleted: 1,
+            accuracy: 0.8,
+            averageTime: 10,
+            date: new Date('2023-01-01').toISOString(),
+          },
+          {
+            playerName: 'Duplicate',
+            score: 700,
+            wavesCompleted: 2,
+            accuracy: 0.9,
+            averageTime: 8,
+            date: new Date('2023-01-02').toISOString(),
+          },
+        ]),
+      );
 
       const best = highScoreManager.getPlayerBest('Duplicate');
       expect(best!.score).toBe(700);
     });
 
     it('should handle empty player names', () => {
-      localStorageMock.getItem.mockReturnValue(JSON.stringify([
-        {
-          playerName: '',
-          score: 1000,
-          wavesCompleted: 1,
-          accuracy: 0.8,
-          averageTime: 10,
-          date: new Date('2023-01-01').toISOString()
-        }
-      ]));
+      localStorageMock.getItem.mockReturnValue(
+        JSON.stringify([
+          {
+            playerName: '',
+            score: 1000,
+            wavesCompleted: 1,
+            accuracy: 0.8,
+            averageTime: 10,
+            date: new Date('2023-01-01').toISOString(),
+          },
+        ]),
+      );
 
       const best = highScoreManager.getPlayerBest('');
       expect(best!.score).toBe(1000);

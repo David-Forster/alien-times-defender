@@ -1,6 +1,10 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import Phaser from 'phaser';
-import { NavigationManager, IFocusableElement, IUIManager } from '../NavigationManager';
+import {
+  NavigationManager,
+  IFocusableElement,
+  IUIManager,
+} from '../NavigationManager';
 
 vi.mock('phaser', () => ({
   default: {
@@ -8,18 +12,18 @@ vi.mock('phaser', () => ({
     GameObjects: {
       Rectangle: class MockRectangle {},
       Text: class MockText {},
-      DOMElement: class MockDOMElement {}
-    }
-  }
+      DOMElement: class MockDOMElement {},
+    },
+  },
 }));
 
 // Mock Phaser
 const mockScene = {
   input: {
     keyboard: {
-      on: vi.fn()
-    }
-  }
+      on: vi.fn(),
+    },
+  },
 };
 
 const mockUIManager: IUIManager = {
@@ -31,24 +35,33 @@ const mockUIManager: IUIManager = {
   getMaxVisible: vi.fn().mockReturnValue(3),
   getScrollOffset: vi.fn().mockReturnValue(0),
   setScrollOffset: vi.fn(),
-  updateButtons: vi.fn()
+  updateButtons: vi.fn(),
 };
 
 // Mock Phaser GameObjects
-const mockRectangle = Object.assign(Object.create(Phaser.GameObjects.Rectangle.prototype), {
-  setFillStyle: vi.fn().mockReturnThis()
-});
+const mockRectangle = Object.assign(
+  Object.create(Phaser.GameObjects.Rectangle.prototype),
+  {
+    setFillStyle: vi.fn().mockReturnThis(),
+  },
+);
 
-const mockText = Object.assign(Object.create(Phaser.GameObjects.Text.prototype), {
-  setStyle: vi.fn().mockReturnThis()
-});
+const mockText = Object.assign(
+  Object.create(Phaser.GameObjects.Text.prototype),
+  {
+    setStyle: vi.fn().mockReturnThis(),
+  },
+);
 
-const mockDOMElement = Object.assign(Object.create(Phaser.GameObjects.DOMElement.prototype), {
-  node: {
-    focus: vi.fn(),
-    style: {}
-  } as any
-});
+const mockDOMElement = Object.assign(
+  Object.create(Phaser.GameObjects.DOMElement.prototype),
+  {
+    node: {
+      focus: vi.fn(),
+      style: {},
+    } as any,
+  },
+);
 
 describe('NavigationManager', () => {
   let navigationManager: NavigationManager;
@@ -61,20 +74,20 @@ describe('NavigationManager', () => {
         obj: mockRectangle as any,
         type: 'button',
         action: vi.fn(),
-        originalColor: 0xffffff
+        originalColor: 0xffffff,
       },
       {
         obj: mockText as any,
         type: 'start',
         action: vi.fn(),
-        originalColor: '#ffffff'
+        originalColor: '#ffffff',
       },
       {
         obj: mockRectangle as any,
         type: 'add',
         action: vi.fn(),
-        originalColor: 0xffffff
-      }
+        originalColor: 0xffffff,
+      },
     ];
     navigationManager = new NavigationManager(mockScene as any, mockUIManager);
   });
@@ -102,7 +115,10 @@ describe('NavigationManager', () => {
     });
 
     it('should add keyboard event listener', () => {
-      expect(mockScene.input.keyboard.on).toHaveBeenCalledWith('keydown', expect.any(Function));
+      expect(mockScene.input.keyboard.on).toHaveBeenCalledWith(
+        'keydown',
+        expect.any(Function),
+      );
     });
   });
 
@@ -342,7 +358,9 @@ describe('NavigationManager', () => {
       navigationManager.setCurrentFocusIndex(1); // start button
       navigationManager['highlightMain']();
 
-      expect(mockText.setStyle).toHaveBeenCalledWith({ backgroundColor: 0x00aa00 });
+      expect(mockText.setStyle).toHaveBeenCalledWith({
+        backgroundColor: 0x00aa00,
+      });
     });
   });
 
@@ -351,7 +369,7 @@ describe('NavigationManager', () => {
       const element: IFocusableElement = {
         obj: mockRectangle as any,
         type: 'button',
-        action: vi.fn()
+        action: vi.fn(),
       };
 
       navigationManager.addFocusableElement(element);
@@ -386,13 +404,13 @@ describe('NavigationManager', () => {
       {
         obj: mockDOMElement as any,
         type: 'input',
-        action: vi.fn()
+        action: vi.fn(),
       },
       {
         obj: mockText as any,
         type: 'ok',
-        action: vi.fn()
-      }
+        action: vi.fn(),
+      },
     ];
 
     it('should open dialog and set elements', () => {
@@ -431,18 +449,18 @@ describe('NavigationManager', () => {
       {
         obj: mockDOMElement as any,
         type: 'input',
-        action: vi.fn()
+        action: vi.fn(),
       },
       {
         obj: mockText as any,
         type: 'ok',
-        action: vi.fn()
+        action: vi.fn(),
       },
       {
         obj: mockText as any,
         type: 'cancel',
-        action: vi.fn()
-      }
+        action: vi.fn(),
+      },
     ];
 
     beforeEach(() => {
@@ -451,7 +469,11 @@ describe('NavigationManager', () => {
     });
 
     it('should handle Tab in dialog', () => {
-      const event = { key: 'Tab', shiftKey: false, preventDefault: vi.fn() } as any;
+      const event = {
+        key: 'Tab',
+        shiftKey: false,
+        preventDefault: vi.fn(),
+      } as any;
       navigationManager['handleDialogKey'](event);
 
       expect(event.preventDefault).toHaveBeenCalled();
@@ -460,7 +482,11 @@ describe('NavigationManager', () => {
 
     it('should handle Shift+Tab in dialog', () => {
       navigationManager['dialogFocusIndex'] = 1;
-      const event = { key: 'Tab', shiftKey: true, preventDefault: vi.fn() } as any;
+      const event = {
+        key: 'Tab',
+        shiftKey: true,
+        preventDefault: vi.fn(),
+      } as any;
       navigationManager['handleDialogKey'](event);
 
       expect(event.preventDefault).toHaveBeenCalled();
@@ -512,18 +538,18 @@ describe('NavigationManager', () => {
       {
         obj: mockDOMElement as any,
         type: 'input',
-        action: vi.fn()
+        action: vi.fn(),
       },
       {
         obj: mockText as any,
         type: 'ok',
-        action: vi.fn()
+        action: vi.fn(),
       },
       {
         obj: mockText as any,
         type: 'cancel',
-        action: vi.fn()
-      }
+        action: vi.fn(),
+      },
     ];
 
     beforeEach(() => {
@@ -548,7 +574,9 @@ describe('NavigationManager', () => {
       navigationManager['dialogFocusIndex'] = 0;
       navigationManager['highlightDialog']();
 
-      expect((mockDOMElement.node as any).style.border).toBe('2px solid yellow');
+      expect((mockDOMElement.node as any).style.border).toBe(
+        '2px solid yellow',
+      );
     });
 
     it('should style input border when not focused', () => {
@@ -562,7 +590,10 @@ describe('NavigationManager', () => {
   describe('updateHighlight', () => {
     it('should highlight dialog when dialog is open', () => {
       navigationManager['dialogOpen'] = true;
-      const highlightSpy = vi.spyOn(navigationManager as any, 'highlightDialog');
+      const highlightSpy = vi.spyOn(
+        navigationManager as any,
+        'highlightDialog',
+      );
 
       navigationManager.updateHighlight();
 

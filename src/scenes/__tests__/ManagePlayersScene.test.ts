@@ -4,28 +4,34 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 vi.mock('../../utils/DIContainer', () => {
   const navigationManagerMock = {
     setFocusableElements: vi.fn(),
-    setCurrentFocusIndex: vi.fn()
+    setCurrentFocusIndex: vi.fn(),
   };
 
   const dialogManagerMock = {
     showRenameDialog: vi.fn(),
     showDeleteConfirmationDialog: vi.fn(),
     showError: vi.fn(),
-    closeDialog: vi.fn()
+    closeDialog: vi.fn(),
   };
 
   return {
     DIContainer: {
       getInstance: vi.fn().mockReturnValue({
         getNavigationManager: vi.fn().mockReturnValue(navigationManagerMock),
-        getDialogManager: vi.fn().mockReturnValue(dialogManagerMock)
-      })
-    }
+        getDialogManager: vi.fn().mockReturnValue(dialogManagerMock),
+      }),
+    },
   };
 });
 
 import ManagePlayersScene from '../ManagePlayersScene';
-import { getPlayerList, renamePlayer, deletePlayer, getPlayerMastery, getPlayerHighestMastery } from '../../utils/player';
+import {
+  getPlayerList,
+  renamePlayer,
+  deletePlayer,
+  getPlayerMastery,
+  getPlayerHighestMastery,
+} from '../../utils/player';
 import { getRandomStarfieldPath } from '../../utils/starfieldSelector';
 import { DIContainer } from '../../utils/DIContainer';
 
@@ -34,51 +40,51 @@ vi.mock('../../utils/player', () => ({
   renamePlayer: vi.fn(),
   deletePlayer: vi.fn(),
   getPlayerMastery: vi.fn(),
-  getPlayerHighestMastery: vi.fn()
+  getPlayerHighestMastery: vi.fn(),
 }));
 
 vi.mock('../../utils/starfieldSelector', () => ({
-  getRandomStarfieldPath: vi.fn()
+  getRandomStarfieldPath: vi.fn(),
 }));
 
 // Mock Phaser components
 const mockLoad = {
-  image: vi.fn()
+  image: vi.fn(),
 };
 
 const mockAdd = {
   blitter: vi.fn(() => ({
     create: vi.fn(),
-    y: 0
+    y: 0,
   })),
   text: vi.fn(() => ({
     setOrigin: vi.fn().mockReturnThis(),
     setInteractive: vi.fn().mockReturnThis(),
-    on: vi.fn().mockReturnThis()
+    on: vi.fn().mockReturnThis(),
   })),
   rectangle: vi.fn(() => ({
     setInteractive: vi.fn().mockReturnThis(),
-    on: vi.fn().mockReturnThis()
+    on: vi.fn().mockReturnThis(),
   })),
   container: vi.fn(() => ({
     setDepth: vi.fn().mockReturnThis(),
     add: vi.fn().mockReturnThis(),
-    removeAll: vi.fn().mockReturnThis()
-  }))
+    removeAll: vi.fn().mockReturnThis(),
+  })),
 };
 
 const mockScene = {
-  start: vi.fn()
+  start: vi.fn(),
 };
 
 const mockInput = {
-  on: vi.fn()
+  on: vi.fn(),
 };
 
 const mockTextures = {
   get: vi.fn(() => ({
-    getSourceImage: vi.fn(() => ({ height: 1024 }))
-  }))
+    getSourceImage: vi.fn(() => ({ height: 1024 })),
+  })),
 };
 
 vi.mock('phaser', () => ({
@@ -93,8 +99,8 @@ vi.mock('phaser', () => ({
       constructor(key?: string) {
         this.scene.key = key || 'MockScene';
       }
-    }
-  }
+    },
+  },
 }));
 
 describe('ManagePlayersScene', () => {
@@ -133,7 +139,10 @@ describe('ManagePlayersScene', () => {
       scene.preload();
 
       expect(mockGetRandomStarfieldPath).toHaveBeenCalled();
-      expect(mockLoad.image).toHaveBeenCalledWith('starfield', '/starfields/Starfield1.png');
+      expect(mockLoad.image).toHaveBeenCalledWith(
+        'starfield',
+        '/starfields/Starfield1.png',
+      );
     });
   });
 
@@ -150,11 +159,16 @@ describe('ManagePlayersScene', () => {
     });
 
     it('should add title text', () => {
-      expect(mockAdd.text).toHaveBeenCalledWith(400, 40, 'Manage Players', expect.objectContaining({
-        fontSize: '36px',
-        color: '#ffffff',
-        fontFamily: 'Orbitron'
-      }));
+      expect(mockAdd.text).toHaveBeenCalledWith(
+        400,
+        40,
+        'Manage Players',
+        expect.objectContaining({
+          fontSize: '36px',
+          color: '#ffffff',
+          fontFamily: 'Orbitron',
+        }),
+      );
     });
 
     it('should load and sort players', () => {
@@ -165,7 +179,7 @@ describe('ManagePlayersScene', () => {
       expect(mockGetPlayerHighestMastery).toHaveBeenCalledWith('Bob');
       expect(scene.sortedPlayers).toEqual([
         { name: 'Alice', currentMastery: 50, highestMastery: 75 },
-        { name: 'Bob', currentMastery: 50, highestMastery: 75 }
+        { name: 'Bob', currentMastery: 50, highestMastery: 75 },
       ]);
     });
 
@@ -174,18 +188,31 @@ describe('ManagePlayersScene', () => {
     });
 
     it('should create back button', () => {
-      expect(mockAdd.rectangle).toHaveBeenCalledWith(250, 580, 120, 20, 0x333333);
-      expect(mockAdd.text).toHaveBeenCalledWith(250, 580, 'Back', expect.objectContaining({
-        fontSize: '16px',
-        color: '#ffffff',
-        fontFamily: 'Orbitron'
-      }));
+      expect(mockAdd.rectangle).toHaveBeenCalledWith(
+        250,
+        580,
+        120,
+        20,
+        0x333333,
+      );
+      expect(mockAdd.text).toHaveBeenCalledWith(
+        250,
+        580,
+        'Back',
+        expect.objectContaining({
+          fontSize: '16px',
+          color: '#ffffff',
+          fontFamily: 'Orbitron',
+        }),
+      );
     });
 
     it('should create NavigationManager and set up focusable elements', () => {
       expect(DIContainer.getInstance).toHaveBeenCalled();
       expect(navigationManagerMock.setFocusableElements).toHaveBeenCalled();
-      expect(navigationManagerMock.setCurrentFocusIndex).toHaveBeenCalledWith(0);
+      expect(navigationManagerMock.setCurrentFocusIndex).toHaveBeenCalledWith(
+        0,
+      );
     });
 
     it('should create DialogManager', () => {
@@ -228,7 +255,7 @@ describe('ManagePlayersScene', () => {
       expect(scene.sortedPlayers).toEqual([
         { name: 'Alice', currentMastery: 50, highestMastery: 75 },
         { name: 'Bob', currentMastery: 50, highestMastery: 75 },
-        { name: 'Charlie', currentMastery: 50, highestMastery: 75 }
+        { name: 'Charlie', currentMastery: 50, highestMastery: 75 },
       ]);
     });
   });
@@ -237,7 +264,7 @@ describe('ManagePlayersScene', () => {
     beforeEach(() => {
       scene.sortedPlayers = [
         { name: 'Alice', currentMastery: 50, highestMastery: 75 },
-        { name: 'Bob', currentMastery: 60, highestMastery: 80 }
+        { name: 'Bob', currentMastery: 60, highestMastery: 80 },
       ];
       scene.scrollContainer = { removeAll: vi.fn(), add: vi.fn() } as any;
       scene.focusableElements = [{ type: 'back' }];
@@ -248,9 +275,24 @@ describe('ManagePlayersScene', () => {
 
       expect(scene.scrollContainer.removeAll).toHaveBeenCalledWith(true);
       expect(mockAdd.rectangle).toHaveBeenCalledWith(0, 0, 500, 65, 0x333333);
-      expect(mockAdd.text).toHaveBeenCalledWith(-230, -8, 'Alice', expect.any(Object));
-      expect(mockAdd.text).toHaveBeenCalledWith(130, 0, 'Rename', expect.any(Object));
-      expect(mockAdd.text).toHaveBeenCalledWith(210, 0, 'Delete', expect.any(Object));
+      expect(mockAdd.text).toHaveBeenCalledWith(
+        -230,
+        -8,
+        'Alice',
+        expect.any(Object),
+      );
+      expect(mockAdd.text).toHaveBeenCalledWith(
+        130,
+        0,
+        'Rename',
+        expect.any(Object),
+      );
+      expect(mockAdd.text).toHaveBeenCalledWith(
+        210,
+        0,
+        'Delete',
+        expect.any(Object),
+      );
     });
 
     it('should handle scrolling offset', () => {
@@ -258,7 +300,12 @@ describe('ManagePlayersScene', () => {
       scene.updatePlayerButtons();
 
       expect(mockAdd.rectangle).toHaveBeenCalledWith(0, 0, 500, 65, 0x333333);
-      expect(mockAdd.text).toHaveBeenCalledWith(-230, -8, 'Bob', expect.any(Object));
+      expect(mockAdd.text).toHaveBeenCalledWith(
+        -230,
+        -8,
+        'Bob',
+        expect.any(Object),
+      );
     });
   });
 
@@ -273,7 +320,7 @@ describe('ManagePlayersScene', () => {
       expect(dialogManagerMock.showRenameDialog).toHaveBeenCalledWith(
         expect.any(Function),
         expect.any(Function),
-        'Alice'
+        'Alice',
       );
     });
 
@@ -281,7 +328,8 @@ describe('ManagePlayersScene', () => {
       mockRenamePlayer.mockReturnValue(true);
       scene.handleRename('Alice');
 
-      const renameCallback = dialogManagerMock.showRenameDialog.mock.calls[0][0];
+      const renameCallback =
+        dialogManagerMock.showRenameDialog.mock.calls[0][0];
       const result = renameCallback('NewAlice');
 
       expect(mockRenamePlayer).toHaveBeenCalledWith('Alice', 'NewAlice');
@@ -293,11 +341,14 @@ describe('ManagePlayersScene', () => {
       mockRenamePlayer.mockReturnValue(false);
       scene.handleRename('Alice');
 
-      const renameCallback = dialogManagerMock.showRenameDialog.mock.calls[0][0];
+      const renameCallback =
+        dialogManagerMock.showRenameDialog.mock.calls[0][0];
       const result = renameCallback('Invalid');
 
       expect(mockRenamePlayer).toHaveBeenCalledWith('Alice', 'Invalid');
-      expect(dialogManagerMock.showError).toHaveBeenCalledWith('Invalid name: empty, too long, or duplicate');
+      expect(dialogManagerMock.showError).toHaveBeenCalledWith(
+        'Invalid name: empty, too long, or duplicate',
+      );
       expect(result).toBe(false);
     });
   });
@@ -310,17 +361,20 @@ describe('ManagePlayersScene', () => {
     it('should show delete confirmation dialog', () => {
       scene.handleDelete('Alice');
 
-      expect(dialogManagerMock.showDeleteConfirmationDialog).toHaveBeenCalledWith(
+      expect(
+        dialogManagerMock.showDeleteConfirmationDialog,
+      ).toHaveBeenCalledWith(
         expect.any(Function),
         expect.any(Function),
-        'Alice'
+        'Alice',
       );
     });
 
     it('should handle delete confirmation', () => {
       scene.handleDelete('Alice');
 
-      const deleteCallback = dialogManagerMock.showDeleteConfirmationDialog.mock.calls[0][0];
+      const deleteCallback =
+        dialogManagerMock.showDeleteConfirmationDialog.mock.calls[0][0];
       deleteCallback();
 
       expect(mockDeletePlayer).toHaveBeenCalledWith('Alice');
@@ -331,7 +385,11 @@ describe('ManagePlayersScene', () => {
 
   describe('scrolling methods', () => {
     beforeEach(() => {
-      scene.sortedPlayers = Array(10).fill({ name: 'Player', currentMastery: 0, highestMastery: 0 });
+      scene.sortedPlayers = Array(10).fill({
+        name: 'Player',
+        currentMastery: 0,
+        highestMastery: 0,
+      });
       scene.updatePlayerButtons = vi.fn();
     });
 
@@ -408,7 +466,11 @@ describe('ManagePlayersScene', () => {
 
   describe('getters and setters', () => {
     beforeEach(() => {
-      scene.sortedPlayers = Array(8).fill({ name: 'Player', currentMastery: 0, highestMastery: 0 });
+      scene.sortedPlayers = Array(8).fill({
+        name: 'Player',
+        currentMastery: 0,
+        highestMastery: 0,
+      });
     });
 
     it('getPlayerCount should return visible player count', () => {

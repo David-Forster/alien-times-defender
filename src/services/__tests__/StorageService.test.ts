@@ -1,6 +1,9 @@
 import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
 import { StorageService } from '../StorageService';
-import { CompetencyEntry, AnswerHistoryEntry } from '../../utils/playerStatePersistence';
+import {
+  CompetencyEntry,
+  AnswerHistoryEntry,
+} from '../../utils/playerStatePersistence';
 
 // Mock localStorage
 const localStorageMock = {
@@ -68,12 +71,17 @@ describe('StorageService', () => {
         throw new Error('localStorage error');
       });
 
-      const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+      const consoleSpy = vi
+        .spyOn(console, 'error')
+        .mockImplementation(() => {});
 
       const result = StorageService.getCompetencyTable(playerName);
 
       expect(localStorageMock.getItem).toHaveBeenCalledWith(key);
-      expect(consoleSpy).toHaveBeenCalledWith('Error getting competency table:', expect.any(Error));
+      expect(consoleSpy).toHaveBeenCalledWith(
+        'Error getting competency table:',
+        expect.any(Error),
+      );
       expect(result).toEqual([]);
 
       consoleSpy.mockRestore();
@@ -85,12 +93,17 @@ describe('StorageService', () => {
 
       localStorageMock.getItem.mockReturnValue('invalid json');
 
-      const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+      const consoleSpy = vi
+        .spyOn(console, 'error')
+        .mockImplementation(() => {});
 
       const result = StorageService.getCompetencyTable(playerName);
 
       expect(localStorageMock.getItem).toHaveBeenCalledWith(key);
-      expect(consoleSpy).toHaveBeenCalledWith('Error getting competency table:', expect.any(SyntaxError));
+      expect(consoleSpy).toHaveBeenCalledWith(
+        'Error getting competency table:',
+        expect.any(SyntaxError),
+      );
       expect(result).toEqual([]);
 
       consoleSpy.mockRestore();
@@ -107,7 +120,10 @@ describe('StorageService', () => {
 
       StorageService.saveCompetencyTable(playerName, mockTable);
 
-      expect(localStorageMock.setItem).toHaveBeenCalledWith(key, JSON.stringify(mockTable));
+      expect(localStorageMock.setItem).toHaveBeenCalledWith(
+        key,
+        JSON.stringify(mockTable),
+      );
     });
 
     it('should throw error when localStorage fails', () => {
@@ -120,12 +136,18 @@ describe('StorageService', () => {
         throw new Error('Quota exceeded');
       });
 
-      const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+      const consoleSpy = vi
+        .spyOn(console, 'error')
+        .mockImplementation(() => {});
 
-      expect(() => StorageService.saveCompetencyTable(playerName, mockTable))
-        .toThrow('Failed to save competency table');
+      expect(() =>
+        StorageService.saveCompetencyTable(playerName, mockTable),
+      ).toThrow('Failed to save competency table');
 
-      expect(consoleSpy).toHaveBeenCalledWith('Error saving competency table:', expect.any(Error));
+      expect(consoleSpy).toHaveBeenCalledWith(
+        'Error saving competency table:',
+        expect.any(Error),
+      );
 
       consoleSpy.mockRestore();
     });
@@ -168,12 +190,17 @@ describe('StorageService', () => {
         throw new Error('localStorage error');
       });
 
-      const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+      const consoleSpy = vi
+        .spyOn(console, 'error')
+        .mockImplementation(() => {});
 
       const result = StorageService.getAnswerHistory(playerName);
 
       expect(localStorageMock.getItem).toHaveBeenCalledWith(key);
-      expect(consoleSpy).toHaveBeenCalledWith('Error getting answer history:', expect.any(Error));
+      expect(consoleSpy).toHaveBeenCalledWith(
+        'Error getting answer history:',
+        expect.any(Error),
+      );
       expect(result).toEqual([]);
 
       consoleSpy.mockRestore();
@@ -190,7 +217,10 @@ describe('StorageService', () => {
 
       StorageService.saveAnswerHistory(playerName, mockHistory);
 
-      expect(localStorageMock.setItem).toHaveBeenCalledWith(key, JSON.stringify(mockHistory));
+      expect(localStorageMock.setItem).toHaveBeenCalledWith(
+        key,
+        JSON.stringify(mockHistory),
+      );
     });
 
     it('should throw error when localStorage fails', () => {
@@ -203,12 +233,18 @@ describe('StorageService', () => {
         throw new Error('Quota exceeded');
       });
 
-      const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+      const consoleSpy = vi
+        .spyOn(console, 'error')
+        .mockImplementation(() => {});
 
-      expect(() => StorageService.saveAnswerHistory(playerName, mockHistory))
-        .toThrow('Failed to save answer history');
+      expect(() =>
+        StorageService.saveAnswerHistory(playerName, mockHistory),
+      ).toThrow('Failed to save answer history');
 
-      expect(consoleSpy).toHaveBeenCalledWith('Error saving answer history:', expect.any(Error));
+      expect(consoleSpy).toHaveBeenCalledWith(
+        'Error saving answer history:',
+        expect.any(Error),
+      );
 
       consoleSpy.mockRestore();
     });
@@ -248,12 +284,17 @@ describe('StorageService', () => {
         throw new Error('localStorage error');
       });
 
-      const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+      const consoleSpy = vi
+        .spyOn(console, 'error')
+        .mockImplementation(() => {});
 
       const result = StorageService.getPlayCount(playerName);
 
       expect(localStorageMock.getItem).toHaveBeenCalledWith(key);
-      expect(consoleSpy).toHaveBeenCalledWith('Error getting play count:', expect.any(Error));
+      expect(consoleSpy).toHaveBeenCalledWith(
+        'Error getting play count:',
+        expect.any(Error),
+      );
       expect(result).toBe(0);
 
       consoleSpy.mockRestore();
@@ -280,7 +321,10 @@ describe('StorageService', () => {
 
       StorageService.savePlayCount(playerName, playCount);
 
-      expect(localStorageMock.setItem).toHaveBeenCalledWith(key, playCount.toString());
+      expect(localStorageMock.setItem).toHaveBeenCalledWith(
+        key,
+        playCount.toString(),
+      );
     });
 
     it('should throw error when localStorage fails', () => {
@@ -291,12 +335,18 @@ describe('StorageService', () => {
         throw new Error('Quota exceeded');
       });
 
-      const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+      const consoleSpy = vi
+        .spyOn(console, 'error')
+        .mockImplementation(() => {});
 
-      expect(() => StorageService.savePlayCount(playerName, playCount))
-        .toThrow('Failed to save play count');
+      expect(() => StorageService.savePlayCount(playerName, playCount)).toThrow(
+        'Failed to save play count',
+      );
 
-      expect(consoleSpy).toHaveBeenCalledWith('Error saving play count:', expect.any(Error));
+      expect(consoleSpy).toHaveBeenCalledWith(
+        'Error saving play count:',
+        expect.any(Error),
+      );
 
       consoleSpy.mockRestore();
     });
@@ -336,12 +386,17 @@ describe('StorageService', () => {
         throw new Error('localStorage error');
       });
 
-      const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+      const consoleSpy = vi
+        .spyOn(console, 'error')
+        .mockImplementation(() => {});
 
       const result = StorageService.getHighestMastery(playerName);
 
       expect(localStorageMock.getItem).toHaveBeenCalledWith(key);
-      expect(consoleSpy).toHaveBeenCalledWith('Error getting highest mastery:', expect.any(Error));
+      expect(consoleSpy).toHaveBeenCalledWith(
+        'Error getting highest mastery:',
+        expect.any(Error),
+      );
       expect(result).toBe(0);
 
       consoleSpy.mockRestore();
@@ -356,7 +411,10 @@ describe('StorageService', () => {
 
       StorageService.saveHighestMastery(playerName, mastery);
 
-      expect(localStorageMock.setItem).toHaveBeenCalledWith(key, mastery.toString());
+      expect(localStorageMock.setItem).toHaveBeenCalledWith(
+        key,
+        mastery.toString(),
+      );
     });
 
     it('should throw error when localStorage fails', () => {
@@ -367,12 +425,18 @@ describe('StorageService', () => {
         throw new Error('Quota exceeded');
       });
 
-      const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+      const consoleSpy = vi
+        .spyOn(console, 'error')
+        .mockImplementation(() => {});
 
-      expect(() => StorageService.saveHighestMastery(playerName, mastery))
-        .toThrow('Failed to save highest mastery');
+      expect(() =>
+        StorageService.saveHighestMastery(playerName, mastery),
+      ).toThrow('Failed to save highest mastery');
 
-      expect(consoleSpy).toHaveBeenCalledWith('Error saving highest mastery:', expect.any(Error));
+      expect(consoleSpy).toHaveBeenCalledWith(
+        'Error saving highest mastery:',
+        expect.any(Error),
+      );
 
       consoleSpy.mockRestore();
     });
@@ -404,12 +468,17 @@ describe('StorageService', () => {
         throw new Error('localStorage error');
       });
 
-      const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+      const consoleSpy = vi
+        .spyOn(console, 'error')
+        .mockImplementation(() => {});
 
       const result = StorageService.getPlayerList();
 
       expect(localStorageMock.getItem).toHaveBeenCalledWith('playerList');
-      expect(consoleSpy).toHaveBeenCalledWith('Error getting player list:', expect.any(Error));
+      expect(consoleSpy).toHaveBeenCalledWith(
+        'Error getting player list:',
+        expect.any(Error),
+      );
       expect(result).toEqual([]);
 
       consoleSpy.mockRestore();
@@ -422,7 +491,10 @@ describe('StorageService', () => {
 
       StorageService.savePlayerList(mockPlayers);
 
-      expect(localStorageMock.setItem).toHaveBeenCalledWith('playerList', JSON.stringify(mockPlayers));
+      expect(localStorageMock.setItem).toHaveBeenCalledWith(
+        'playerList',
+        JSON.stringify(mockPlayers),
+      );
     });
 
     it('should throw error when localStorage fails', () => {
@@ -432,12 +504,18 @@ describe('StorageService', () => {
         throw new Error('Quota exceeded');
       });
 
-      const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+      const consoleSpy = vi
+        .spyOn(console, 'error')
+        .mockImplementation(() => {});
 
-      expect(() => StorageService.savePlayerList(mockPlayers))
-        .toThrow('Failed to save player list');
+      expect(() => StorageService.savePlayerList(mockPlayers)).toThrow(
+        'Failed to save player list',
+      );
 
-      expect(consoleSpy).toHaveBeenCalledWith('Error saving player list:', expect.any(Error));
+      expect(consoleSpy).toHaveBeenCalledWith(
+        'Error saving player list:',
+        expect.any(Error),
+      );
 
       consoleSpy.mockRestore();
     });
@@ -469,12 +547,17 @@ describe('StorageService', () => {
         throw new Error('localStorage error');
       });
 
-      const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+      const consoleSpy = vi
+        .spyOn(console, 'error')
+        .mockImplementation(() => {});
 
       const result = StorageService.getActivePlayer();
 
       expect(localStorageMock.getItem).toHaveBeenCalledWith('activePlayer');
-      expect(consoleSpy).toHaveBeenCalledWith('Error getting active player:', expect.any(Error));
+      expect(consoleSpy).toHaveBeenCalledWith(
+        'Error getting active player:',
+        expect.any(Error),
+      );
       expect(result).toBeNull();
 
       consoleSpy.mockRestore();
@@ -487,7 +570,10 @@ describe('StorageService', () => {
 
       StorageService.setActivePlayer(playerName);
 
-      expect(localStorageMock.setItem).toHaveBeenCalledWith('activePlayer', playerName);
+      expect(localStorageMock.setItem).toHaveBeenCalledWith(
+        'activePlayer',
+        playerName,
+      );
     });
 
     it('should throw error when localStorage fails', () => {
@@ -497,12 +583,18 @@ describe('StorageService', () => {
         throw new Error('Quota exceeded');
       });
 
-      const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+      const consoleSpy = vi
+        .spyOn(console, 'error')
+        .mockImplementation(() => {});
 
-      expect(() => StorageService.setActivePlayer(playerName))
-        .toThrow('Failed to set active player');
+      expect(() => StorageService.setActivePlayer(playerName)).toThrow(
+        'Failed to set active player',
+      );
 
-      expect(consoleSpy).toHaveBeenCalledWith('Error setting active player:', expect.any(Error));
+      expect(consoleSpy).toHaveBeenCalledWith(
+        'Error setting active player:',
+        expect.any(Error),
+      );
 
       consoleSpy.mockRestore();
     });
@@ -514,10 +606,18 @@ describe('StorageService', () => {
 
       StorageService.removePlayerData(playerName);
 
-      expect(localStorageMock.removeItem).toHaveBeenCalledWith(`player_${playerName}_competencyTable`);
-      expect(localStorageMock.removeItem).toHaveBeenCalledWith(`player_${playerName}_answerHistory`);
-      expect(localStorageMock.removeItem).toHaveBeenCalledWith(`player_${playerName}_playCount`);
-      expect(localStorageMock.removeItem).toHaveBeenCalledWith(`player_${playerName}_highestMastery`);
+      expect(localStorageMock.removeItem).toHaveBeenCalledWith(
+        `player_${playerName}_competencyTable`,
+      );
+      expect(localStorageMock.removeItem).toHaveBeenCalledWith(
+        `player_${playerName}_answerHistory`,
+      );
+      expect(localStorageMock.removeItem).toHaveBeenCalledWith(
+        `player_${playerName}_playCount`,
+      );
+      expect(localStorageMock.removeItem).toHaveBeenCalledWith(
+        `player_${playerName}_highestMastery`,
+      );
     });
 
     it('should throw error when localStorage fails', () => {
@@ -527,12 +627,18 @@ describe('StorageService', () => {
         throw new Error('localStorage error');
       });
 
-      const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+      const consoleSpy = vi
+        .spyOn(console, 'error')
+        .mockImplementation(() => {});
 
-      expect(() => StorageService.removePlayerData(playerName))
-        .toThrow('Failed to remove player data');
+      expect(() => StorageService.removePlayerData(playerName)).toThrow(
+        'Failed to remove player data',
+      );
 
-      expect(consoleSpy).toHaveBeenCalledWith('Error removing player data:', expect.any(Error));
+      expect(consoleSpy).toHaveBeenCalledWith(
+        'Error removing player data:',
+        expect.any(Error),
+      );
 
       consoleSpy.mockRestore();
     });
@@ -545,8 +651,10 @@ describe('StorageService', () => {
 
       // Mock existing data for old player
       localStorageMock.getItem.mockImplementation((key) => {
-        if (key === `player_${oldName}_competencyTable`) return '[{"puzzle":"test","rating":1,"userRating":1}]';
-        if (key === `player_${oldName}_answerHistory`) return '[{"puzzle":"test","time":1,"correct":true}]';
+        if (key === `player_${oldName}_competencyTable`)
+          return '[{"puzzle":"test","rating":1,"userRating":1}]';
+        if (key === `player_${oldName}_answerHistory`)
+          return '[{"puzzle":"test","time":1,"correct":true}]';
         if (key === `player_${oldName}_playCount`) return '5';
         if (key === `player_${oldName}_highestMastery`) return '80.5';
         return null;
@@ -555,22 +663,50 @@ describe('StorageService', () => {
       StorageService.renamePlayerData(oldName, newName);
 
       // Verify old keys were read
-      expect(localStorageMock.getItem).toHaveBeenCalledWith(`player_${oldName}_competencyTable`);
-      expect(localStorageMock.getItem).toHaveBeenCalledWith(`player_${oldName}_answerHistory`);
-      expect(localStorageMock.getItem).toHaveBeenCalledWith(`player_${oldName}_playCount`);
-      expect(localStorageMock.getItem).toHaveBeenCalledWith(`player_${oldName}_highestMastery`);
+      expect(localStorageMock.getItem).toHaveBeenCalledWith(
+        `player_${oldName}_competencyTable`,
+      );
+      expect(localStorageMock.getItem).toHaveBeenCalledWith(
+        `player_${oldName}_answerHistory`,
+      );
+      expect(localStorageMock.getItem).toHaveBeenCalledWith(
+        `player_${oldName}_playCount`,
+      );
+      expect(localStorageMock.getItem).toHaveBeenCalledWith(
+        `player_${oldName}_highestMastery`,
+      );
 
       // Verify new keys were set with same data
-      expect(localStorageMock.setItem).toHaveBeenCalledWith(`player_${newName}_competencyTable`, '[{"puzzle":"test","rating":1,"userRating":1}]');
-      expect(localStorageMock.setItem).toHaveBeenCalledWith(`player_${newName}_answerHistory`, '[{"puzzle":"test","time":1,"correct":true}]');
-      expect(localStorageMock.setItem).toHaveBeenCalledWith(`player_${newName}_playCount`, '5');
-      expect(localStorageMock.setItem).toHaveBeenCalledWith(`player_${newName}_highestMastery`, '80.5');
+      expect(localStorageMock.setItem).toHaveBeenCalledWith(
+        `player_${newName}_competencyTable`,
+        '[{"puzzle":"test","rating":1,"userRating":1}]',
+      );
+      expect(localStorageMock.setItem).toHaveBeenCalledWith(
+        `player_${newName}_answerHistory`,
+        '[{"puzzle":"test","time":1,"correct":true}]',
+      );
+      expect(localStorageMock.setItem).toHaveBeenCalledWith(
+        `player_${newName}_playCount`,
+        '5',
+      );
+      expect(localStorageMock.setItem).toHaveBeenCalledWith(
+        `player_${newName}_highestMastery`,
+        '80.5',
+      );
 
       // Verify old keys were removed
-      expect(localStorageMock.removeItem).toHaveBeenCalledWith(`player_${oldName}_competencyTable`);
-      expect(localStorageMock.removeItem).toHaveBeenCalledWith(`player_${oldName}_answerHistory`);
-      expect(localStorageMock.removeItem).toHaveBeenCalledWith(`player_${oldName}_playCount`);
-      expect(localStorageMock.removeItem).toHaveBeenCalledWith(`player_${oldName}_highestMastery`);
+      expect(localStorageMock.removeItem).toHaveBeenCalledWith(
+        `player_${oldName}_competencyTable`,
+      );
+      expect(localStorageMock.removeItem).toHaveBeenCalledWith(
+        `player_${oldName}_answerHistory`,
+      );
+      expect(localStorageMock.removeItem).toHaveBeenCalledWith(
+        `player_${oldName}_playCount`,
+      );
+      expect(localStorageMock.removeItem).toHaveBeenCalledWith(
+        `player_${oldName}_highestMastery`,
+      );
     });
 
     it('should skip keys that do not exist', () => {
@@ -579,19 +715,30 @@ describe('StorageService', () => {
 
       // Mock only some data existing
       localStorageMock.getItem.mockImplementation((key) => {
-        if (key === `player_${oldName}_competencyTable`) return '[{"puzzle":"test","rating":1,"userRating":1}]';
+        if (key === `player_${oldName}_competencyTable`)
+          return '[{"puzzle":"test","rating":1,"userRating":1}]';
         return null; // Other keys don't exist
       });
 
       StorageService.renamePlayerData(oldName, newName);
 
       // Should only set and remove the existing key
-      expect(localStorageMock.setItem).toHaveBeenCalledWith(`player_${newName}_competencyTable`, '[{"puzzle":"test","rating":1,"userRating":1}]');
-      expect(localStorageMock.removeItem).toHaveBeenCalledWith(`player_${oldName}_competencyTable`);
+      expect(localStorageMock.setItem).toHaveBeenCalledWith(
+        `player_${newName}_competencyTable`,
+        '[{"puzzle":"test","rating":1,"userRating":1}]',
+      );
+      expect(localStorageMock.removeItem).toHaveBeenCalledWith(
+        `player_${oldName}_competencyTable`,
+      );
 
       // Should not set or remove non-existing keys
-      expect(localStorageMock.setItem).not.toHaveBeenCalledWith(`player_${newName}_answerHistory`, expect.any(String));
-      expect(localStorageMock.removeItem).not.toHaveBeenCalledWith(`player_${oldName}_answerHistory`);
+      expect(localStorageMock.setItem).not.toHaveBeenCalledWith(
+        `player_${newName}_answerHistory`,
+        expect.any(String),
+      );
+      expect(localStorageMock.removeItem).not.toHaveBeenCalledWith(
+        `player_${oldName}_answerHistory`,
+      );
     });
 
     it('should throw error when localStorage fails', () => {
@@ -602,12 +749,18 @@ describe('StorageService', () => {
         throw new Error('localStorage error');
       });
 
-      const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+      const consoleSpy = vi
+        .spyOn(console, 'error')
+        .mockImplementation(() => {});
 
-      expect(() => StorageService.renamePlayerData(oldName, newName))
-        .toThrow('Failed to rename player data');
+      expect(() => StorageService.renamePlayerData(oldName, newName)).toThrow(
+        'Failed to rename player data',
+      );
 
-      expect(consoleSpy).toHaveBeenCalledWith('Error renaming player data:', expect.any(Error));
+      expect(consoleSpy).toHaveBeenCalledWith(
+        'Error renaming player data:',
+        expect.any(Error),
+      );
 
       consoleSpy.mockRestore();
     });
@@ -620,12 +773,18 @@ describe('StorageService', () => {
         throw quotaError;
       });
 
-      const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+      const consoleSpy = vi
+        .spyOn(console, 'error')
+        .mockImplementation(() => {});
 
-      expect(() => StorageService.saveCompetencyTable('test', []))
-        .toThrow('Failed to save competency table');
+      expect(() => StorageService.saveCompetencyTable('test', [])).toThrow(
+        'Failed to save competency table',
+      );
 
-      expect(consoleSpy).toHaveBeenCalledWith('Error saving competency table:', quotaError);
+      expect(consoleSpy).toHaveBeenCalledWith(
+        'Error saving competency table:',
+        quotaError,
+      );
 
       consoleSpy.mockRestore();
     });
@@ -638,12 +797,17 @@ describe('StorageService', () => {
         throw securityError;
       });
 
-      const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+      const consoleSpy = vi
+        .spyOn(console, 'error')
+        .mockImplementation(() => {});
 
       const result = StorageService.getCompetencyTable('test');
 
       expect(result).toEqual([]);
-      expect(consoleSpy).toHaveBeenCalledWith('Error getting competency table:', securityError);
+      expect(consoleSpy).toHaveBeenCalledWith(
+        'Error getting competency table:',
+        securityError,
+      );
 
       consoleSpy.mockRestore();
     });
@@ -670,12 +834,17 @@ describe('StorageService', () => {
       // JSON.stringify(undefined) returns "undefined", which is invalid JSON
       localStorageMock.getItem.mockReturnValue('undefined');
 
-      const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+      const consoleSpy = vi
+        .spyOn(console, 'error')
+        .mockImplementation(() => {});
 
       const result = StorageService.getCompetencyTable('test');
 
       expect(result).toEqual([]);
-      expect(consoleSpy).toHaveBeenCalledWith('Error getting competency table:', expect.any(SyntaxError));
+      expect(consoleSpy).toHaveBeenCalledWith(
+        'Error getting competency table:',
+        expect.any(SyntaxError),
+      );
 
       consoleSpy.mockRestore();
     });
@@ -685,7 +854,7 @@ describe('StorageService', () => {
         { puzzle: 'puzzle1', rating: 1, userRating: 1 },
         null,
         undefined,
-        { puzzle: 'puzzle2', rating: 2, userRating: 2 }
+        { puzzle: 'puzzle2', rating: 2, userRating: 2 },
       ];
 
       // JSON.stringify converts undefined to null
@@ -724,13 +893,15 @@ describe('StorageService', () => {
 
     it('should handle special characters in player names', () => {
       const playerName = 'test-player_123@domain.com';
-      const mockTable: CompetencyEntry[] = [{ puzzle: 'test', rating: 1, userRating: 1 }];
+      const mockTable: CompetencyEntry[] = [
+        { puzzle: 'test', rating: 1, userRating: 1 },
+      ];
 
       StorageService.saveCompetencyTable(playerName, mockTable);
 
       expect(localStorageMock.setItem).toHaveBeenCalledWith(
         `player_${playerName}_competencyTable`,
-        JSON.stringify(mockTable)
+        JSON.stringify(mockTable),
       );
     });
   });

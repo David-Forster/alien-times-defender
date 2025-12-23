@@ -1,6 +1,12 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { FeedbackManager } from '../FeedbackManager';
-import { WaveProgress, WaveTransitionStats, WaveSpecialRule, WaveConfiguration, ScoreBreakdown } from '../../interfaces/IWaveTypes';
+import {
+  WaveProgress,
+  WaveTransitionStats,
+  WaveSpecialRule,
+  WaveConfiguration,
+  ScoreBreakdown,
+} from '../../interfaces/IWaveTypes';
 
 // Mock Phaser
 const mockScene = {
@@ -11,38 +17,38 @@ const mockScene = {
       destroy: vi.fn(),
       setDepth: vi.fn().mockReturnThis(),
       setAlpha: vi.fn().mockReturnThis(),
-      setScale: vi.fn().mockReturnThis()
+      setScale: vi.fn().mockReturnThis(),
     }),
     sprite: vi.fn().mockReturnValue({
       setScale: vi.fn().mockReturnThis(),
       setAlpha: vi.fn().mockReturnThis(),
-      destroy: vi.fn()
+      destroy: vi.fn(),
     }),
     container: vi.fn().mockReturnValue({
       add: vi.fn().mockReturnThis(),
       setDepth: vi.fn().mockReturnThis(),
-      destroy: vi.fn()
+      destroy: vi.fn(),
     }),
     rectangle: vi.fn().mockReturnValue({
-      setOrigin: vi.fn().mockReturnThis()
-    })
+      setOrigin: vi.fn().mockReturnThis(),
+    }),
   },
   tweens: {
-    add: vi.fn()
+    add: vi.fn(),
   },
   data: {
     get: vi.fn(),
-    set: vi.fn()
-  }
+    set: vi.fn(),
+  },
 };
 
 vi.mock('phaser', () => ({
   default: {
     Scene: class MockScene {},
     Math: {
-      Between: vi.fn().mockReturnValue(100)
-    }
-  }
+      Between: vi.fn().mockReturnValue(100),
+    },
+  },
 }));
 
 describe('FeedbackManager', () => {
@@ -69,7 +75,7 @@ describe('FeedbackManager', () => {
       expect(mockScene.add.text).toHaveBeenCalledWith(750, 30, '1 / 4', {
         fontSize: '24px',
         color: '#ffffff',
-        fontFamily: 'Orbitron'
+        fontFamily: 'Orbitron',
       });
       expect(feedbackManager.progressText.setOrigin).toHaveBeenCalledWith(1, 0);
     });
@@ -82,7 +88,12 @@ describe('FeedbackManager', () => {
 
       expect(mockScene.add.sprite).toHaveBeenCalledTimes(lives);
       for (let i = 0; i < lives; i++) {
-        expect(mockScene.add.sprite).toHaveBeenNthCalledWith(i + 1, 50 + i * 40, 550, 'ship');
+        expect(mockScene.add.sprite).toHaveBeenNthCalledWith(
+          i + 1,
+          50 + i * 40,
+          550,
+          'ship',
+        );
       }
       expect(feedbackManager.lifeIcons).toHaveLength(lives);
     });
@@ -118,7 +129,7 @@ describe('FeedbackManager', () => {
         duration: 100,
         yoyo: true,
         repeat: 3,
-        ease: 'Linear'
+        ease: 'Linear',
       });
       expect(feedbackManager.feedbackAdded).toBe(true);
     });
@@ -135,7 +146,7 @@ describe('FeedbackManager', () => {
       expect(mockScene.add.text).toHaveBeenCalledWith(x, y, '+10', {
         fontSize: '64px',
         color: '#00ff00',
-        fontFamily: 'Orbitron'
+        fontFamily: 'Orbitron',
       });
       expect(mockScene.tweens.add).toHaveBeenCalledWith({
         targets: expect.any(Object),
@@ -143,7 +154,7 @@ describe('FeedbackManager', () => {
         y: y - 50,
         alpha: 0,
         duration: 1000,
-        onComplete: expect.any(Function)
+        onComplete: expect.any(Function),
       });
     });
 
@@ -157,7 +168,7 @@ describe('FeedbackManager', () => {
       expect(mockScene.add.text).toHaveBeenCalledWith(x, y, '-5', {
         fontSize: '64px',
         color: '#ff0000',
-        fontFamily: 'Orbitron'
+        fontFamily: 'Orbitron',
       });
       expect(mockScene.tweens.add).toHaveBeenCalledWith({
         targets: expect.any(Object),
@@ -165,7 +176,7 @@ describe('FeedbackManager', () => {
         y: y + 50,
         alpha: 0,
         duration: 1000,
-        onComplete: expect.any(Function)
+        onComplete: expect.any(Function),
       });
     });
   });
@@ -176,7 +187,9 @@ describe('FeedbackManager', () => {
 
       feedbackManager.updateProgress(5, 10);
 
-      expect(feedbackManager.progressText.setText).toHaveBeenCalledWith('5 / 10');
+      expect(feedbackManager.progressText.setText).toHaveBeenCalledWith(
+        '5 / 10',
+      );
     });
   });
 
@@ -230,7 +243,7 @@ describe('FeedbackManager', () => {
       expect(mockScene.add.text).toHaveBeenCalledWith(400, 300, '+100', {
         fontSize: '64px',
         color: '#00ff00',
-        fontFamily: 'Orbitron'
+        fontFamily: 'Orbitron',
       });
       expect(mockScene.tweens.add).toHaveBeenCalledWith({
         targets: expect.any(Object),
@@ -238,7 +251,7 @@ describe('FeedbackManager', () => {
         y: 250,
         alpha: 0,
         duration: 1000,
-        onComplete: expect.any(Function)
+        onComplete: expect.any(Function),
       });
     });
   });
@@ -256,7 +269,7 @@ describe('FeedbackManager', () => {
         alpha: 0,
         duration: 3000,
         delay: 1000,
-        onComplete: expect.any(Function)
+        onComplete: expect.any(Function),
       });
     });
   });
@@ -267,13 +280,15 @@ describe('FeedbackManager', () => {
         currentWave: 2,
         totalWaves: 3,
         puzzlesCompleted: 5,
-        puzzlesRequired: 10
+        puzzlesRequired: 10,
       };
       feedbackManager.progressText = mockScene.add.text() as any;
 
       feedbackManager.showWaveProgress(progress);
 
-      expect(feedbackManager.progressText.setText).toHaveBeenCalledWith('Wave 2/3: 5/10');
+      expect(feedbackManager.progressText.setText).toHaveBeenCalledWith(
+        'Wave 2/3: 5/10',
+      );
     });
   });
 
@@ -286,9 +301,12 @@ describe('FeedbackManager', () => {
       expect(mockScene.add.text).toHaveBeenCalledWith(700, 50, 'Score: 250', {
         fontSize: '24px',
         color: '#ffffff',
-        fontFamily: 'Orbitron'
+        fontFamily: 'Orbitron',
       });
-      expect(mockScene.data.set).toHaveBeenCalledWith('scoreText', expect.any(Object));
+      expect(mockScene.data.set).toHaveBeenCalledWith(
+        'scoreText',
+        expect.any(Object),
+      );
     });
 
     it('should destroy previous score text', () => {
@@ -308,14 +326,17 @@ describe('FeedbackManager', () => {
       const stats: WaveTransitionStats = {
         accuracy: 0.85,
         timeBonus: 20,
-        bonus: 30
+        bonus: 30,
       };
 
       feedbackManager.showWaveTransition(waveNumber, stats);
 
       expect(mockScene.add.container).toHaveBeenCalledWith(400, 300);
       expect(mockScene.add.text).toHaveBeenCalledTimes(5);
-      expect(mockScene.data.set).toHaveBeenCalledWith('waveTransition', expect.any(Object));
+      expect(mockScene.data.set).toHaveBeenCalledWith(
+        'waveTransition',
+        expect.any(Object),
+      );
     });
   });
 
@@ -323,14 +344,17 @@ describe('FeedbackManager', () => {
     it('should show special rules', () => {
       const rules: WaveSpecialRule[] = [
         { type: 'timeLimit', parameters: { limit: 30 } },
-        { type: 'noHints', parameters: {} }
+        { type: 'noHints', parameters: {} },
       ];
 
       feedbackManager.showWaveSpecialRules(rules);
 
       expect(mockScene.add.container).toHaveBeenCalledWith(50, 100);
       expect(mockScene.add.text).toHaveBeenCalledTimes(rules.length);
-      expect(mockScene.data.set).toHaveBeenCalledWith('waveRules', expect.any(Object));
+      expect(mockScene.data.set).toHaveBeenCalledWith(
+        'waveRules',
+        expect.any(Object),
+      );
     });
   });
 
@@ -340,7 +364,7 @@ describe('FeedbackManager', () => {
         name: 'Test Wave',
         difficultyMultiplier: 1.5,
         puzzlesRequired: 10,
-        specialRules: []
+        specialRules: [],
       };
 
       feedbackManager.updateWaveUI(config);
@@ -348,9 +372,12 @@ describe('FeedbackManager', () => {
       expect(mockScene.add.text).toHaveBeenCalledWith(400, 20, 'Test Wave', {
         fontSize: '20px',
         color: '#ffffff',
-        fontFamily: 'Orbitron'
+        fontFamily: 'Orbitron',
       });
-      expect(mockScene.data.set).toHaveBeenCalledWith('waveNameText', expect.any(Object));
+      expect(mockScene.data.set).toHaveBeenCalledWith(
+        'waveNameText',
+        expect.any(Object),
+      );
     });
 
     it('should destroy previous wave name text', () => {
@@ -360,7 +387,7 @@ describe('FeedbackManager', () => {
         name: 'New Wave',
         difficultyMultiplier: 1.0,
         puzzlesRequired: 5,
-        specialRules: []
+        specialRules: [],
       };
 
       feedbackManager.updateWaveUI(config);
@@ -375,14 +402,17 @@ describe('FeedbackManager', () => {
         totalScore: 500,
         waveReached: 3,
         puzzleScores: [100, 120, 80],
-        waveBonuses: [50, 60, 70]
+        waveBonuses: [50, 60, 70],
       };
 
       feedbackManager.showScoreBreakdown(breakdown);
 
       expect(mockScene.add.container).toHaveBeenCalledWith(400, 300);
       expect(mockScene.add.text).toHaveBeenCalledTimes(5);
-      expect(mockScene.data.set).toHaveBeenCalledWith('scoreBreakdown', expect.any(Object));
+      expect(mockScene.data.set).toHaveBeenCalledWith(
+        'scoreBreakdown',
+        expect.any(Object),
+      );
     });
   });
 
@@ -390,26 +420,36 @@ describe('FeedbackManager', () => {
     it('should show intermission with refill option', () => {
       const waveNumber = 2;
       const stats: WaveTransitionStats = {
-        accuracy: 0.90,
+        accuracy: 0.9,
         timeBonus: 25,
-        bonus: 40
+        bonus: 40,
       };
       const canRefillLives = true;
 
       feedbackManager.showIntermission(waveNumber, stats, canRefillLives);
 
       expect(mockScene.add.container).toHaveBeenCalledWith(400, 300);
-      expect(mockScene.add.rectangle).toHaveBeenCalledWith(0, 0, 600, 400, 0x000000, 0.8);
+      expect(mockScene.add.rectangle).toHaveBeenCalledWith(
+        0,
+        0,
+        600,
+        400,
+        0x000000,
+        0.8,
+      );
       expect(mockScene.add.text).toHaveBeenCalledTimes(6); // title, accuracy, timeBonus, bonus, refill, continue
-      expect(mockScene.data.set).toHaveBeenCalledWith('intermission', expect.any(Object));
+      expect(mockScene.data.set).toHaveBeenCalledWith(
+        'intermission',
+        expect.any(Object),
+      );
     });
 
     it('should show intermission without refill option', () => {
       const waveNumber = 2;
       const stats: WaveTransitionStats = {
-        accuracy: 0.90,
+        accuracy: 0.9,
         timeBonus: 25,
-        bonus: 40
+        bonus: 40,
       };
       const canRefillLives = false;
 
@@ -427,15 +467,18 @@ describe('FeedbackManager', () => {
         puzzlesRequired: 8,
         specialRules: [
           { type: 'speedUp', parameters: { factor: 1.5 } },
-          { type: 'extraLives', parameters: { count: 2 } }
-        ]
+          { type: 'extraLives', parameters: { count: 2 } },
+        ],
       };
 
       feedbackManager.showWaveIndicators(config);
 
       expect(mockScene.add.container).toHaveBeenCalledWith(50, 50);
       expect(mockScene.add.text).toHaveBeenCalledTimes(4); // name, difficulty, 2 rules
-      expect(mockScene.data.set).toHaveBeenCalledWith('waveIndicators', expect.any(Object));
+      expect(mockScene.data.set).toHaveBeenCalledWith(
+        'waveIndicators',
+        expect.any(Object),
+      );
     });
   });
 });

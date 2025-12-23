@@ -8,20 +8,20 @@ vi.mock('../../utils/DIContainer', () => {
     createUI: vi.fn(),
     getFocusableElements: vi.fn().mockReturnValue([]),
     scrollDown: vi.fn(),
-    scrollUp: vi.fn()
+    scrollUp: vi.fn(),
   };
 
   const navigationManagerMock = {
     setFocusableElements: vi.fn(),
     setCurrentFocusIndex: vi.fn(),
-    updateHighlight: vi.fn()
+    updateHighlight: vi.fn(),
   };
 
   const dialogManagerMock = {
     showAddPlayerDialog: vi.fn(),
     showError: vi.fn(),
     showAboutDialog: vi.fn(),
-    closeDialog: vi.fn()
+    closeDialog: vi.fn(),
   };
 
   return {
@@ -32,9 +32,9 @@ vi.mock('../../utils/DIContainer', () => {
           return uiManagerMock;
         }),
         getNavigationManager: vi.fn().mockReturnValue(navigationManagerMock),
-        getDialogManager: vi.fn().mockReturnValue(dialogManagerMock)
-      })
-    }
+        getDialogManager: vi.fn().mockReturnValue(dialogManagerMock),
+      }),
+    },
   };
 });
 
@@ -47,45 +47,45 @@ import { GameMode } from '../../constants/game';
 vi.mock('../../utils/player', () => ({
   getPlayerList: vi.fn(),
   addPlayer: vi.fn(),
-  setActivePlayer: vi.fn()
+  setActivePlayer: vi.fn(),
 }));
 
 vi.mock('../../utils/starfieldSelector', () => ({
-  getRandomStarfieldPath: vi.fn()
+  getRandomStarfieldPath: vi.fn(),
 }));
 
 vi.mock('../../constants', () => ({
   GameMode: {
     CLASSIC: 'classic',
-    WAVE: 'wave'
-  }
+    WAVE: 'wave',
+  },
 }));
 
 // Mock Phaser components
 const mockLoad = {
-  image: vi.fn()
+  image: vi.fn(),
 };
 
 const mockAdd = {
   blitter: vi.fn(() => ({
     create: vi.fn(),
-    y: 0
-  }))
+    y: 0,
+  })),
 };
 
 const mockScene = {
   start: vi.fn(),
-  restart: vi.fn()
+  restart: vi.fn(),
 };
 
 const mockInput = {
-  on: vi.fn()
+  on: vi.fn(),
 };
 
 const mockTextures = {
   get: vi.fn(() => ({
-    getSourceImage: vi.fn(() => ({ height: 1024 }))
-  }))
+    getSourceImage: vi.fn(() => ({ height: 1024 })),
+  })),
 };
 
 vi.mock('phaser', () => ({
@@ -100,8 +100,8 @@ vi.mock('phaser', () => ({
       constructor(key?: string) {
         this.scene.key = key || 'MockScene';
       }
-    }
-  }
+    },
+  },
 }));
 
 describe('MenuScene', () => {
@@ -139,7 +139,10 @@ describe('MenuScene', () => {
       scene.preload();
 
       expect(mockGetRandomStarfieldPath).toHaveBeenCalled();
-      expect(mockLoad.image).toHaveBeenCalledWith('starfield', '/starfields/Starfield1.png');
+      expect(mockLoad.image).toHaveBeenCalledWith(
+        'starfield',
+        '/starfields/Starfield1.png',
+      );
     });
   });
 
@@ -230,8 +233,12 @@ describe('MenuScene', () => {
 
       expect(DIContainer.getInstance).toHaveBeenCalled();
       expect(uiManagerMock.getFocusableElements).toHaveBeenCalled();
-      expect(navigationManagerMock.setFocusableElements).toHaveBeenCalledWith([]);
-      expect(navigationManagerMock.setCurrentFocusIndex).toHaveBeenCalledWith(0);
+      expect(navigationManagerMock.setFocusableElements).toHaveBeenCalledWith(
+        [],
+      );
+      expect(navigationManagerMock.setCurrentFocusIndex).toHaveBeenCalledWith(
+        0,
+      );
       expect(navigationManagerMock.updateHighlight).toHaveBeenCalled();
     });
 

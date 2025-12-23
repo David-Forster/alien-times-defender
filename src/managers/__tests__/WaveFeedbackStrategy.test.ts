@@ -5,15 +5,15 @@ import { FeedbackManager } from '../FeedbackManager';
 // Mock Phaser.Scene
 const mockScene = {
   add: {
-    text: vi.fn()
-  }
+    text: vi.fn(),
+  },
 };
 
 // Mock text object
 const mockText = {
   scene: mockScene,
   setOrigin: vi.fn().mockReturnThis(),
-  setText: vi.fn().mockReturnThis()
+  setText: vi.fn().mockReturnThis(),
 };
 
 mockScene.add.text.mockReturnValue(mockText);
@@ -22,7 +22,7 @@ mockScene.add.text.mockReturnValue(mockText);
 const mockFeedbackManager = {
   scene: mockScene,
   showFeedback: vi.fn(),
-  showPuzzleScore: vi.fn()
+  showPuzzleScore: vi.fn(),
 };
 
 // Mock localStorage
@@ -30,11 +30,11 @@ const localStorageMock = {
   getItem: vi.fn(),
   setItem: vi.fn(),
   removeItem: vi.fn(),
-  clear: vi.fn()
+  clear: vi.fn(),
 };
 
 Object.defineProperty(window, 'localStorage', {
-  value: localStorageMock
+  value: localStorageMock,
 });
 
 describe('WaveFeedbackStrategy', () => {
@@ -69,13 +69,23 @@ describe('WaveFeedbackStrategy', () => {
     it('should accumulate score and update display', () => {
       strategy.showPuzzleScore(100);
 
-      expect(mockScene.add.text).toHaveBeenCalledWith(400, 50, '100', expect.any(Object));
+      expect(mockScene.add.text).toHaveBeenCalledWith(
+        400,
+        50,
+        '100',
+        expect.any(Object),
+      );
     });
 
     it('should accumulate multiple scores', () => {
       strategy.showPuzzleScore(50);
 
-      expect(mockScene.add.text).toHaveBeenCalledWith(400, 50, '50', expect.any(Object));
+      expect(mockScene.add.text).toHaveBeenCalledWith(
+        400,
+        50,
+        '50',
+        expect.any(Object),
+      );
 
       strategy.showPuzzleScore(75);
 
@@ -86,7 +96,12 @@ describe('WaveFeedbackStrategy', () => {
     it('should round score display', () => {
       strategy.showPuzzleScore(123.7);
 
-      expect(mockScene.add.text).toHaveBeenCalledWith(400, 50, '124', expect.any(Object));
+      expect(mockScene.add.text).toHaveBeenCalledWith(
+        400,
+        50,
+        '124',
+        expect.any(Object),
+      );
     });
   });
 });

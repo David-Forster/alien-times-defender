@@ -11,8 +11,10 @@ import { WAVE_SUMMARY_DELAY_MS } from '../../constants/game';
 
 // Mock all dependencies
 vi.mock('../PuzzleManager', () => ({
-  PuzzleManager: vi.fn().mockImplementation(function(this: any) {
-    this.getCurrentPuzzle = vi.fn().mockReturnValue({ puzzle: '2 x 3', rating: 1, userRating: 10 });
+  PuzzleManager: vi.fn().mockImplementation(function (this: any) {
+    this.getCurrentPuzzle = vi
+      .fn()
+      .mockReturnValue({ puzzle: '2 x 3', rating: 1, userRating: 10 });
     this.updateRating = vi.fn().mockReturnValue(5);
     this.recordAnswer = vi.fn();
     this.getTimeTakenColor = vi.fn().mockReturnValue('green');
@@ -24,11 +26,11 @@ vi.mock('../PuzzleManager', () => ({
     this.times = [];
     this.correctness = [];
     return this;
-  })
+  }),
 }));
 
 vi.mock('../UIManager', () => ({
-  UIManager: vi.fn().mockImplementation(function(this: any) {
+  UIManager: vi.fn().mockImplementation(function (this: any) {
     this.setInputText = vi.fn();
     this.stopTimer = vi.fn();
     this.collapseForceField = vi.fn();
@@ -45,11 +47,11 @@ vi.mock('../UIManager', () => ({
     this.isActivated = true;
     this.puzzleShip = { x: 400, y: 300 };
     return this;
-  })
+  }),
 }));
 
 vi.mock('../GameMechanics', () => ({
-  GameMechanics: vi.fn().mockImplementation(function(this: any) {
+  GameMechanics: vi.fn().mockImplementation(function (this: any) {
     this.fireMissile = vi.fn();
     this.setupCollision = vi.fn();
     this.explodeGunship = vi.fn();
@@ -59,22 +61,22 @@ vi.mock('../GameMechanics', () => ({
     this.clearBombs = vi.fn();
     this.fireGunshipMissile = vi.fn();
     return this;
-  })
+  }),
 }));
 
 vi.mock('../SoundManager', () => ({
-  SoundManager: vi.fn().mockImplementation(function(this: any) {
+  SoundManager: vi.fn().mockImplementation(function (this: any) {
     this.correctAnswerSound = { play: vi.fn() };
     this.incorrectAnswerSound = { play: vi.fn() };
     this.sessionEndSound = { play: vi.fn() };
     this.puzzlePresentationSound = { play: vi.fn() };
     this.gunshipMissileSound = { play: vi.fn() };
     return this;
-  })
+  }),
 }));
 
 vi.mock('../WaveManager', () => ({
-  WaveManager: vi.fn().mockImplementation(function(this: any) {
+  WaveManager: vi.fn().mockImplementation(function (this: any) {
     this.isWaveComplete = vi.fn().mockReturnValue(false);
     this.incrementPuzzleCount = vi.fn();
     this.nextWave = vi.fn().mockReturnValue(false);
@@ -84,32 +86,32 @@ vi.mock('../WaveManager', () => ({
       currentWave: 1,
       totalWaves: 1,
       puzzlesCompleted: 1,
-      puzzlesRequired: 10
+      puzzlesRequired: 10,
     });
     this.hasMoreWaves = vi.fn().mockReturnValue(false);
     this.waveConfig = { difficultyMultiplier: 1.0 };
     return this;
-  })
+  }),
 }));
 
 vi.mock('../ScoringManager', () => ({
-  ScoringManager: vi.fn().mockImplementation(function(this: any) {
+  ScoringManager: vi.fn().mockImplementation(function (this: any) {
     this.calculatePuzzleScore = vi.fn().mockReturnValue(100);
     this.calculateWaveBonus = vi.fn().mockReturnValue(500);
     this.getTotalScore = vi.fn().mockReturnValue(700);
     this.getScoreBreakdown = vi.fn().mockReturnValue({
       puzzleScores: [100, 100],
       waveBonuses: [500],
-      totalScore: 700
+      totalScore: 700,
     });
     return this;
-  })
+  }),
 }));
 
 vi.mock('../HighScoreManager', () => ({
-  HighScoreManager: vi.fn().mockImplementation(function(this: any) {
+  HighScoreManager: vi.fn().mockImplementation(function (this: any) {
     return this;
-  })
+  }),
 }));
 
 // Mock Phaser
@@ -118,26 +120,26 @@ const mockScene = {
     keyboard: {
       on: vi.fn(),
       off: vi.fn(),
-      addKey: vi.fn(() => ({ isDown: false }))
-    }
+      addKey: vi.fn(() => ({ isDown: false })),
+    },
   },
   time: {
-    delayedCall: vi.fn()
+    delayedCall: vi.fn(),
   },
   scene: {
-    start: vi.fn()
+    start: vi.fn(),
   },
   add: {
     text: vi.fn(() => ({
       setOrigin: vi.fn(),
       setInteractive: vi.fn(),
       on: vi.fn(),
-      setStyle: vi.fn()
-    }))
+      setStyle: vi.fn(),
+    })),
   },
   uiManager: {
-    createReserveShips: vi.fn()
-  }
+    createReserveShips: vi.fn(),
+  },
 };
 
 vi.mock('phaser', () => ({
@@ -147,11 +149,11 @@ vi.mock('phaser', () => ({
       Keyboard: {
         KeyCodes: {
           A: 'A',
-          D: 'D'
-        }
-      }
-    }
-  }
+          D: 'D',
+        },
+      },
+    },
+  },
 }));
 
 describe('InputHandler', () => {
@@ -183,7 +185,7 @@ describe('InputHandler', () => {
       mockSoundManager,
       mockWaveManager,
       mockScoringManager,
-      mockHighScoreManager
+      mockHighScoreManager,
     );
   });
 
@@ -281,7 +283,10 @@ describe('InputHandler', () => {
 
       (inputHandler as any).nextPuzzle();
 
-      expect(mockScene.scene.start).toHaveBeenCalledWith('SummaryScene', expect.any(Object));
+      expect(mockScene.scene.start).toHaveBeenCalledWith(
+        'SummaryScene',
+        expect.any(Object),
+      );
     });
 
     it('should show wave progress in multi-wave mode', () => {
@@ -290,7 +295,7 @@ describe('InputHandler', () => {
         currentWave: 1,
         totalWaves: 3,
         puzzlesCompleted: 2,
-        puzzlesRequired: 5
+        puzzlesRequired: 5,
       });
 
       (inputHandler as any).nextPuzzle();
@@ -299,13 +304,15 @@ describe('InputHandler', () => {
         currentWave: 1,
         totalWaves: 3,
         puzzlesCompleted: 3, // incremented by 1
-        puzzlesRequired: 5
+        puzzlesRequired: 5,
       });
     });
 
     it('should show total progress in single wave mode', () => {
       mockWaveManager.totalWaves = 1;
-      mockPuzzleManager.getProgress = vi.fn().mockReturnValue({ current: 3, total: 10 });
+      mockPuzzleManager.getProgress = vi
+        .fn()
+        .mockReturnValue({ current: 3, total: 10 });
 
       (inputHandler as any).nextPuzzle();
 
@@ -352,7 +359,11 @@ describe('InputHandler', () => {
 
       (inputHandler as any).completeWave();
 
-      expect(mockScoringManager.calculateWaveBonus).toHaveBeenCalledWith(1, 0.8, expect.any(Number));
+      expect(mockScoringManager.calculateWaveBonus).toHaveBeenCalledWith(
+        1,
+        0.8,
+        expect.any(Number),
+      );
       expect(mockUIManager.showWaveComplete).toHaveBeenCalledWith(1, 500);
     });
 
@@ -363,14 +374,17 @@ describe('InputHandler', () => {
         deltas: [5],
         presented: [{ puzzle: '2 x 3', rating: 1, userRating: 10 }],
         times: [2.5],
-        correctness: [true]
+        correctness: [true],
       };
 
       (inputHandler as any).completeWave();
 
       expect(mockWaveManager.hasMoreWaves).toHaveBeenCalled();
       expect(mockWaveManager.nextWave).toHaveBeenCalled();
-      expect(mockScene.time.delayedCall).toHaveBeenCalledWith(WAVE_SUMMARY_DELAY_MS, expect.any(Function));
+      expect(mockScene.time.delayedCall).toHaveBeenCalledWith(
+        WAVE_SUMMARY_DELAY_MS,
+        expect.any(Function),
+      );
 
       // Execute the delayed callback to verify it starts the scene
       const delayedCallArgs = mockScene.time.delayedCall.mock.calls[0];
@@ -387,7 +401,7 @@ describe('InputHandler', () => {
         currentWaveIndex: 0,
         gameMode: undefined,
         lives: undefined,
-        currentScore: 700
+        currentScore: 700,
       });
     });
 
@@ -425,7 +439,7 @@ describe('InputHandler', () => {
       mockPuzzleManager.correctness = [true, false];
       mockPuzzleManager.puzzles = [
         { puzzle: '2 x 3', rating: 1, userRating: 10 },
-        { puzzle: '3 x 4', rating: 1, userRating: 15 }
+        { puzzle: '3 x 4', rating: 1, userRating: 15 },
       ];
       mockPuzzleManager.currentIndex = 2;
 
@@ -435,18 +449,18 @@ describe('InputHandler', () => {
         deltas: [5, -3],
         presented: [
           { puzzle: '2 x 3', rating: 1, userRating: 10 },
-          { puzzle: '3 x 4', rating: 1, userRating: 15 }
+          { puzzle: '3 x 4', rating: 1, userRating: 15 },
         ],
         times: [2.5, 3.0],
         correctness: [true, false],
         scoreBreakdown: {
           puzzleScores: [100, 100],
           waveBonuses: [500],
-          totalScore: 700
+          totalScore: 700,
         },
         wavesCompleted: 3,
         totalWaves: 3,
-        isMultiWave: true
+        isMultiWave: true,
       });
     });
   });

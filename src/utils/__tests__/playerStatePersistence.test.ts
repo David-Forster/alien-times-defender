@@ -79,16 +79,27 @@ describe('LocalStoragePlayerStatePersistence', () => {
       persistence.savePlayerState(mockPlayerState);
 
       expect(getActivePlayer).toHaveBeenCalled();
-      expect(StorageService.saveCompetencyTable).toHaveBeenCalledWith(mockPlayer, mockCompetencies);
-      expect(StorageService.saveAnswerHistory).toHaveBeenCalledWith(mockPlayer, mockAnswerHistory);
+      expect(StorageService.saveCompetencyTable).toHaveBeenCalledWith(
+        mockPlayer,
+        mockCompetencies,
+      );
+      expect(StorageService.saveAnswerHistory).toHaveBeenCalledWith(
+        mockPlayer,
+        mockAnswerHistory,
+      );
       expect(StorageService.savePlayCount).toHaveBeenCalledWith(mockPlayer, 10);
-      expect(StorageService.saveHighestMastery).toHaveBeenCalledWith(mockPlayer, 85);
+      expect(StorageService.saveHighestMastery).toHaveBeenCalledWith(
+        mockPlayer,
+        85,
+      );
     });
 
     it('should throw error when no active player', () => {
       vi.mocked(getActivePlayer).mockReturnValue(null);
 
-      expect(() => persistence.savePlayerState(mockPlayerState)).toThrow('No active player');
+      expect(() => persistence.savePlayerState(mockPlayerState)).toThrow(
+        'No active player',
+      );
       expect(StorageService.saveCompetencyTable).not.toHaveBeenCalled();
     });
   });
@@ -96,15 +107,21 @@ describe('LocalStoragePlayerStatePersistence', () => {
   describe('loadPlayerState', () => {
     it('should load player state successfully when active player exists', () => {
       vi.mocked(getActivePlayer).mockReturnValue(mockPlayer);
-      vi.mocked(StorageService.getCompetencyTable).mockReturnValue(mockCompetencies);
-      vi.mocked(StorageService.getAnswerHistory).mockReturnValue(mockAnswerHistory);
+      vi.mocked(StorageService.getCompetencyTable).mockReturnValue(
+        mockCompetencies,
+      );
+      vi.mocked(StorageService.getAnswerHistory).mockReturnValue(
+        mockAnswerHistory,
+      );
       vi.mocked(StorageService.getPlayCount).mockReturnValue(10);
       vi.mocked(StorageService.getHighestMastery).mockReturnValue(85);
 
       const result = persistence.loadPlayerState();
 
       expect(getActivePlayer).toHaveBeenCalled();
-      expect(StorageService.getCompetencyTable).toHaveBeenCalledWith(mockPlayer);
+      expect(StorageService.getCompetencyTable).toHaveBeenCalledWith(
+        mockPlayer,
+      );
       expect(StorageService.getAnswerHistory).toHaveBeenCalledWith(mockPlayer);
       expect(StorageService.getPlayCount).toHaveBeenCalledWith(mockPlayer);
       expect(StorageService.getHighestMastery).toHaveBeenCalledWith(mockPlayer);
@@ -126,10 +143,19 @@ describe('LocalStoragePlayerStatePersistence', () => {
       const result = persistence.initializePlayerState();
 
       expect(getActivePlayer).toHaveBeenCalled();
-      expect(StorageService.saveCompetencyTable).toHaveBeenCalledWith(mockPlayer, initialTable);
-      expect(StorageService.saveAnswerHistory).toHaveBeenCalledWith(mockPlayer, []);
+      expect(StorageService.saveCompetencyTable).toHaveBeenCalledWith(
+        mockPlayer,
+        initialTable,
+      );
+      expect(StorageService.saveAnswerHistory).toHaveBeenCalledWith(
+        mockPlayer,
+        [],
+      );
       expect(StorageService.savePlayCount).toHaveBeenCalledWith(mockPlayer, 0);
-      expect(StorageService.saveHighestMastery).toHaveBeenCalledWith(mockPlayer, 0);
+      expect(StorageService.saveHighestMastery).toHaveBeenCalledWith(
+        mockPlayer,
+        0,
+      );
       expect(result).toEqual({
         competencies: initialTable,
         answerHistory: [],
@@ -141,7 +167,9 @@ describe('LocalStoragePlayerStatePersistence', () => {
     it('should throw error when no active player', () => {
       vi.mocked(getActivePlayer).mockReturnValue(null);
 
-      expect(() => persistence.initializePlayerState()).toThrow('No active player');
+      expect(() => persistence.initializePlayerState()).toThrow(
+        'No active player',
+      );
     });
   });
 
@@ -206,18 +234,31 @@ describe('LocalStoragePlayerStatePersistence', () => {
 
       persistence.initializePlayerData(mockPlayer);
 
-      expect(StorageService.getCompetencyTable).toHaveBeenCalledWith(mockPlayer);
-      expect(StorageService.saveCompetencyTable).toHaveBeenCalledWith(mockPlayer, initialTable);
+      expect(StorageService.getCompetencyTable).toHaveBeenCalledWith(
+        mockPlayer,
+      );
+      expect(StorageService.saveCompetencyTable).toHaveBeenCalledWith(
+        mockPlayer,
+        initialTable,
+      );
       expect(StorageService.getAnswerHistory).toHaveBeenCalledWith(mockPlayer);
-      expect(StorageService.saveAnswerHistory).toHaveBeenCalledWith(mockPlayer, []);
+      expect(StorageService.saveAnswerHistory).toHaveBeenCalledWith(
+        mockPlayer,
+        [],
+      );
       expect(StorageService.getPlayCount).toHaveBeenCalledWith(mockPlayer);
       expect(StorageService.savePlayCount).toHaveBeenCalledWith(mockPlayer, 0);
       expect(StorageService.getHighestMastery).toHaveBeenCalledWith(mockPlayer);
-      expect(StorageService.saveHighestMastery).toHaveBeenCalledWith(mockPlayer, 0);
+      expect(StorageService.saveHighestMastery).toHaveBeenCalledWith(
+        mockPlayer,
+        0,
+      );
     });
 
     it('should not initialize competency table if data exists', () => {
-      vi.mocked(StorageService.getCompetencyTable).mockReturnValue(mockCompetencies);
+      vi.mocked(StorageService.getCompetencyTable).mockReturnValue(
+        mockCompetencies,
+      );
       vi.mocked(StorageService.getAnswerHistory).mockReturnValue([]);
       vi.mocked(StorageService.getPlayCount).mockReturnValue(0);
       vi.mocked(StorageService.getHighestMastery).mockReturnValue(0);
@@ -225,23 +266,37 @@ describe('LocalStoragePlayerStatePersistence', () => {
       persistence.initializePlayerData(mockPlayer);
 
       expect(StorageService.saveCompetencyTable).not.toHaveBeenCalled();
-      expect(StorageService.saveAnswerHistory).toHaveBeenCalledWith(mockPlayer, []);
+      expect(StorageService.saveAnswerHistory).toHaveBeenCalledWith(
+        mockPlayer,
+        [],
+      );
       expect(StorageService.savePlayCount).toHaveBeenCalledWith(mockPlayer, 0);
-      expect(StorageService.saveHighestMastery).toHaveBeenCalledWith(mockPlayer, 0);
+      expect(StorageService.saveHighestMastery).toHaveBeenCalledWith(
+        mockPlayer,
+        0,
+      );
     });
 
     it('should not initialize answer history if data exists', () => {
       vi.mocked(StorageService.getCompetencyTable).mockReturnValue([]);
-      vi.mocked(StorageService.getAnswerHistory).mockReturnValue(mockAnswerHistory);
+      vi.mocked(StorageService.getAnswerHistory).mockReturnValue(
+        mockAnswerHistory,
+      );
       vi.mocked(StorageService.getPlayCount).mockReturnValue(0);
       vi.mocked(StorageService.getHighestMastery).mockReturnValue(0);
 
       persistence.initializePlayerData(mockPlayer);
 
-      expect(StorageService.saveCompetencyTable).toHaveBeenCalledWith(mockPlayer, initialTable);
+      expect(StorageService.saveCompetencyTable).toHaveBeenCalledWith(
+        mockPlayer,
+        initialTable,
+      );
       expect(StorageService.saveAnswerHistory).not.toHaveBeenCalled();
       expect(StorageService.savePlayCount).toHaveBeenCalledWith(mockPlayer, 0);
-      expect(StorageService.saveHighestMastery).toHaveBeenCalledWith(mockPlayer, 0);
+      expect(StorageService.saveHighestMastery).toHaveBeenCalledWith(
+        mockPlayer,
+        0,
+      );
     });
 
     it('should not initialize play count if greater than 0', () => {
@@ -252,10 +307,19 @@ describe('LocalStoragePlayerStatePersistence', () => {
 
       persistence.initializePlayerData(mockPlayer);
 
-      expect(StorageService.saveCompetencyTable).toHaveBeenCalledWith(mockPlayer, initialTable);
-      expect(StorageService.saveAnswerHistory).toHaveBeenCalledWith(mockPlayer, []);
+      expect(StorageService.saveCompetencyTable).toHaveBeenCalledWith(
+        mockPlayer,
+        initialTable,
+      );
+      expect(StorageService.saveAnswerHistory).toHaveBeenCalledWith(
+        mockPlayer,
+        [],
+      );
       expect(StorageService.savePlayCount).not.toHaveBeenCalled();
-      expect(StorageService.saveHighestMastery).toHaveBeenCalledWith(mockPlayer, 0);
+      expect(StorageService.saveHighestMastery).toHaveBeenCalledWith(
+        mockPlayer,
+        0,
+      );
     });
 
     it('should not initialize highest mastery if greater than 0', () => {
@@ -266,8 +330,14 @@ describe('LocalStoragePlayerStatePersistence', () => {
 
       persistence.initializePlayerData(mockPlayer);
 
-      expect(StorageService.saveCompetencyTable).toHaveBeenCalledWith(mockPlayer, initialTable);
-      expect(StorageService.saveAnswerHistory).toHaveBeenCalledWith(mockPlayer, []);
+      expect(StorageService.saveCompetencyTable).toHaveBeenCalledWith(
+        mockPlayer,
+        initialTable,
+      );
+      expect(StorageService.saveAnswerHistory).toHaveBeenCalledWith(
+        mockPlayer,
+        [],
+      );
       expect(StorageService.savePlayCount).toHaveBeenCalledWith(mockPlayer, 0);
       expect(StorageService.saveHighestMastery).not.toHaveBeenCalled();
     });
@@ -275,7 +345,9 @@ describe('LocalStoragePlayerStatePersistence', () => {
 
   describe('exported instance', () => {
     it('should be an instance of LocalStoragePlayerStatePersistence', () => {
-      expect(playerStatePersistence).toBeInstanceOf(LocalStoragePlayerStatePersistence);
+      expect(playerStatePersistence).toBeInstanceOf(
+        LocalStoragePlayerStatePersistence,
+      );
     });
   });
 });

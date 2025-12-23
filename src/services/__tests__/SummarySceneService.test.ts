@@ -1,5 +1,9 @@
 import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
-import { SummarySceneService, SummaryData, ProcessedSummaryData } from '../SummarySceneService';
+import {
+  SummarySceneService,
+  SummaryData,
+  ProcessedSummaryData,
+} from '../SummarySceneService';
 import { calculateMastery } from '../../utils/mastery';
 import { getActivePlayer } from '../../utils/player';
 import { CompetencyChartRenderer } from '../../utils/CompetencyChartRenderer';
@@ -41,11 +45,11 @@ describe('SummarySceneService', () => {
     mockCalculateMastery.mockReturnValue({ masteryScore: 75.0 });
     mockStorageService.getCompetencyTable.mockReturnValue([
       { puzzle: 'puzzle1', rating: 1.5, userRating: 1.2 },
-      { puzzle: 'puzzle2', rating: 2.0, userRating: 2.1 }
+      { puzzle: 'puzzle2', rating: 2.0, userRating: 2.1 },
     ]);
     mockStorageService.getAnswerHistory.mockReturnValue([
       { puzzle: 'puzzle1', time: 2.5, correct: true },
-      { puzzle: 'puzzle2', time: 3.0, correct: false }
+      { puzzle: 'puzzle2', time: 3.0, correct: false },
     ]);
     mockStorageService.getHighestMastery.mockReturnValue(70.0);
     mockStorageService.saveHighestMastery.mockImplementation(() => {});
@@ -60,40 +64,40 @@ describe('SummarySceneService', () => {
           setStyle: vi.fn().mockReturnThis(),
           setDepth: vi.fn().mockReturnThis(),
           width: 100,
-          height: 20
+          height: 20,
         }),
         rectangle: vi.fn().mockReturnValue({
           setOrigin: vi.fn().mockReturnThis(),
-          setDepth: vi.fn().mockReturnThis()
-        })
+          setDepth: vi.fn().mockReturnThis(),
+        }),
       },
       scene: {
-        start: vi.fn()
-      }
+        start: vi.fn(),
+      },
     };
 
     // Mock CompetencyChartRenderer
     const mockRendererInstance = {
-      renderChart: vi.fn()
+      renderChart: vi.fn(),
     };
-    mockCompetencyChartRenderer.mockImplementation(function() {
+    mockCompetencyChartRenderer.mockImplementation(function () {
       return mockRendererInstance;
     });
 
     // Mock KeyboardNavigation
     const mockNavInstance = {
-      setupNavigation: vi.fn()
+      setupNavigation: vi.fn(),
     };
-    mockKeyboardNavigation.mockImplementation(function() {
+    mockKeyboardNavigation.mockImplementation(function () {
       return mockNavInstance;
     });
 
     // Mock HighScoreManager
     const mockHSMInstance = {
       isNewHighScore: vi.fn().mockReturnValue(true),
-      submitScore: vi.fn().mockResolvedValue(true)
+      submitScore: vi.fn().mockResolvedValue(true),
     };
-    mockHighScoreManager.mockImplementation(function() {
+    mockHighScoreManager.mockImplementation(function () {
       return mockHSMInstance;
     });
 
@@ -110,20 +114,29 @@ describe('SummarySceneService', () => {
         deltas: [0.1, -0.2],
         presented: [
           { puzzle: 'puzzle1', rating: 1.5, userRating: 1.2 },
-          { puzzle: 'puzzle2', rating: 2.0, userRating: 2.1 }
+          { puzzle: 'puzzle2', rating: 2.0, userRating: 2.1 },
         ],
         times: [2.5, 3.0],
-        correctness: [true, false]
+        correctness: [true, false],
       };
 
       const result = await service.processSummaryData(data);
 
       expect(mockGetActivePlayer).toHaveBeenCalled();
-      expect(mockStorageService.getCompetencyTable).toHaveBeenCalledWith('testPlayer');
-      expect(mockStorageService.getAnswerHistory).toHaveBeenCalledWith('testPlayer');
+      expect(mockStorageService.getCompetencyTable).toHaveBeenCalledWith(
+        'testPlayer',
+      );
+      expect(mockStorageService.getAnswerHistory).toHaveBeenCalledWith(
+        'testPlayer',
+      );
       expect(mockCalculateMastery).toHaveBeenCalledTimes(2);
-      expect(mockStorageService.getHighestMastery).toHaveBeenCalledWith('testPlayer');
-      expect(mockStorageService.saveHighestMastery).toHaveBeenCalledWith('testPlayer', 75.0);
+      expect(mockStorageService.getHighestMastery).toHaveBeenCalledWith(
+        'testPlayer',
+      );
+      expect(mockStorageService.saveHighestMastery).toHaveBeenCalledWith(
+        'testPlayer',
+        75.0,
+      );
 
       expect(result).toEqual({
         player: 'testPlayer',
@@ -134,7 +147,7 @@ describe('SummarySceneService', () => {
         accuracy: '50.0',
         avgTime: '2.8',
         highScoreSubmitted: false,
-        isNewHighScore: false
+        isNewHighScore: false,
       });
     });
 
@@ -148,11 +161,11 @@ describe('SummarySceneService', () => {
           totalScore: 1000,
           puzzleScores: [500, 400],
           waveBonuses: [50, 50],
-          waveReached: 2
+          waveReached: 2,
         },
         wavesCompleted: 2,
         totalWaves: 3,
-        isMultiWave: true
+        isMultiWave: true,
       };
 
       const result = await service.processSummaryData(data);
@@ -173,12 +186,15 @@ describe('SummarySceneService', () => {
         deltas: [0.1],
         presented: [{ puzzle: 'puzzle1', rating: 1.5, userRating: 1.2 }],
         times: [2.5],
-        correctness: [true]
+        correctness: [true],
       };
 
       await service.processSummaryData(data);
 
-      expect(mockStorageService.saveHighestMastery).toHaveBeenCalledWith('testPlayer', 80.0);
+      expect(mockStorageService.saveHighestMastery).toHaveBeenCalledWith(
+        'testPlayer',
+        80.0,
+      );
     });
 
     it('should not update highest mastery when new mastery is lower', async () => {
@@ -189,7 +205,7 @@ describe('SummarySceneService', () => {
         deltas: [0.1],
         presented: [{ puzzle: 'puzzle1', rating: 1.5, userRating: 1.2 }],
         times: [2.5],
-        correctness: [true]
+        correctness: [true],
       };
 
       await service.processSummaryData(data);
@@ -204,10 +220,12 @@ describe('SummarySceneService', () => {
         deltas: [],
         presented: [],
         times: [],
-        correctness: []
+        correctness: [],
       };
 
-      await expect(service.processSummaryData(data)).rejects.toThrow('No active player');
+      await expect(service.processSummaryData(data)).rejects.toThrow(
+        'No active player',
+      );
     });
 
     it('should handle empty data arrays', async () => {
@@ -215,7 +233,7 @@ describe('SummarySceneService', () => {
         deltas: [],
         presented: [],
         times: [],
-        correctness: []
+        correctness: [],
       };
 
       const result = await service.processSummaryData(data);
@@ -229,7 +247,7 @@ describe('SummarySceneService', () => {
         deltas: [0.1],
         presented: [{ puzzle: 'puzzle1', rating: 1.5, userRating: 1.2 }],
         times: [2.5],
-        correctness: [true]
+        correctness: [true],
       };
 
       const result = await service.processSummaryData(data);
@@ -243,10 +261,10 @@ describe('SummarySceneService', () => {
         deltas: [0.1, 0.2],
         presented: [
           { puzzle: 'puzzle1', rating: 1.5, userRating: 1.2 },
-          { puzzle: 'puzzle2', rating: 2.0, userRating: 2.1 }
+          { puzzle: 'puzzle2', rating: 2.0, userRating: 2.1 },
         ],
         times: [2.5, 3.0],
-        correctness: [false, false]
+        correctness: [false, false],
       };
 
       const result = await service.processSummaryData(data);
@@ -263,7 +281,7 @@ describe('SummarySceneService', () => {
         deltas: [0.1],
         presented: [{ puzzle: 'puzzle1', rating: 1.5, userRating: 1.2 }],
         times: [2.5],
-        correctness: [true]
+        correctness: [true],
       };
 
       const result = await service.processSummaryData(data);
@@ -280,7 +298,7 @@ describe('SummarySceneService', () => {
         deltas: [0.1],
         presented: [{ puzzle: 'puzzle1', rating: 1.5, userRating: 1.2 }],
         times: [2.5],
-        correctness: [true]
+        correctness: [true],
       };
 
       const result = await service.processSummaryData(data);
@@ -291,9 +309,9 @@ describe('SummarySceneService', () => {
     it('should handle high score submission failure', async () => {
       const mockHSMInstance = {
         isNewHighScore: vi.fn().mockReturnValue(false),
-        submitScore: vi.fn().mockResolvedValue(false)
+        submitScore: vi.fn().mockResolvedValue(false),
       };
-      mockHighScoreManager.mockImplementation(function() {
+      mockHighScoreManager.mockImplementation(function () {
         return mockHSMInstance;
       });
 
@@ -302,10 +320,15 @@ describe('SummarySceneService', () => {
         presented: [{ puzzle: 'puzzle1', rating: 1.5, userRating: 1.2 }],
         times: [2.5],
         correctness: [true],
-        scoreBreakdown: { totalScore: 1000, puzzleScores: [1000], waveBonuses: [], waveReached: 1 },
+        scoreBreakdown: {
+          totalScore: 1000,
+          puzzleScores: [1000],
+          waveBonuses: [],
+          waveReached: 1,
+        },
         wavesCompleted: 1,
         totalWaves: 1,
-        isMultiWave: true
+        isMultiWave: true,
       };
 
       const result = await service.processSummaryData(data);
@@ -328,12 +351,17 @@ describe('SummarySceneService', () => {
         highestMastery: 75.0,
         accuracy: '100.0',
         avgTime: '2.5',
-        scoreBreakdown: { totalScore: 1000, puzzleScores: [500, 400], waveBonuses: [50, 50], waveReached: 2 },
+        scoreBreakdown: {
+          totalScore: 1000,
+          puzzleScores: [500, 400],
+          waveBonuses: [50, 50],
+          waveReached: 2,
+        },
         wavesCompleted: 2,
         totalWaves: 3,
         isMultiWave: true,
         highScoreSubmitted: true,
-        isNewHighScore: true
+        isNewHighScore: true,
       };
 
       data = {
@@ -344,7 +372,7 @@ describe('SummarySceneService', () => {
         scoreBreakdown: processedData.scoreBreakdown,
         wavesCompleted: 2,
         totalWaves: 3,
-        isMultiWave: true
+        isMultiWave: true,
       };
     });
 
@@ -352,21 +380,43 @@ describe('SummarySceneService', () => {
       const result = service.setupSummaryUI(mockScene, processedData, data);
 
       // Check title and player name
-      expect(mockScene.add.text).toHaveBeenCalledWith(400, 60, 'Session Summary', expect.any(Object));
-      expect(mockScene.add.text).toHaveBeenCalledWith(400, 100, 'for testPlayer', expect.any(Object));
+      expect(mockScene.add.text).toHaveBeenCalledWith(
+        400,
+        60,
+        'Session Summary',
+        expect.any(Object),
+      );
+      expect(mockScene.add.text).toHaveBeenCalledWith(
+        400,
+        100,
+        'for testPlayer',
+        expect.any(Object),
+      );
 
       // Check mastery progress bar
-      expect(mockScene.add.text).toHaveBeenCalledWith(400, 160, 'Mastery Progress', expect.any(Object));
-      expect(mockScene.add.rectangle).toHaveBeenCalledWith(400, 200, 400, 20, 0x666666);
+      expect(mockScene.add.text).toHaveBeenCalledWith(
+        400,
+        160,
+        'Mastery Progress',
+        expect.any(Object),
+      );
+      expect(mockScene.add.rectangle).toHaveBeenCalledWith(
+        400,
+        200,
+        400,
+        20,
+        0x666666,
+      );
 
       // Check competency chart rendering
       expect(mockCompetencyChartRenderer).toHaveBeenCalledWith();
-      const rendererInstance = mockCompetencyChartRenderer.mock.results[0].value;
+      const rendererInstance =
+        mockCompetencyChartRenderer.mock.results[0].value;
       expect(rendererInstance.renderChart).toHaveBeenCalledWith(
         mockScene,
         mockStorageService.getCompetencyTable(),
         data.presented,
-        data.correctness
+        data.correctness,
       );
 
       // Check buttons
@@ -382,51 +432,106 @@ describe('SummarySceneService', () => {
     it('should display high score notification for new high score', () => {
       service.setupSummaryUI(mockScene, processedData, data);
 
-      expect(mockScene.add.text).toHaveBeenCalledWith(400, expect.any(Number), '🎉 NEW HIGH SCORE! 🎉', expect.any(Object));
+      expect(mockScene.add.text).toHaveBeenCalledWith(
+        400,
+        expect.any(Number),
+        '🎉 NEW HIGH SCORE! 🎉',
+        expect.any(Object),
+      );
     });
 
     it('should display high score notification for submitted score', () => {
       processedData.isNewHighScore = false;
       service.setupSummaryUI(mockScene, processedData, data);
 
-      expect(mockScene.add.text).toHaveBeenCalledWith(400, expect.any(Number), 'High Score Submitted!', expect.any(Object));
+      expect(mockScene.add.text).toHaveBeenCalledWith(
+        400,
+        expect.any(Number),
+        'High Score Submitted!',
+        expect.any(Object),
+      );
     });
 
     it('should display wave statistics for multi-wave', () => {
       service.setupSummaryUI(mockScene, processedData, data);
 
-      expect(mockScene.add.text).toHaveBeenCalledWith(400, expect.any(Number), 'Waves Completed: 2/3', expect.any(Object));
-      expect(mockScene.add.text).toHaveBeenCalledWith(400, expect.any(Number), 'Final Score: 1,000', expect.any(Object));
-      expect(mockScene.add.text).toHaveBeenCalledWith(400, expect.any(Number), 'Puzzle Points: 900', expect.any(Object));
-      expect(mockScene.add.text).toHaveBeenCalledWith(400, expect.any(Number), 'Wave Bonuses: 100', expect.any(Object));
+      expect(mockScene.add.text).toHaveBeenCalledWith(
+        400,
+        expect.any(Number),
+        'Waves Completed: 2/3',
+        expect.any(Object),
+      );
+      expect(mockScene.add.text).toHaveBeenCalledWith(
+        400,
+        expect.any(Number),
+        'Final Score: 1,000',
+        expect.any(Object),
+      );
+      expect(mockScene.add.text).toHaveBeenCalledWith(
+        400,
+        expect.any(Number),
+        'Puzzle Points: 900',
+        expect.any(Object),
+      );
+      expect(mockScene.add.text).toHaveBeenCalledWith(
+        400,
+        expect.any(Number),
+        'Wave Bonuses: 100',
+        expect.any(Object),
+      );
     });
 
     it('should display accuracy and average time', () => {
       service.setupSummaryUI(mockScene, processedData, data);
 
-      expect(mockScene.add.text).toHaveBeenCalledWith(400, expect.any(Number), 'Accuracy: 100.0%', expect.any(Object));
-      expect(mockScene.add.text).toHaveBeenCalledWith(400, expect.any(Number), 'Average Time: 2.5s', expect.any(Object));
+      expect(mockScene.add.text).toHaveBeenCalledWith(
+        400,
+        expect.any(Number),
+        'Accuracy: 100.0%',
+        expect.any(Object),
+      );
+      expect(mockScene.add.text).toHaveBeenCalledWith(
+        400,
+        expect.any(Number),
+        'Average Time: 2.5s',
+        expect.any(Object),
+      );
     });
 
     it('should handle mastery delta display - positive', () => {
       processedData.masteryDelta = 5.0;
       service.setupSummaryUI(mockScene, processedData, data);
 
-      expect(mockScene.add.text).toHaveBeenCalledWith(400, 230, 'up 5% from previous session', expect.objectContaining({ color: '#00ff00' }));
+      expect(mockScene.add.text).toHaveBeenCalledWith(
+        400,
+        230,
+        'up 5% from previous session',
+        expect.objectContaining({ color: '#00ff00' }),
+      );
     });
 
     it('should handle mastery delta display - negative', () => {
       processedData.masteryDelta = -3.0;
       service.setupSummaryUI(mockScene, processedData, data);
 
-      expect(mockScene.add.text).toHaveBeenCalledWith(400, 230, 'down 3% from previous session', expect.objectContaining({ color: '#ff0000' }));
+      expect(mockScene.add.text).toHaveBeenCalledWith(
+        400,
+        230,
+        'down 3% from previous session',
+        expect.objectContaining({ color: '#ff0000' }),
+      );
     });
 
     it('should handle mastery delta display - no change', () => {
       processedData.masteryDelta = 0;
       service.setupSummaryUI(mockScene, processedData, data);
 
-      expect(mockScene.add.text).toHaveBeenCalledWith(400, 230, 'no change from previous session', expect.objectContaining({ color: '#ffffff' }));
+      expect(mockScene.add.text).toHaveBeenCalledWith(
+        400,
+        230,
+        'no change from previous session',
+        expect.objectContaining({ color: '#ffffff' }),
+      );
     });
 
     it('should handle highest mastery label positioning', () => {
@@ -434,21 +539,26 @@ describe('SummarySceneService', () => {
       service.setupSummaryUI(mockScene, processedData, data);
 
       // Should position label to the left when highest > 80
-      expect(mockScene.add.text).toHaveBeenCalledWith(expect.any(Number), 180, 'Highest: 85.0%', expect.any(Object));
+      expect(mockScene.add.text).toHaveBeenCalledWith(
+        expect.any(Number),
+        180,
+        'Highest: 85.0%',
+        expect.any(Object),
+      );
     });
 
     it('should setup button interactivity correctly', () => {
       service.setupSummaryUI(mockScene, processedData, data);
 
       // Verify restart button setup
-      const restartButtonCalls = mockScene.add.text.mock.calls.filter(call =>
-        call[2] === 'Play Again'
+      const restartButtonCalls = mockScene.add.text.mock.calls.filter(
+        (call) => call[2] === 'Play Again',
       );
       expect(restartButtonCalls.length).toBe(1);
 
       // Verify menu button setup
-      const menuButtonCalls = mockScene.add.text.mock.calls.filter(call =>
-        call[2] === 'Back to Menu'
+      const menuButtonCalls = mockScene.add.text.mock.calls.filter(
+        (call) => call[2] === 'Back to Menu',
       );
       expect(menuButtonCalls.length).toBe(1);
     });
@@ -461,18 +571,23 @@ describe('SummarySceneService', () => {
       service.setupSummaryUI(mockScene, processedData, data);
 
       // Should not display high score or wave stats
-      const textCalls = mockScene.add.text.mock.calls.map(call => call[2]);
+      const textCalls = mockScene.add.text.mock.calls.map((call) => call[2]);
       expect(textCalls).not.toContain('🎉 NEW HIGH SCORE! 🎉');
       expect(textCalls).not.toContain('Waves Completed:');
     });
 
     it('should handle multi-wave without wave bonuses', () => {
-      processedData.scoreBreakdown = { totalScore: 1000, puzzleScores: [1000], waveBonuses: [], waveReached: 1 };
+      processedData.scoreBreakdown = {
+        totalScore: 1000,
+        puzzleScores: [1000],
+        waveBonuses: [],
+        waveReached: 1,
+      };
 
       service.setupSummaryUI(mockScene, processedData, data);
 
       // Should not display wave bonuses breakdown
-      const textCalls = mockScene.add.text.mock.calls.map(call => call[2]);
+      const textCalls = mockScene.add.text.mock.calls.map((call) => call[2]);
       expect(textCalls).not.toContain('Wave Bonuses:');
     });
   });

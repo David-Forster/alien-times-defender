@@ -16,18 +16,24 @@ const config: Phaser.Types.Core.GameConfig = {
   parent: 'game-container',
   scale: {
     mode: Phaser.Scale.FIT,
-    autoCenter: Phaser.Scale.CENTER_BOTH
+    autoCenter: Phaser.Scale.CENTER_BOTH,
   },
-  scene: [MenuScene, PlayScene, SummaryScene, WaveSummaryScene, ManagePlayersScene],
+  scene: [
+    MenuScene,
+    PlayScene,
+    SummaryScene,
+    WaveSummaryScene,
+    ManagePlayersScene,
+  ],
   physics: {
     default: 'arcade',
     arcade: {
-      debug: false
-    }
+      debug: false,
+    },
   },
   dom: {
-    createContainer: true
-  }
+    createContainer: true,
+  },
 };
 
 const game = new Phaser.Game(config);

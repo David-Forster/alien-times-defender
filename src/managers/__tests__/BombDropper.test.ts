@@ -4,32 +4,32 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 vi.mock('phaser', () => ({
   default: {
     Math: {
-      Between: vi.fn()
+      Between: vi.fn(),
     },
     Scene: class MockScene {},
     GameObjects: {
       Container: vi.fn(),
       Sprite: vi.fn(),
       Rectangle: vi.fn(),
-      Graphics: vi.fn()
+      Graphics: vi.fn(),
     },
     Physics: {
       Arcade: {
-        Sprite: vi.fn()
-      }
+        Sprite: vi.fn(),
+      },
     },
     Animations: {
-      AnimationManager: vi.fn()
+      AnimationManager: vi.fn(),
     },
     Time: {
-      TimerEvent: vi.fn()
+      TimerEvent: vi.fn(),
     },
     Renderer: {
       WebGL: {
-        WebGLRenderer: vi.fn()
-      }
-    }
-  }
+        WebGLRenderer: vi.fn(),
+      },
+    },
+  },
 }));
 
 // Mock HTMLCanvasElement
@@ -63,27 +63,26 @@ Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', {
   writable: true,
 });
 
-
 import { BombDropper } from '../BombDropper';
 
 // Mock Phaser
 const mockDelayedCall = vi.fn().mockReturnValue({
-  remove: vi.fn()
+  remove: vi.fn(),
 });
 
 const mockScene = {
   time: {
-    delayedCall: mockDelayedCall
-  }
+    delayedCall: mockDelayedCall,
+  },
 };
 
 const mockUIManager = {
-  launchBomb: vi.fn()
+  launchBomb: vi.fn(),
 };
 
 const mockPuzzleShip = {
   x: 100,
-  y: 200
+  y: 200,
 };
 
 describe('BombDropper', () => {
@@ -91,7 +90,11 @@ describe('BombDropper', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    bombDropper = new BombDropper(mockScene as any, mockUIManager, mockPuzzleShip as any);
+    bombDropper = new BombDropper(
+      mockScene as any,
+      mockUIManager,
+      mockPuzzleShip as any,
+    );
   });
 
   describe('constructor', () => {

@@ -10,11 +10,11 @@ const mockFeedbackManager = {
   showWaveComplete: vi.fn(),
   showWaveProgress: vi.fn(),
   showScoreDisplay: vi.fn(),
-  showWaveTransition: vi.fn()
+  showWaveTransition: vi.fn(),
 };
 
 vi.mock('../FeedbackManager', () => ({
-  FeedbackManager: vi.fn().mockImplementation(() => mockFeedbackManager)
+  FeedbackManager: vi.fn().mockImplementation(() => mockFeedbackManager),
 }));
 
 describe('ClassicFeedbackStrategy', () => {
@@ -38,7 +38,11 @@ describe('ClassicFeedbackStrategy', () => {
 
       strategy.showFeedback(text, color);
 
-      expect(mockFeedbackManager.showFeedback).toHaveBeenCalledWith(text, color, undefined);
+      expect(mockFeedbackManager.showFeedback).toHaveBeenCalledWith(
+        text,
+        color,
+        undefined,
+      );
     });
 
     it('should delegate to feedbackManager.showFeedback with y parameter', () => {
@@ -48,7 +52,11 @@ describe('ClassicFeedbackStrategy', () => {
 
       strategy.showFeedback(text, color, y);
 
-      expect(mockFeedbackManager.showFeedback).toHaveBeenCalledWith(text, color, y);
+      expect(mockFeedbackManager.showFeedback).toHaveBeenCalledWith(
+        text,
+        color,
+        y,
+      );
     });
   });
 
@@ -60,7 +68,11 @@ describe('ClassicFeedbackStrategy', () => {
 
       strategy.showDeltaText(delta, x, y);
 
-      expect(mockFeedbackManager.showDeltaText).toHaveBeenCalledWith(delta, x, y);
+      expect(mockFeedbackManager.showDeltaText).toHaveBeenCalledWith(
+        delta,
+        x,
+        y,
+      );
     });
   });
 
@@ -87,7 +99,10 @@ describe('ClassicFeedbackStrategy', () => {
 
       strategy.showWaveComplete(waveNumber, bonus);
 
-      expect(mockFeedbackManager.showWaveComplete).toHaveBeenCalledWith(waveNumber, bonus);
+      expect(mockFeedbackManager.showWaveComplete).toHaveBeenCalledWith(
+        waveNumber,
+        bonus,
+      );
     });
   });
 
@@ -97,12 +112,14 @@ describe('ClassicFeedbackStrategy', () => {
         currentWave: 2,
         totalWaves: 3,
         puzzlesCompleted: 5,
-        puzzlesRequired: 10
+        puzzlesRequired: 10,
       };
 
       strategy.showWaveProgress(progress);
 
-      expect(mockFeedbackManager.showWaveProgress).toHaveBeenCalledWith(progress);
+      expect(mockFeedbackManager.showWaveProgress).toHaveBeenCalledWith(
+        progress,
+      );
     });
   });
 
@@ -122,12 +139,15 @@ describe('ClassicFeedbackStrategy', () => {
       const stats: WaveTransitionStats = {
         accuracy: 0.85,
         timeBonus: 20,
-        bonus: 30
+        bonus: 30,
       };
 
       strategy.showWaveTransition(waveNumber, stats);
 
-      expect(mockFeedbackManager.showWaveTransition).toHaveBeenCalledWith(waveNumber, stats);
+      expect(mockFeedbackManager.showWaveTransition).toHaveBeenCalledWith(
+        waveNumber,
+        stats,
+      );
     });
   });
 });

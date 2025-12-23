@@ -1,6 +1,15 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { InputUIManager } from '../InputUIManager';
-import { GT_X, GT_Y, TIMER_BAR_Y, TIMER_BAR_WIDTH, TIMER_BAR_HEIGHT, TIMER_BAR_COLOR, TIMER_DELAY_MS, INPUT_FONT_SIZE } from '../../constants/game';
+import {
+  GT_X,
+  GT_Y,
+  TIMER_BAR_Y,
+  TIMER_BAR_WIDTH,
+  TIMER_BAR_HEIGHT,
+  TIMER_BAR_COLOR,
+  TIMER_DELAY_MS,
+  INPUT_FONT_SIZE,
+} from '../../constants/game';
 
 // Mock Phaser
 const mockScene = {
@@ -8,43 +17,43 @@ const mockScene = {
     container: vi.fn().mockReturnValue({
       add: vi.fn().mockReturnThis(),
       setVisible: vi.fn().mockReturnThis(),
-      destroy: vi.fn()
+      destroy: vi.fn(),
     }),
     sprite: vi.fn().mockReturnValue({
       setScale: vi.fn().mockReturnThis(),
       setAlpha: vi.fn().mockReturnThis(),
       setVisible: vi.fn().mockReturnThis(),
-      destroy: vi.fn()
+      destroy: vi.fn(),
     }),
     text: vi.fn().mockReturnValue({
       setOrigin: vi.fn().mockReturnThis(),
       setText: vi.fn().mockReturnThis(),
       destroy: vi.fn(),
-      width: 100
+      width: 100,
     }),
     rectangle: vi.fn().mockReturnValue({
       setOrigin: vi.fn().mockReturnThis(),
       setDepth: vi.fn().mockReturnThis(),
       setFillStyle: vi.fn().mockReturnThis(),
-      destroy: vi.fn()
-    })
+      destroy: vi.fn(),
+    }),
   },
   tweens: {
     add: vi.fn(),
-    killTweensOf: vi.fn()
+    killTweensOf: vi.fn(),
   },
   time: {
     addEvent: vi.fn().mockReturnValue({
       remove: vi.fn(),
-      getRemaining: vi.fn().mockReturnValue(5000)
-    })
-  }
+      getRemaining: vi.fn().mockReturnValue(5000),
+    }),
+  },
 };
 
 vi.mock('phaser', () => ({
   default: {
-    Scene: class MockScene {}
-  }
+    Scene: class MockScene {},
+  },
 }));
 
 describe('InputUIManager', () => {
@@ -65,14 +74,17 @@ describe('InputUIManager', () => {
     it('should create input container, panel sprite, and text', () => {
       inputUIManager.createInputUI();
 
-      expect(mockScene.add.container).toHaveBeenCalledWith(GT_X + 200, GT_Y - 120);
+      expect(mockScene.add.container).toHaveBeenCalledWith(
+        GT_X + 200,
+        GT_Y - 120,
+      );
       expect(mockScene.add.sprite).toHaveBeenCalledWith(0, 0, 'button_panel');
       expect(mockScene.add.text).toHaveBeenCalledWith(0, 0, '', {
         fontSize: INPUT_FONT_SIZE,
         color: '#ffffff',
         fontFamily: 'Orbitron',
         stroke: '#000000',
-        strokeThickness: 4
+        strokeThickness: 4,
       });
       expect(inputUIManager.inputContainer.add).toHaveBeenCalledTimes(2);
     });
@@ -80,9 +92,16 @@ describe('InputUIManager', () => {
     it('should set sprite properties correctly', () => {
       inputUIManager.createInputUI();
 
-      expect(inputUIManager.inputPanelSprite.setScale).toHaveBeenCalledWith(1, 2);
-      expect(inputUIManager.inputPanelSprite.setAlpha).toHaveBeenCalledWith(0.7);
-      expect(inputUIManager.inputPanelSprite.setVisible).toHaveBeenCalledWith(false);
+      expect(inputUIManager.inputPanelSprite.setScale).toHaveBeenCalledWith(
+        1,
+        2,
+      );
+      expect(inputUIManager.inputPanelSprite.setAlpha).toHaveBeenCalledWith(
+        0.7,
+      );
+      expect(inputUIManager.inputPanelSprite.setVisible).toHaveBeenCalledWith(
+        false,
+      );
     });
 
     it('should set text origin', () => {
@@ -103,13 +122,17 @@ describe('InputUIManager', () => {
       inputUIManager.setInputText(text);
 
       expect(inputUIManager.inputText.setText).toHaveBeenCalledWith(text);
-      expect(inputUIManager.inputPanelSprite.setVisible).toHaveBeenCalledWith(true);
+      expect(inputUIManager.inputPanelSprite.setVisible).toHaveBeenCalledWith(
+        true,
+      );
     });
 
     it('should hide panel when text is empty', () => {
       inputUIManager.setInputText('');
 
-      expect(inputUIManager.inputPanelSprite.setVisible).toHaveBeenCalledWith(false);
+      expect(inputUIManager.inputPanelSprite.setVisible).toHaveBeenCalledWith(
+        false,
+      );
     });
 
     it('should update panel size when text is not empty', () => {
@@ -117,7 +140,10 @@ describe('InputUIManager', () => {
 
       inputUIManager.setInputText(text);
 
-      expect(inputUIManager.inputPanelSprite.setScale).toHaveBeenCalledWith(expect.any(Number), 2);
+      expect(inputUIManager.inputPanelSprite.setScale).toHaveBeenCalledWith(
+        expect.any(Number),
+        2,
+      );
     });
 
     it('should do nothing if inputText is not initialized', () => {
@@ -138,8 +164,11 @@ describe('InputUIManager', () => {
 
       inputUIManager.updateInputPanelSize();
 
-      const expectedScaleX = Math.max(1, 200 / 192 * 1.2);
-      expect(inputUIManager.inputPanelSprite.setScale).toHaveBeenCalledWith(expectedScaleX, 2);
+      const expectedScaleX = Math.max(1, (200 / 192) * 1.2);
+      expect(inputUIManager.inputPanelSprite.setScale).toHaveBeenCalledWith(
+        expectedScaleX,
+        2,
+      );
     });
 
     it('should use minimum scale of 1', () => {
@@ -147,7 +176,10 @@ describe('InputUIManager', () => {
 
       inputUIManager.updateInputPanelSize();
 
-      expect(inputUIManager.inputPanelSprite.setScale).toHaveBeenCalledWith(1, 2);
+      expect(inputUIManager.inputPanelSprite.setScale).toHaveBeenCalledWith(
+        1,
+        2,
+      );
     });
   });
 
@@ -157,14 +189,20 @@ describe('InputUIManager', () => {
 
       inputUIManager.createTimerBar(delay);
 
-      expect(mockScene.add.rectangle).toHaveBeenCalledWith(400, TIMER_BAR_Y, TIMER_BAR_WIDTH, TIMER_BAR_HEIGHT, TIMER_BAR_COLOR);
+      expect(mockScene.add.rectangle).toHaveBeenCalledWith(
+        400,
+        TIMER_BAR_Y,
+        TIMER_BAR_WIDTH,
+        TIMER_BAR_HEIGHT,
+        TIMER_BAR_COLOR,
+      );
       expect(inputUIManager.timerBar.setOrigin).toHaveBeenCalledWith(0.5);
       expect(inputUIManager.timerBar.setDepth).toHaveBeenCalledWith(1);
       expect(mockScene.tweens.add).toHaveBeenCalledWith({
         targets: inputUIManager.timerBar,
         scaleX: 0,
         duration: delay,
-        ease: 'Linear'
+        ease: 'Linear',
       });
     });
 
@@ -175,7 +213,7 @@ describe('InputUIManager', () => {
         targets: inputUIManager.timerBar,
         scaleX: 0,
         duration: TIMER_DELAY_MS,
-        ease: 'Linear'
+        ease: 'Linear',
       });
     });
   });
@@ -190,7 +228,7 @@ describe('InputUIManager', () => {
       expect(mockScene.time.addEvent).toHaveBeenCalledWith({
         delay,
         callback,
-        callbackScope: mockScene
+        callbackScope: mockScene,
       });
     });
 
@@ -202,7 +240,7 @@ describe('InputUIManager', () => {
       expect(mockScene.time.addEvent).toHaveBeenCalledWith({
         delay: TIMER_DELAY_MS,
         callback,
-        callbackScope: mockScene
+        callbackScope: mockScene,
       });
     });
   });
@@ -215,7 +253,9 @@ describe('InputUIManager', () => {
       inputUIManager.stopTimer();
 
       expect(timerEventMock.remove).toHaveBeenCalled();
-      expect(mockScene.tweens.killTweensOf).toHaveBeenCalledWith(inputUIManager.timerBar);
+      expect(mockScene.tweens.killTweensOf).toHaveBeenCalledWith(
+        inputUIManager.timerBar,
+      );
       expect(inputUIManager.timerEvent).toBeNull();
     });
 
@@ -236,25 +276,33 @@ describe('InputUIManager', () => {
     it('should set fill style for green color', () => {
       inputUIManager.updateTimerBarColor('green');
 
-      expect(inputUIManager.timerBar.setFillStyle).toHaveBeenCalledWith(0x00ff00);
+      expect(inputUIManager.timerBar.setFillStyle).toHaveBeenCalledWith(
+        0x00ff00,
+      );
     });
 
     it('should set fill style for yellow color', () => {
       inputUIManager.updateTimerBarColor('yellow');
 
-      expect(inputUIManager.timerBar.setFillStyle).toHaveBeenCalledWith(0xffff00);
+      expect(inputUIManager.timerBar.setFillStyle).toHaveBeenCalledWith(
+        0xffff00,
+      );
     });
 
     it('should set fill style for red color', () => {
       inputUIManager.updateTimerBarColor('red');
 
-      expect(inputUIManager.timerBar.setFillStyle).toHaveBeenCalledWith(0xff0000);
+      expect(inputUIManager.timerBar.setFillStyle).toHaveBeenCalledWith(
+        0xff0000,
+      );
     });
 
     it('should set default white for unknown color', () => {
       inputUIManager.updateTimerBarColor('unknown');
 
-      expect(inputUIManager.timerBar.setFillStyle).toHaveBeenCalledWith(0xffffff);
+      expect(inputUIManager.timerBar.setFillStyle).toHaveBeenCalledWith(
+        0xffffff,
+      );
     });
 
     it('should do nothing if timerBar is not initialized', () => {
@@ -272,7 +320,9 @@ describe('InputUIManager', () => {
 
       inputUIManager.hideInputUI();
 
-      expect(inputUIManager.inputContainer.setVisible).toHaveBeenCalledWith(false);
+      expect(inputUIManager.inputContainer.setVisible).toHaveBeenCalledWith(
+        false,
+      );
     });
 
     it('should do nothing if inputContainer is not initialized', () => {
@@ -323,7 +373,7 @@ describe('InputUIManager', () => {
 
   describe('startWarning', () => {
     const mockSoundManager = {
-      playWarningBeat: vi.fn()
+      playWarningBeat: vi.fn(),
     };
 
     beforeEach(() => {
@@ -341,7 +391,11 @@ describe('InputUIManager', () => {
       const progress = remaining / warningStart;
       const interval = (0.1 + 0.9 * progress) * 1000;
 
-      expect(mockSoundManager.playWarningBeat).toHaveBeenCalledWith(remaining, warningStart, interval);
+      expect(mockSoundManager.playWarningBeat).toHaveBeenCalledWith(
+        remaining,
+        warningStart,
+        interval,
+      );
     });
 
     it('should do nothing if no timer event', () => {

@@ -1,5 +1,10 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { WaveManager, WaveConfiguration, DEFAULT_WAVE_CONFIGS, SINGLE_WAVE_CONFIG } from '../WaveManager';
+import {
+  WaveManager,
+  WaveConfiguration,
+  DEFAULT_WAVE_CONFIGS,
+  SINGLE_WAVE_CONFIG,
+} from '../WaveManager';
 import { IScoringSystem } from '../ScoringSystem';
 
 // Mock IScoringSystem
@@ -8,7 +13,7 @@ const mockScoringSystem: IScoringSystem = {
   calculateWaveBonus: vi.fn(),
   getTotalScore: vi.fn(),
   getScoreBreakdown: vi.fn(),
-  reset: vi.fn()
+  reset: vi.fn(),
 };
 
 describe('WaveManager', () => {
@@ -25,7 +30,7 @@ describe('WaveManager', () => {
         timeLimit: 25,
         difficultyMultiplier: 1.0,
         enemySpeedMultiplier: 1.0,
-        bombSpawnRate: 0.5
+        bombSpawnRate: 0.5,
       },
       {
         id: 'wave2',
@@ -34,8 +39,8 @@ describe('WaveManager', () => {
         timeLimit: 20,
         difficultyMultiplier: 1.2,
         enemySpeedMultiplier: 1.1,
-        bombSpawnRate: 0.7
-      }
+        bombSpawnRate: 0.7,
+      },
     ];
   });
 
@@ -188,7 +193,7 @@ describe('WaveManager', () => {
         currentWave: 1,
         totalWaves: 2,
         puzzlesCompleted: 3,
-        puzzlesRequired: 5
+        puzzlesRequired: 5,
       });
     });
 
@@ -202,7 +207,7 @@ describe('WaveManager', () => {
         currentWave: 2,
         totalWaves: 2,
         puzzlesCompleted: 2,
-        puzzlesRequired: 7
+        puzzlesRequired: 7,
       });
     });
   });
@@ -242,7 +247,7 @@ describe('WaveManager', () => {
     it('should handle wave configs with special rules', () => {
       const configWithRules: WaveConfiguration = {
         ...waveConfigs[0],
-        specialRules: [{ type: 'timePressure', parameters: { warningAt: 15 } }]
+        specialRules: [{ type: 'timePressure', parameters: { warningAt: 15 } }],
       };
 
       waveManager = new WaveManager([configWithRules], mockScoringSystem);
@@ -254,7 +259,11 @@ describe('WaveManager', () => {
     it('should handle wave configs with unlock requirements', () => {
       const configWithUnlock: WaveConfiguration = {
         ...waveConfigs[0],
-        unlockRequirements: { minAccuracy: 0.8, maxTimePerPuzzle: 20, minScore: 1000 }
+        unlockRequirements: {
+          minAccuracy: 0.8,
+          maxTimePerPuzzle: 20,
+          minScore: 1000,
+        },
       };
 
       waveManager = new WaveManager([configWithUnlock], mockScoringSystem);

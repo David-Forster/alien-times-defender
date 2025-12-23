@@ -4,7 +4,24 @@ import { SoundManager } from '../SoundManager';
 import { ExplosionManager } from '../ExplosionManager';
 import { PhysicsManager } from '../PhysicsManager';
 import { WaveRuleManager } from '../WaveRuleManager';
-import { LIVES_COUNT, MISSILE_SPEED, GT_X, GT_Y, EXPLOSION_INSTANT_DURATION, EXPLOSION_INSTANT_PARTICLES, EXPLOSION_INSTANT_COLOR, EXPLOSION_SLOW_DURATION, EXPLOSION_SLOW_PARTICLES, EXPLOSION_SLOW_COLOR, COLLISION_DURATION, COLLISION_PARTICLES, COLLISION_COLOR, OVERHEAT_DURATION, OVERHEAT_PARTICLES, OVERHEAT_COLOR } from '../../constants/game';
+import {
+  LIVES_COUNT,
+  MISSILE_SPEED,
+  GT_X,
+  GT_Y,
+  EXPLOSION_INSTANT_DURATION,
+  EXPLOSION_INSTANT_PARTICLES,
+  EXPLOSION_INSTANT_COLOR,
+  EXPLOSION_SLOW_DURATION,
+  EXPLOSION_SLOW_PARTICLES,
+  EXPLOSION_SLOW_COLOR,
+  COLLISION_DURATION,
+  COLLISION_PARTICLES,
+  COLLISION_COLOR,
+  OVERHEAT_DURATION,
+  OVERHEAT_PARTICLES,
+  OVERHEAT_COLOR,
+} from '../../constants/game';
 import Phaser from 'phaser';
 
 // Mock dependencies
@@ -13,13 +30,13 @@ vi.mock('../SoundManager', () => ({
     explosionSound = { play: vi.fn() };
     laserSmallSound = { play: vi.fn() };
     tetheredSound = { stop: vi.fn() };
-  }
+  },
 }));
 
 vi.mock('../ExplosionManager', () => ({
   ExplosionManager: class {
     createExplosion = vi.fn();
-  }
+  },
 }));
 
 vi.mock('../PhysicsManager', () => ({
@@ -44,7 +61,7 @@ vi.mock('../PhysicsManager', () => ({
     clearMissiles = vi.fn();
     clearBombs = vi.fn();
     update = vi.fn();
-  }
+  },
 }));
 
 vi.mock('../WaveRuleManager', () => ({
@@ -66,7 +83,7 @@ vi.mock('../WaveRuleManager', () => ({
     activateMovingTargets = vi.fn();
     deactivateMovingTargets = vi.fn();
     update = vi.fn();
-  }
+  },
 }));
 
 // Mock Phaser
@@ -75,11 +92,11 @@ vi.mock('phaser', () => ({
     Scene: class {},
     Math: {
       Angle: {
-        Between: vi.fn(() => Math.PI / 4)
+        Between: vi.fn(() => Math.PI / 4),
       },
-      DegToRad: vi.fn((deg) => deg * Math.PI / 180)
-    }
-  }
+      DegToRad: vi.fn((deg) => (deg * Math.PI) / 180),
+    },
+  },
 }));
 
 // Mock IUIManager
@@ -88,13 +105,13 @@ const mockUIManager = {
     x: GT_X,
     y: GT_Y,
     setVisible: vi.fn(),
-    setActive: vi.fn()
+    setActive: vi.fn(),
   },
   puzzleShip: {
     x: 200,
     y: 150,
     destroy: vi.fn(),
-    body: { velocity: { x: 0, y: 0 } }
+    body: { velocity: { x: 0, y: 0 } },
   },
   isSwooping: false,
   isActivated: false,
@@ -102,7 +119,7 @@ const mockUIManager = {
   showDeltaText: vi.fn(),
   activatePuzzleShip: vi.fn(),
   isMissileCollidingWithForceField: vi.fn(() => false),
-  collapseForceField: vi.fn()
+  collapseForceField: vi.fn(),
 };
 
 // Mock IInputHandler
@@ -112,9 +129,9 @@ const mockInputHandler = {
     puzzles: [{}, {}],
     times: [2.5, 3.0],
     correctness: [true, false],
-    currentIndex: 2
+    currentIndex: 2,
   },
-  startTimerAfterActivation: vi.fn()
+  startTimerAfterActivation: vi.fn(),
 };
 
 describe('GameMechanics', () => {
@@ -137,10 +154,10 @@ describe('GameMechanics', () => {
         body: { velocity: { x: 0, y: 0 } },
         destroy: vi.fn(),
         active: true,
-        isGunshipMissile: false
+        isGunshipMissile: false,
       })),
       clear: vi.fn(),
-      getChildren: vi.fn(() => [])
+      getChildren: vi.fn(() => []),
     };
 
     const mockBombGroup = {
@@ -149,54 +166,60 @@ describe('GameMechanics', () => {
         setVisible: vi.fn(),
         body: { velocity: { x: 0, y: 0 } },
         destroy: vi.fn(),
-        active: true
+        active: true,
       })),
       clear: vi.fn(),
-      getChildren: vi.fn(() => [])
+      getChildren: vi.fn(() => []),
     };
 
     // Create mock scene with required properties
     mockScene = {
       physics: {
         add: {
-          group: vi.fn()
+          group: vi
+            .fn()
             .mockReturnValueOnce(mockMissileGroup) // First call returns missile group
             .mockReturnValueOnce(mockBombGroup), // Second call returns bomb group
-          overlap: vi.fn()
+          overlap: vi.fn(),
         },
         world: {
-          disable: vi.fn()
-        }
+          disable: vi.fn(),
+        },
       },
       add: {
         sprite: vi.fn(() => ({
           play: vi.fn(() => ({
             setScale: vi.fn(),
             setTint: vi.fn(),
-            destroy: vi.fn()
+            destroy: vi.fn(),
           })),
           setScale: vi.fn(),
           setTint: vi.fn(),
-          destroy: vi.fn()
+          destroy: vi.fn(),
         })),
         tweens: {
-          add: vi.fn()
-        }
+          add: vi.fn(),
+        },
       },
       tweens: {
-        add: vi.fn()
+        add: vi.fn(),
       },
       time: {
-        delayedCall: vi.fn()
+        delayedCall: vi.fn(),
       },
       cameras: {
-        main: { height: 600 }
-      }
+        main: { height: 600 },
+      },
     };
 
     mockSoundManager = new SoundManager(mockScene);
     mockExplosionManager = new ExplosionManager(mockScene);
-    mockPhysicsManager = new PhysicsManager(mockScene, mockUIManager as any, mockSoundManager, mockExplosionManager);
+    mockPhysicsManager = new PhysicsManager(
+      mockScene,
+      mockUIManager as any,
+      mockSoundManager,
+      mockExplosionManager,
+    );
     mockWaveRuleManager = new WaveRuleManager(mockScene, mockUIManager as any);
     mockOnGameOver = vi.fn();
 
@@ -214,7 +237,7 @@ describe('GameMechanics', () => {
       undefined, // scoringSystem
       undefined, // onWaveComplete
       undefined, // onGameComplete
-      mockWaveManager as any
+      mockWaveManager as any,
     );
   });
 
@@ -253,7 +276,10 @@ describe('GameMechanics', () => {
 
       gameMechanics.fireMissile(mockPuzzleShip as any, timeTaken);
 
-      expect(mockPhysicsManager.fireMissile).toHaveBeenCalledWith(mockPuzzleShip, timeTaken);
+      expect(mockPhysicsManager.fireMissile).toHaveBeenCalledWith(
+        mockPuzzleShip,
+        timeTaken,
+      );
     });
   });
 
@@ -267,7 +293,8 @@ describe('GameMechanics', () => {
 
   describe('launchBomb', () => {
     it('should delegate to physics manager', () => {
-      const x = 200, y = 100;
+      const x = 200,
+        y = 100;
 
       gameMechanics.launchBomb(x, y);
 
@@ -282,7 +309,10 @@ describe('GameMechanics', () => {
 
       gameMechanics.destroyPuzzleShip(mockPuzzleShip as any, timeTaken);
 
-      expect(mockPhysicsManager.destroyPuzzleShip).toHaveBeenCalledWith(mockPuzzleShip, timeTaken);
+      expect(mockPhysicsManager.destroyPuzzleShip).toHaveBeenCalledWith(
+        mockPuzzleShip,
+        timeTaken,
+      );
     });
   });
 
@@ -293,29 +323,48 @@ describe('GameMechanics', () => {
 
       gameMechanics.onMissileHit(mockUIManager.puzzleShip, mockMissile, delta);
 
-      expect(mockPhysicsManager.onMissileHit).toHaveBeenCalledWith(mockUIManager.puzzleShip, mockMissile, delta, undefined);
+      expect(mockPhysicsManager.onMissileHit).toHaveBeenCalledWith(
+        mockUIManager.puzzleShip,
+        mockMissile,
+        delta,
+        undefined,
+      );
     });
   });
 
   describe('onGunshipCollision', () => {
     it('should delegate to physics manager and handle life loss', () => {
-      gameMechanics.onGunshipCollision(mockUIManager.puzzleShip, mockUIManager.gunship);
+      gameMechanics.onGunshipCollision(
+        mockUIManager.puzzleShip,
+        mockUIManager.gunship,
+      );
 
-      expect(mockPhysicsManager.onGunshipCollision).toHaveBeenCalledWith(mockUIManager.puzzleShip, mockUIManager.gunship);
-      expect(mockUIManager.destroyLifeIcon).toHaveBeenCalledWith(LIVES_COUNT - 1);
+      expect(mockPhysicsManager.onGunshipCollision).toHaveBeenCalledWith(
+        mockUIManager.puzzleShip,
+        mockUIManager.gunship,
+      );
+      expect(mockUIManager.destroyLifeIcon).toHaveBeenCalledWith(
+        LIVES_COUNT - 1,
+      );
     });
 
     it('should trigger game over when lives reach zero', () => {
       // Set lives to 0 so it becomes -1 after collision
       gameMechanics.lives = 0;
 
-      gameMechanics.onGunshipCollision(mockUIManager.puzzleShip, mockUIManager.gunship);
+      gameMechanics.onGunshipCollision(
+        mockUIManager.puzzleShip,
+        mockUIManager.gunship,
+      );
 
       expect(mockOnGameOver).toHaveBeenCalledWith(
         mockInputHandler.puzzleManager.deltas,
-        mockInputHandler.puzzleManager.puzzles.slice(0, mockInputHandler.puzzleManager.currentIndex),
+        mockInputHandler.puzzleManager.puzzles.slice(
+          0,
+          mockInputHandler.puzzleManager.currentIndex,
+        ),
         mockInputHandler.puzzleManager.times,
-        mockInputHandler.puzzleManager.correctness
+        mockInputHandler.puzzleManager.correctness,
       );
     });
   });
@@ -326,7 +375,10 @@ describe('GameMechanics', () => {
 
       gameMechanics.onBombHit(mockUIManager.puzzleShip, mockBomb);
 
-      expect(mockPhysicsManager.onBombHit).toHaveBeenCalledWith(mockUIManager.puzzleShip, mockBomb);
+      expect(mockPhysicsManager.onBombHit).toHaveBeenCalledWith(
+        mockUIManager.puzzleShip,
+        mockBomb,
+      );
     });
   });
 
@@ -336,8 +388,13 @@ describe('GameMechanics', () => {
 
       gameMechanics.onBombHitGunship(mockUIManager.gunship, mockBomb);
 
-      expect(mockPhysicsManager.onBombHitGunship).toHaveBeenCalledWith(mockUIManager.gunship, mockBomb);
-      expect(mockUIManager.destroyLifeIcon).toHaveBeenCalledWith(LIVES_COUNT - 1);
+      expect(mockPhysicsManager.onBombHitGunship).toHaveBeenCalledWith(
+        mockUIManager.gunship,
+        mockBomb,
+      );
+      expect(mockUIManager.destroyLifeIcon).toHaveBeenCalledWith(
+        LIVES_COUNT - 1,
+      );
     });
 
     it('should prevent multiple life losses in same frame', () => {
@@ -357,7 +414,9 @@ describe('GameMechanics', () => {
       gameMechanics.loseLife(mockUIManager as any);
 
       expect(gameMechanics.lives).toBe(initialLives - 1);
-      expect(mockUIManager.destroyLifeIcon).toHaveBeenCalledWith(initialLives - 1);
+      expect(mockUIManager.destroyLifeIcon).toHaveBeenCalledWith(
+        initialLives - 1,
+      );
     });
 
     it('should not destroy life icon when lives go below 0', () => {
@@ -372,7 +431,9 @@ describe('GameMechanics', () => {
 
   describe('createExplosion', () => {
     it('should create instant explosion for very fast times', () => {
-      const x = 200, y = 150, timeTaken = 1.5;
+      const x = 200,
+        y = 150,
+        timeTaken = 1.5;
 
       // Since createExplosion is removed, we test the internal logic indirectly
       // by checking that explosionManager.createExplosion is called with correct type
@@ -424,12 +485,17 @@ describe('GameMechanics', () => {
 
     it('should handle swooping puzzle ship movement', () => {
       mockUIManager.isSwooping = true;
-      (mockUIManager.puzzleShip as any).body = { velocity: { x: 0, y: 0 }, setVelocity: vi.fn() };
+      (mockUIManager.puzzleShip as any).body = {
+        velocity: { x: 0, y: 0 },
+        setVelocity: vi.fn(),
+      };
 
       gameMechanics.update();
 
       // Should set velocity towards gunship
-      expect((mockUIManager.puzzleShip as any).body.setVelocity).toHaveBeenCalled();
+      expect(
+        (mockUIManager.puzzleShip as any).body.setVelocity,
+      ).toHaveBeenCalled();
     });
 
     it('should handle gunship missile collision with force field', () => {
@@ -437,13 +503,24 @@ describe('GameMechanics', () => {
       mockUIManager.isMissileCollidingWithForceField = vi.fn(() => true);
 
       // Mock missiles to return a mock missile
-      const mockMissile = { active: true, isGunshipMissile: true, x: 200, y: 300, destroy: vi.fn() };
-      mockPhysicsManager.missiles = { getChildren: vi.fn(() => [mockMissile as any]) } as any;
+      const mockMissile = {
+        active: true,
+        isGunshipMissile: true,
+        x: 200,
+        y: 300,
+        destroy: vi.fn(),
+      };
+      mockPhysicsManager.missiles = {
+        getChildren: vi.fn(() => [mockMissile as any]),
+      } as any;
 
       gameMechanics.update();
 
       expect(mockMissile.destroy).toHaveBeenCalled();
-      expect(mockUIManager.activatePuzzleShip).toHaveBeenCalledWith(mockSoundManager, 25000);
+      expect(mockUIManager.activatePuzzleShip).toHaveBeenCalledWith(
+        mockSoundManager,
+        25000,
+      );
       expect(mockInputHandler.startTimerAfterActivation).toHaveBeenCalled();
     });
   });
@@ -454,7 +531,12 @@ describe('GameMechanics', () => {
 
       gameMechanics.setupCollision(mockPuzzleShip as any, 5);
 
-      expect(mockPhysicsManager.setupCollision).toHaveBeenCalledWith(mockPuzzleShip, 5, expect.any(Function), expect.any(Function));
+      expect(mockPhysicsManager.setupCollision).toHaveBeenCalledWith(
+        mockPuzzleShip,
+        5,
+        expect.any(Function),
+        expect.any(Function),
+      );
     });
   });
 
@@ -462,7 +544,9 @@ describe('GameMechanics', () => {
     it('should delegate to physics manager', () => {
       gameMechanics.setupBombGunshipCollision();
 
-      expect(mockPhysicsManager.setupBombGunshipCollision).toHaveBeenCalledWith(expect.any(Function));
+      expect(mockPhysicsManager.setupBombGunshipCollision).toHaveBeenCalledWith(
+        expect.any(Function),
+      );
     });
   });
 

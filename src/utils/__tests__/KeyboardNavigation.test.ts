@@ -68,9 +68,15 @@ describe('KeyboardNavigation', () => {
     it('should highlight the first element initially', () => {
       keyboardNav.setupNavigation(mockScene as any, elements, onSelect);
 
-      expect(mockText1.setStyle).toHaveBeenCalledWith({ backgroundColor: '#00aa00' });
-      expect(mockText2.setStyle).toHaveBeenCalledWith({ backgroundColor: '#cccccc' });
-      expect(mockText3.setStyle).toHaveBeenCalledWith({ backgroundColor: '#aaaaaa' });
+      expect(mockText1.setStyle).toHaveBeenCalledWith({
+        backgroundColor: '#00aa00',
+      });
+      expect(mockText2.setStyle).toHaveBeenCalledWith({
+        backgroundColor: '#cccccc',
+      });
+      expect(mockText3.setStyle).toHaveBeenCalledWith({
+        backgroundColor: '#aaaaaa',
+      });
     });
 
     it('should move focus forward with Tab', () => {
@@ -79,20 +85,36 @@ describe('KeyboardNavigation', () => {
       const keydownCallback = mockKeyboard.on.mock.calls[0][1];
       keydownCallback({ key: 'Tab', preventDefault: vi.fn() } as KeyboardEvent);
 
-      expect(mockText1.setStyle).toHaveBeenCalledWith({ backgroundColor: '#ffffff' });
-      expect(mockText2.setStyle).toHaveBeenCalledWith({ backgroundColor: '#00aa00' });
-      expect(mockText3.setStyle).toHaveBeenCalledWith({ backgroundColor: '#aaaaaa' });
+      expect(mockText1.setStyle).toHaveBeenCalledWith({
+        backgroundColor: '#ffffff',
+      });
+      expect(mockText2.setStyle).toHaveBeenCalledWith({
+        backgroundColor: '#00aa00',
+      });
+      expect(mockText3.setStyle).toHaveBeenCalledWith({
+        backgroundColor: '#aaaaaa',
+      });
     });
 
     it('should move focus backward with Shift+Tab', () => {
       keyboardNav.setupNavigation(mockScene as any, elements, onSelect);
 
       const keydownCallback = mockKeyboard.on.mock.calls[0][1];
-      keydownCallback({ key: 'Tab', shiftKey: true, preventDefault: vi.fn() } as KeyboardEvent);
+      keydownCallback({
+        key: 'Tab',
+        shiftKey: true,
+        preventDefault: vi.fn(),
+      } as KeyboardEvent);
 
-      expect(mockText1.setStyle).toHaveBeenCalledWith({ backgroundColor: '#ffffff' });
-      expect(mockText2.setStyle).toHaveBeenCalledWith({ backgroundColor: '#cccccc' });
-      expect(mockText3.setStyle).toHaveBeenCalledWith({ backgroundColor: '#00aa00' });
+      expect(mockText1.setStyle).toHaveBeenCalledWith({
+        backgroundColor: '#ffffff',
+      });
+      expect(mockText2.setStyle).toHaveBeenCalledWith({
+        backgroundColor: '#cccccc',
+      });
+      expect(mockText3.setStyle).toHaveBeenCalledWith({
+        backgroundColor: '#00aa00',
+      });
     });
 
     it('should move focus forward with ArrowDown', () => {
@@ -101,9 +123,15 @@ describe('KeyboardNavigation', () => {
       const keydownCallback = mockKeyboard.on.mock.calls[0][1];
       keydownCallback({ key: 'ArrowDown' } as KeyboardEvent);
 
-      expect(mockText1.setStyle).toHaveBeenCalledWith({ backgroundColor: '#ffffff' });
-      expect(mockText2.setStyle).toHaveBeenCalledWith({ backgroundColor: '#00aa00' });
-      expect(mockText3.setStyle).toHaveBeenCalledWith({ backgroundColor: '#aaaaaa' });
+      expect(mockText1.setStyle).toHaveBeenCalledWith({
+        backgroundColor: '#ffffff',
+      });
+      expect(mockText2.setStyle).toHaveBeenCalledWith({
+        backgroundColor: '#00aa00',
+      });
+      expect(mockText3.setStyle).toHaveBeenCalledWith({
+        backgroundColor: '#aaaaaa',
+      });
     });
 
     it('should move focus backward with ArrowUp', () => {
@@ -112,9 +140,15 @@ describe('KeyboardNavigation', () => {
       const keydownCallback = mockKeyboard.on.mock.calls[0][1];
       keydownCallback({ key: 'ArrowUp' } as KeyboardEvent);
 
-      expect(mockText1.setStyle).toHaveBeenCalledWith({ backgroundColor: '#ffffff' });
-      expect(mockText2.setStyle).toHaveBeenCalledWith({ backgroundColor: '#cccccc' });
-      expect(mockText3.setStyle).toHaveBeenCalledWith({ backgroundColor: '#00aa00' });
+      expect(mockText1.setStyle).toHaveBeenCalledWith({
+        backgroundColor: '#ffffff',
+      });
+      expect(mockText2.setStyle).toHaveBeenCalledWith({
+        backgroundColor: '#cccccc',
+      });
+      expect(mockText3.setStyle).toHaveBeenCalledWith({
+        backgroundColor: '#00aa00',
+      });
     });
 
     it('should call onSelect with Enter', () => {
@@ -146,9 +180,15 @@ describe('KeyboardNavigation', () => {
       // Wrap to first
       keydownCallback({ key: 'Tab', preventDefault: vi.fn() } as KeyboardEvent);
 
-      expect(mockText1.setStyle).toHaveBeenCalledWith({ backgroundColor: '#00aa00' });
-      expect(mockText2.setStyle).toHaveBeenCalledWith({ backgroundColor: '#cccccc' });
-      expect(mockText3.setStyle).toHaveBeenCalledWith({ backgroundColor: '#aaaaaa' });
+      expect(mockText1.setStyle).toHaveBeenCalledWith({
+        backgroundColor: '#00aa00',
+      });
+      expect(mockText2.setStyle).toHaveBeenCalledWith({
+        backgroundColor: '#cccccc',
+      });
+      expect(mockText3.setStyle).toHaveBeenCalledWith({
+        backgroundColor: '#aaaaaa',
+      });
     });
 
     it('should wrap around backward with Shift+Tab', () => {
@@ -156,24 +196,38 @@ describe('KeyboardNavigation', () => {
 
       const keydownCallback = mockKeyboard.on.mock.calls[0][1];
       // Move to first (already there), then backward to last
-      keydownCallback({ key: 'Tab', shiftKey: true, preventDefault: vi.fn() } as KeyboardEvent);
+      keydownCallback({
+        key: 'Tab',
+        shiftKey: true,
+        preventDefault: vi.fn(),
+      } as KeyboardEvent);
 
-      expect(mockText1.setStyle).toHaveBeenCalledWith({ backgroundColor: '#ffffff' });
-      expect(mockText2.setStyle).toHaveBeenCalledWith({ backgroundColor: '#cccccc' });
-      expect(mockText3.setStyle).toHaveBeenCalledWith({ backgroundColor: '#00aa00' });
+      expect(mockText1.setStyle).toHaveBeenCalledWith({
+        backgroundColor: '#ffffff',
+      });
+      expect(mockText2.setStyle).toHaveBeenCalledWith({
+        backgroundColor: '#cccccc',
+      });
+      expect(mockText3.setStyle).toHaveBeenCalledWith({
+        backgroundColor: '#00aa00',
+      });
     });
 
     it('should handle single element', () => {
       const singleElement = [elements[0]];
       keyboardNav.setupNavigation(mockScene as any, singleElement, onSelect);
 
-      expect(mockText1.setStyle).toHaveBeenCalledWith({ backgroundColor: '#00aa00' });
+      expect(mockText1.setStyle).toHaveBeenCalledWith({
+        backgroundColor: '#00aa00',
+      });
 
       const keydownCallback = mockKeyboard.on.mock.calls[0][1];
       keydownCallback({ key: 'Tab', preventDefault: vi.fn() } as KeyboardEvent);
 
       // Should stay on the same element
-      expect(mockText1.setStyle).toHaveBeenCalledWith({ backgroundColor: '#00aa00' });
+      expect(mockText1.setStyle).toHaveBeenCalledWith({
+        backgroundColor: '#00aa00',
+      });
     });
 
     it('should handle empty elements array', () => {
@@ -196,7 +250,9 @@ describe('KeyboardNavigation', () => {
       keydownCallback({ key: 'Space' } as KeyboardEvent);
 
       // No change in focus
-      expect(mockText1.setStyle).toHaveBeenCalledWith({ backgroundColor: '#00aa00' });
+      expect(mockText1.setStyle).toHaveBeenCalledWith({
+        backgroundColor: '#00aa00',
+      });
       expect(onSelect).not.toHaveBeenCalled();
     });
 

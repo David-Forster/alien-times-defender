@@ -107,7 +107,9 @@ describe('player utils', () => {
     });
 
     it('should return false if player already exists', () => {
-      vi.mocked(StorageService.getPlayerList).mockReturnValue(['existingPlayer']);
+      vi.mocked(StorageService.getPlayerList).mockReturnValue([
+        'existingPlayer',
+      ]);
 
       const result = addPlayer('existingPlayer');
 
@@ -126,12 +128,24 @@ describe('player utils', () => {
 
       expect(result).toBe(true);
       expect(StorageService.getPlayerList).toHaveBeenCalled();
-      expect(StorageService.savePlayerList).toHaveBeenCalledWith(['existing', 'newPlayer']);
+      expect(StorageService.savePlayerList).toHaveBeenCalledWith([
+        'existing',
+        'newPlayer',
+      ]);
       expect(StorageService.setActivePlayer).toHaveBeenCalledWith('newPlayer');
-      expect(StorageService.saveCompetencyTable).toHaveBeenCalledWith('newPlayer', initialTable);
-      expect(StorageService.saveAnswerHistory).toHaveBeenCalledWith('newPlayer', []);
+      expect(StorageService.saveCompetencyTable).toHaveBeenCalledWith(
+        'newPlayer',
+        initialTable,
+      );
+      expect(StorageService.saveAnswerHistory).toHaveBeenCalledWith(
+        'newPlayer',
+        [],
+      );
       expect(StorageService.savePlayCount).toHaveBeenCalledWith('newPlayer', 0);
-      expect(StorageService.saveHighestMastery).toHaveBeenCalledWith('newPlayer', 0);
+      expect(StorageService.saveHighestMastery).toHaveBeenCalledWith(
+        'newPlayer',
+        0,
+      );
     });
 
     it('should handle name exactly 20 characters', () => {
@@ -183,15 +197,28 @@ describe('player utils', () => {
 
       initializePlayerData('newPlayer');
 
-      expect(StorageService.saveCompetencyTable).toHaveBeenCalledWith('newPlayer', initialTable);
-      expect(StorageService.saveAnswerHistory).toHaveBeenCalledWith('newPlayer', []);
+      expect(StorageService.saveCompetencyTable).toHaveBeenCalledWith(
+        'newPlayer',
+        initialTable,
+      );
+      expect(StorageService.saveAnswerHistory).toHaveBeenCalledWith(
+        'newPlayer',
+        [],
+      );
       expect(StorageService.savePlayCount).toHaveBeenCalledWith('newPlayer', 0);
-      expect(StorageService.saveHighestMastery).toHaveBeenCalledWith('newPlayer', 0);
+      expect(StorageService.saveHighestMastery).toHaveBeenCalledWith(
+        'newPlayer',
+        0,
+      );
     });
 
     it('should not initialize if data already exists', () => {
-      vi.mocked(StorageService.getCompetencyTable).mockReturnValue([{ puzzle: 'test', rating: 1, userRating: 1 }]);
-      vi.mocked(StorageService.getAnswerHistory).mockReturnValue([{ puzzle: 'test', time: 1, correct: true }]);
+      vi.mocked(StorageService.getCompetencyTable).mockReturnValue([
+        { puzzle: 'test', rating: 1, userRating: 1 },
+      ]);
+      vi.mocked(StorageService.getAnswerHistory).mockReturnValue([
+        { puzzle: 'test', time: 1, correct: true },
+      ]);
       vi.mocked(StorageService.getPlayCount).mockReturnValue(5);
       vi.mocked(StorageService.getHighestMastery).mockReturnValue(80);
 
@@ -219,7 +246,10 @@ describe('player utils', () => {
     });
 
     it('should return false if old name not in list', () => {
-      vi.mocked(StorageService.getPlayerList).mockReturnValue(['player1', 'player2']);
+      vi.mocked(StorageService.getPlayerList).mockReturnValue([
+        'player1',
+        'player2',
+      ]);
 
       const result = renamePlayer('nonexistent', 'newName');
 
@@ -228,7 +258,10 @@ describe('player utils', () => {
     });
 
     it('should return false if new name already exists', () => {
-      vi.mocked(StorageService.getPlayerList).mockReturnValue(['old', 'existing']);
+      vi.mocked(StorageService.getPlayerList).mockReturnValue([
+        'old',
+        'existing',
+      ]);
 
       const result = renamePlayer('old', 'existing');
 
@@ -242,8 +275,14 @@ describe('player utils', () => {
       const result = renamePlayer('old', 'new');
 
       expect(result).toBe(true);
-      expect(StorageService.savePlayerList).toHaveBeenCalledWith(['new', 'other']);
-      expect(StorageService.renamePlayerData).toHaveBeenCalledWith('old', 'new');
+      expect(StorageService.savePlayerList).toHaveBeenCalledWith([
+        'new',
+        'other',
+      ]);
+      expect(StorageService.renamePlayerData).toHaveBeenCalledWith(
+        'old',
+        'new',
+      );
       expect(StorageService.setActivePlayer).toHaveBeenCalledWith('new');
     });
 
@@ -268,7 +307,10 @@ describe('player utils', () => {
     });
 
     it('should delete player and update active to first remaining', () => {
-      vi.mocked(StorageService.getPlayerList).mockReturnValue(['deleteMe', 'keep']);
+      vi.mocked(StorageService.getPlayerList).mockReturnValue([
+        'deleteMe',
+        'keep',
+      ]);
       vi.mocked(StorageService.getActivePlayer).mockReturnValue('deleteMe');
 
       const result = deletePlayer('deleteMe');
@@ -291,7 +333,10 @@ describe('player utils', () => {
     });
 
     it('should not update active if deleting non-active player', () => {
-      vi.mocked(StorageService.getPlayerList).mockReturnValue(['delete', 'active']);
+      vi.mocked(StorageService.getPlayerList).mockReturnValue([
+        'delete',
+        'active',
+      ]);
       vi.mocked(StorageService.getActivePlayer).mockReturnValue('active');
 
       deletePlayer('delete');
@@ -304,9 +349,17 @@ describe('player utils', () => {
     it('should calculate and return mastery', () => {
       const competencies = [{ puzzle: 'test', rating: 1, userRating: 1 }];
       const history = [{ puzzle: 'test', time: 1, correct: true }];
-      const masteryResult = { masteryScore: 85, totalPuzzles: 1, puzzlesAtMastery: 1, avgResponseTime: 1, recentAccuracy: 1 };
+      const masteryResult = {
+        masteryScore: 85,
+        totalPuzzles: 1,
+        puzzlesAtMastery: 1,
+        avgResponseTime: 1,
+        recentAccuracy: 1,
+      };
 
-      vi.mocked(StorageService.getCompetencyTable).mockReturnValue(competencies);
+      vi.mocked(StorageService.getCompetencyTable).mockReturnValue(
+        competencies,
+      );
       vi.mocked(StorageService.getAnswerHistory).mockReturnValue(history);
       vi.mocked(calculateMastery).mockReturnValue(masteryResult);
 
