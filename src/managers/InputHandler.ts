@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { CORRECT_FEEDBACK_DELAY_MS, TIMEOUT_TIME, GT_X, GT_Y, INPUT_Y, SCREEN_CENTER_X, FEEDBACK_Y, INCORRECT_FEEDBACK_DELAY_MS } from '../constants';
+import { CORRECT_FEEDBACK_DELAY_MS, TIMEOUT_TIME, GT_X, GT_Y, INPUT_Y, SCREEN_CENTER_X, FEEDBACK_Y, INCORRECT_FEEDBACK_DELAY_MS, WAVE_SUMMARY_DELAY_MS } from '../constants';
 import { PuzzleManager } from './PuzzleManager';
 import { IUIManager } from '../interfaces/IUIManager';
 import { IGameMechanics } from '../interfaces/IGameMechanics';
@@ -332,7 +332,9 @@ export class InputHandler implements IInputHandler {
         currentScore: this.scoringSystem.getTotalScore()
       };
 
-      this.scene.scene.start('WaveSummaryScene', waveSummaryData);
+      this.scene.time.delayedCall(WAVE_SUMMARY_DELAY_MS, () => {
+        this.scene.scene.start('WaveSummaryScene', waveSummaryData);
+      });
     } else {
       // No more waves, go to final summary
       this.completeGame();

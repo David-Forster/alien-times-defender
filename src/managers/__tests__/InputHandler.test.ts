@@ -7,6 +7,7 @@ import { SoundManager } from '../SoundManager';
 import { WaveManager } from '../WaveManager';
 import { ScoringSystem } from '../ScoringSystem';
 import { HighScoreManager } from '../HighScoreManager';
+import { WAVE_SUMMARY_DELAY_MS } from '../../constants';
 
 // Mock all dependencies
 vi.mock('../PuzzleManager', () => ({
@@ -370,6 +371,13 @@ describe('InputHandler', () => {
 
       expect(mockWaveManager.hasMoreWaves).toHaveBeenCalled();
       expect(mockWaveManager.nextWave).toHaveBeenCalled();
+      expect(mockScene.time.delayedCall).toHaveBeenCalledWith(WAVE_SUMMARY_DELAY_MS, expect.any(Function));
+
+      // Execute the delayed callback to verify it starts the scene
+      const delayedCallArgs = mockScene.time.delayedCall.mock.calls[0];
+      const callback = delayedCallArgs[1];
+      callback();
+
       expect(mockScene.scene.start).toHaveBeenCalledWith('WaveSummaryScene', {
         wave: mockWaveManager.waveConfig,
         deltas: [5],

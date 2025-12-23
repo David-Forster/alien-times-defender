@@ -262,6 +262,7 @@ export const MAX_HIGH_SCORES = 10;
 export const HIGH_SCORE_STORAGE_KEY = 'mathMaster_highScores';
 
 // Wave summary constants
+export const WAVE_SUMMARY_DELAY_MS = 2000; // 1 second delay before showing wave summary scene
 export const WAVE_SUMMARY_TIMEOUT_MS = 5000; // 5 seconds
 
 // Game mode definitions
