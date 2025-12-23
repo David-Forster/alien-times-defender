@@ -63,10 +63,11 @@ export class WaveRuleManager implements IWaveRuleManager {
     }
   }
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   handleTimePressure(rule: any) {
     // Time pressure warning logic - placeholder for future UI integration
     // The warningAt parameter indicates when to show pressure warnings
-    const { warningAt } = rule.parameters;
+    // const { warningAt } = rule.parameters;
     // This would integrate with the timer system to show warnings
     // For now, this is a placeholder
   }

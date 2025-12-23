@@ -104,8 +104,6 @@ describe('calculateMastery', () => {
     const table = [{ puzzle: '2x2', userRating: 1 }];
     const history = [{ time: MASTERY_THRESHOLD_FAST * 2, correct: true }];
     const result = calculateMastery(table, history);
-    const expectedSpeedBonus =
-      100 - ((MASTERY_THRESHOLD_FAST * 2) / MASTERY_THRESHOLD_FAST) * 50;
     expect(result.avgResponseTime).toBe(MASTERY_THRESHOLD_FAST * 2);
     // masteryScore = 100*0.5 + expectedSpeedBonus*0.25 +100*0.25
   });

@@ -1,6 +1,5 @@
 // src/utils/player.ts
 import { initialTable } from '../constants/initialData';
-import { playerStatePersistence } from './playerStatePersistence';
 import { calculateMastery } from './mastery';
 import { StorageService } from '../services/StorageService';
 

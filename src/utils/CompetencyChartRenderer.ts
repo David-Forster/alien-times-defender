@@ -32,7 +32,6 @@ export class CompetencyChartRenderer {
     const chartBottom = chartY + chartHeight;
     const chartLeft = 50;
     const chartWidth = 700;
-    const chartRight = chartLeft + chartWidth;
     const minMult = multipliers[0];
     const maxMult = multipliers[multipliers.length - 1];
     const multRange = maxMult - minMult || 1;

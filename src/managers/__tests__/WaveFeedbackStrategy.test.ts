@@ -1,6 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { WaveFeedbackStrategy } from '../WaveFeedbackStrategy';
-import { FeedbackManager } from '../FeedbackManager';
 
 // Mock Phaser.Scene
 const mockScene = {

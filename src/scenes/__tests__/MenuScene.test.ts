@@ -42,7 +42,6 @@ import MenuScene from '../MenuScene';
 import { DIContainer } from '../../utils/DIContainer';
 import { getPlayerList, addPlayer, setActivePlayer } from '../../utils/player';
 import { getRandomStarfieldPath } from '../../utils/starfieldSelector';
-import { GameMode } from '../../constants/game';
 
 vi.mock('../../utils/player', () => ({
   getPlayerList: vi.fn(),
@@ -108,10 +107,12 @@ describe('MenuScene', () => {
   let scene: MenuScene;
   let uiManagerMock: any;
   let navigationManagerMock: any;
-  let dialogManagerMock: any;
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  let _dialogManagerMock: any;
   const mockGetPlayerList = vi.mocked(getPlayerList);
   const mockAddPlayer = vi.mocked(addPlayer);
-  const mockSetActivePlayer = vi.mocked(setActivePlayer);
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const _mockSetActivePlayer = vi.mocked(setActivePlayer);
   const mockGetRandomStarfieldPath = vi.mocked(getRandomStarfieldPath);
 
   beforeEach(() => {
@@ -125,7 +126,7 @@ describe('MenuScene', () => {
     const diContainerInstance = DIContainer.getInstance();
     uiManagerMock = diContainerInstance.getMenuUIManager();
     navigationManagerMock = diContainerInstance.getNavigationManager();
-    dialogManagerMock = diContainerInstance.getDialogManager();
+    _dialogManagerMock = diContainerInstance.getDialogManager();
   });
 
   describe('constructor', () => {

@@ -34,7 +34,7 @@ export class WaveSummaryDataProcessor {
   async processWaveSummaryData(
     data: WaveSummaryData,
   ): Promise<ProcessedWaveSummaryData> {
-    const { wave, deltas, presented, times, correctness, waveBonus } = data;
+    const { wave, times, correctness, waveBonus } = data;
 
     const player = getActivePlayer();
     if (!player) throw new Error('No active player');

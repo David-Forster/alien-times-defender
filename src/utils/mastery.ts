@@ -1,7 +1,4 @@
-import {
-  MASTERY_THRESHOLD_FAST,
-  MASTERY_THRESHOLD_ACCURACY,
-} from '../constants/game';
+import { MASTERY_THRESHOLD_FAST } from '../constants/game';
 
 export interface MasteryStats {
   masteryScore: number;

@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { PuzzleManager } from '../PuzzleManager';
 import { StorageService } from '../../services/StorageService';
-import { getActivePlayer, initializePlayerData } from '../../utils/player';
+import { getActivePlayer } from '../../utils/player';
 import { initialTable } from '../../constants/initialData';
 import {
   GAME_LENGTH,

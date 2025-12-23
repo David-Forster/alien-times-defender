@@ -1,14 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { PuzzleShipManager } from '../PuzzleShipManager';
 import { SoundManager } from '../SoundManager';
-import {
-  SCREEN_CENTER_X,
-  PS_START_Y,
-  GT_X,
-  GT_Y,
-  TIMER_DELAY_MS,
-} from '../../constants/game';
-import Phaser from 'phaser';
+import { PS_START_Y, GT_X, GT_Y, TIMER_DELAY_MS } from '../../constants/game';
 
 // Mock dependencies
 vi.mock('../SoundManager', () => ({

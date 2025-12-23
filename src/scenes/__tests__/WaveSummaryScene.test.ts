@@ -2,10 +2,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import WaveSummaryScene from '../WaveSummaryScene';
 import { getActivePlayer } from '../../utils/player';
 import { getRandomStarfieldPath } from '../../utils/starfieldSelector';
-import {
-  WaveSummarySceneService,
-  WaveSummaryData,
-} from '../../services/WaveSummarySceneService';
+import { WaveSummaryData } from '../../services/WaveSummarySceneService';
 import { WAVE_SUMMARY_TIMEOUT_MS } from '../../constants/game';
 
 // Mock utils
@@ -191,8 +188,8 @@ describe('WaveSummaryScene', () => {
       );
       const calls = timeMock.delayedCall.mock.calls;
       expect(calls.length).toBe(1);
-      // @ts-ignore
-      const timeoutCallback = calls[0][1] as unknown as Function;
+      // @ts-expect-error: Accessing private mock property
+      const timeoutCallback = calls[0][1] as unknown as () => void;
       timeoutCallback();
 
       expect(scene.scene.start).toHaveBeenCalledWith('PlayScene', {

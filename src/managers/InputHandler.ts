@@ -1,12 +1,7 @@
 import Phaser from 'phaser';
 import {
-  CORRECT_FEEDBACK_DELAY_MS,
   TIMEOUT_TIME,
-  GT_X,
-  GT_Y,
   INPUT_Y,
-  SCREEN_CENTER_X,
-  FEEDBACK_Y,
   INCORRECT_FEEDBACK_DELAY_MS,
   WAVE_SUMMARY_DELAY_MS,
 } from '../constants/game';
@@ -20,7 +15,6 @@ import { IScoringManager } from '../interfaces/IScoringManager';
 import { IHighScoreManager } from './HighScoreManager';
 import { SummaryData } from '../services/SummarySceneService';
 import { WaveSummaryData } from '../services/WaveSummarySceneService';
-import { ScoreBreakdown } from '../interfaces/IWaveTypes';
 
 export class InputHandler implements IInputHandler {
   scene: Phaser.Scene;

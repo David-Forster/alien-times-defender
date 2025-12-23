@@ -1,10 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import PlayScene from '../PlayScene';
-import { PuzzleManager } from '../../managers/PuzzleManager';
-import { UIManager } from '../../managers/UIManager';
-import { GameMechanics } from '../../managers/GameMechanics';
-import { InputHandler } from '../../managers/InputHandler';
-import { SoundManager } from '../../managers/SoundManager';
 import { getActivePlayer } from '../../utils/player';
 import { getRandomStarfieldPath } from '../../utils/starfieldSelector';
 import { testMode } from '../../utils/testMode';

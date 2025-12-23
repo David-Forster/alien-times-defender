@@ -3,7 +3,6 @@ import SummaryScene from '../SummaryScene';
 import { calculateMastery } from '../../utils/mastery';
 import { getActivePlayer } from '../../utils/player';
 import { StorageService } from '../../services/StorageService';
-import { SummarySceneService } from '../../services/SummarySceneService';
 
 // Mock utils
 vi.mock('../../utils/mastery', () => ({
@@ -109,7 +108,9 @@ describe('SummaryScene', () => {
   let scene: SummaryScene;
   const mockCalculateMastery = vi.mocked(calculateMastery);
   const mockGetActivePlayer = vi.mocked(getActivePlayer);
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const mockStorageService = vi.mocked(StorageService);
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   let mockService: any;
 
   beforeEach(() => {
@@ -276,9 +277,11 @@ describe('SummaryScene', () => {
 
       // Should not call add.text with wave completion text
       const textCalls = (scene.add.text as any).mock.calls;
+
       const waveCompletionCalls = textCalls.filter(
-        ([x, y, text]: [number, number, string]) =>
-          text.includes('Waves Completed'),
+        (
+          [_x, _y, text]: [number, number, string], // eslint-disable-line @typescript-eslint/no-unused-vars
+        ) => text.includes('Waves Completed'),
       );
       expect(waveCompletionCalls).toHaveLength(0);
     });

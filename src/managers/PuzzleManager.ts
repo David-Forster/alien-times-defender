@@ -4,12 +4,11 @@ import {
   EARLY_SESSION_THRESHOLD,
   MIN_RATING,
   MAX_RATING,
-  TIMEOUT_TIME,
   TIME_THRESHOLDS,
   GameMode,
 } from '../constants/game';
 import { TimeThreshold } from '../interfaces/ITimeThreshold';
-import { getActivePlayer, initializePlayerData } from '../utils/player';
+import { getActivePlayer } from '../utils/player';
 import { StorageService } from '../services/StorageService';
 import { WaveConfiguration } from './WaveManager';
 
@@ -119,7 +118,6 @@ export class PuzzleManager {
         break;
       }
 
-      const idx = Math.floor(Math.random() * remaining.length);
       selected.push(this.pulloutRandomItem(remaining));
     }
 

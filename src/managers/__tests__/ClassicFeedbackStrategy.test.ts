@@ -1,6 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { ClassicFeedbackStrategy } from '../ClassicFeedbackStrategy';
-import { FeedbackManager } from '../FeedbackManager';
 import { WaveProgress, WaveTransitionStats } from '../../interfaces/IWaveTypes';
 
 // Mock FeedbackManager

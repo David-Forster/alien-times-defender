@@ -50,7 +50,8 @@ vi.mock('phaser', () => ({
     Scene: class MockScene {},
     Geom: {
       Rectangle: class {
-        constructor(x: number, y: number, width: number, height: number) {}
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+        constructor(_x: number, _y: number, _width: number, _height: number) {}
         static Contains = vi.fn();
       },
     },

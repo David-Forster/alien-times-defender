@@ -3,7 +3,7 @@ import { IUIManager } from '../interfaces/IUIManager';
 import { IPhysicsManager } from '../interfaces/IPhysicsManager';
 import { SoundManager } from './SoundManager';
 import { ExplosionManager } from './ExplosionManager';
-import { GT_X, GT_Y, MISSILE_SPEED, LIVES_COUNT } from '../constants/game';
+import { GT_X, GT_Y, MISSILE_SPEED } from '../constants/game';
 import { testMode } from '../utils/testMode';
 
 const BOMB_SPEED = 0.25 * MISSILE_SPEED;

@@ -43,8 +43,6 @@ export interface ProcessedSummaryData {
 export class SummaryDataProcessor {
   async processSummaryData(data: SummaryData): Promise<ProcessedSummaryData> {
     const {
-      deltas,
-      presented,
       times,
       correctness,
       scoreBreakdown,

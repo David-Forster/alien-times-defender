@@ -9,7 +9,6 @@ import { ExplosionManager } from './ExplosionManager';
 import { WaveConfiguration } from '../interfaces/IWaveTypes';
 import { IScoringManager } from '../interfaces/IScoringManager';
 import { GT_X, GT_Y, LIVES_COUNT } from '../constants/game';
-import { testMode } from '../utils/testMode';
 
 export class GameMechanics implements IGameMechanics {
   scene: Phaser.Scene;

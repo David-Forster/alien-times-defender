@@ -13,7 +13,8 @@ export class ClassicFeedbackStrategy implements IFeedbackStrategy {
     this.feedbackManager.showDeltaText(delta, x, y);
   }
 
-  showPuzzleScore(score: number, x?: number, y?: number): void {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  showPuzzleScore(_score: number, _x?: number, _y?: number): void {
     // Do nothing - hide puzzle score
   }
 

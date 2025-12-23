@@ -103,7 +103,6 @@ export class ScoringManager implements IScoringManager {
 
   updateRating(puzzle: string, isCorrect: boolean, timeTaken: number): number {
     const entry = this.competencyTable.find((e) => e.puzzle === puzzle)!;
-    const oldRating = entry.userRating;
     const delta = isCorrect
       ? this.getCorrectDelta(timeTaken)
       : this.getIncorrectDelta(entry.userRating);

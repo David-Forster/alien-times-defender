@@ -1,6 +1,5 @@
 import Phaser from 'phaser';
 import { SoundManager } from './SoundManager';
-import { GameMechanics } from './GameMechanics';
 import { PuzzleShipUIManager } from './PuzzleShipUIManager';
 import { InputUIManager } from './InputUIManager';
 import { FeedbackUIManager } from './FeedbackUIManager';

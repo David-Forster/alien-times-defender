@@ -4,25 +4,7 @@ import { SoundManager } from '../SoundManager';
 import { ExplosionManager } from '../ExplosionManager';
 import { PhysicsManager } from '../PhysicsManager';
 import { WaveRuleManager } from '../WaveRuleManager';
-import {
-  LIVES_COUNT,
-  MISSILE_SPEED,
-  GT_X,
-  GT_Y,
-  EXPLOSION_INSTANT_DURATION,
-  EXPLOSION_INSTANT_PARTICLES,
-  EXPLOSION_INSTANT_COLOR,
-  EXPLOSION_SLOW_DURATION,
-  EXPLOSION_SLOW_PARTICLES,
-  EXPLOSION_SLOW_COLOR,
-  COLLISION_DURATION,
-  COLLISION_PARTICLES,
-  COLLISION_COLOR,
-  OVERHEAT_DURATION,
-  OVERHEAT_PARTICLES,
-  OVERHEAT_COLOR,
-} from '../../constants/game';
-import Phaser from 'phaser';
+import { LIVES_COUNT, GT_X, GT_Y } from '../../constants/game';
 
 // Mock dependencies
 vi.mock('../SoundManager', () => ({
@@ -431,10 +413,6 @@ describe('GameMechanics', () => {
 
   describe('createExplosion', () => {
     it('should create instant explosion for very fast times', () => {
-      const x = 200,
-        y = 150,
-        timeTaken = 1.5;
-
       // Since createExplosion is removed, we test the internal logic indirectly
       // by checking that explosionManager.createExplosion is called with correct type
       // But since the method is private, we can't directly test it

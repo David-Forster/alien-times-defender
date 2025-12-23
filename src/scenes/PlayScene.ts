@@ -1,16 +1,10 @@
 import Phaser from 'phaser';
 import { getActivePlayer } from '../utils/player';
-import {
-  TIMER_DELAY_MS,
-  GAME_LENGTH,
-  SCREEN_CENTER_X,
-  GameMode,
-} from '../constants/game';
+import { GAME_LENGTH, SCREEN_CENTER_X, GameMode } from '../constants/game';
 import { IUIManager } from '../interfaces/IUIManager';
 import { IGameMechanics } from '../interfaces/IGameMechanics';
 import { IInputHandler } from '../interfaces/IInputHandler';
 import {
-  WaveManager,
   SINGLE_WAVE_CONFIG,
   DEFAULT_WAVE_CONFIGS,
 } from '../managers/WaveManager';
@@ -240,7 +234,8 @@ export default class PlayScene extends Phaser.Scene {
     this.uiManager.updateTimerBarColor(color);
   }
 
-  showWaveEntryOverlay(waveNumber: number) {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  showWaveEntryOverlay(_waveNumber: number) {
     const text = this.add
       .text(SCREEN_CENTER_X, 300, this.waveManager.waveConfig.name, {
         fontSize: '48px',

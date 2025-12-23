@@ -65,7 +65,7 @@ export class TestMode {
   /**
    * Add test-specific functions to window
    */
-  addTestFunctions(functions: Record<string, Function>): void {
+  addTestFunctions(functions: Record<string, (...args: any[]) => any>): void {
     if (!this.isEnabled) return;
 
     Object.assign(window as any, functions);

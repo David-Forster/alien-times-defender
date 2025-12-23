@@ -6,7 +6,6 @@ import {
 } from '../WaveSummarySceneService';
 import { calculateMastery } from '../../utils/mastery';
 import { getActivePlayer } from '../../utils/player';
-import { CompetencyChartRenderer } from '../../utils/CompetencyChartRenderer';
 import { StorageService } from '../StorageService';
 import { WaveConfiguration } from '../../interfaces/IWaveTypes';
 
@@ -197,7 +196,8 @@ describe('WaveSummarySceneService', () => {
     });
 
     it('should simulate old table state by reversing deltas', async () => {
-      const result = await service.processWaveSummaryData(mockData);
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      const _result = await service.processWaveSummaryData(mockData);
 
       // Verify calculateMastery was called with simulated old table
       expect(mockCalculateMastery).toHaveBeenNthCalledWith(
@@ -446,8 +446,11 @@ describe('WaveSummarySceneService', () => {
       service.setupWaveSummaryUI(mockScene, processedData, mockData);
 
       const textCalls = mockScene.add.text.mock.calls;
+
       const bonusCalls = textCalls.filter(
-        ([x, y, text]: [number, number, string]) => text.includes('Wave Bonus'),
+        (
+          [_x, _y, text]: [number, number, string], // eslint-disable-line @typescript-eslint/no-unused-vars
+        ) => text.includes('Wave Bonus'),
       );
       expect(bonusCalls).toHaveLength(0);
     });

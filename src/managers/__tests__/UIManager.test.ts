@@ -1,7 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { UIManager } from '../UIManager';
-import { ClassicFeedbackStrategy } from '../ClassicFeedbackStrategy';
-import { WaveFeedbackStrategy } from '../WaveFeedbackStrategy';
 import { FeedbackUIManager } from '../FeedbackUIManager';
 
 // Mock Phaser
@@ -342,7 +340,7 @@ describe('UIManager', () => {
     });
 
     it('should delegate isMissileCollidingWithForceField to puzzleShipUIManager', () => {
-      const result = uiManager.isMissileCollidingWithForceField(150, 250);
+      uiManager.isMissileCollidingWithForceField(150, 250);
 
       expect(
         uiManager['puzzleShipUIManager'].isMissileCollidingWithForceField,

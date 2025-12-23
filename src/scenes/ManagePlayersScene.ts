@@ -76,7 +76,7 @@ export default class ManagePlayersScene
       .rectangle(250, 580, 120, 20, 0x333333)
       .setInteractive()
       .on('pointerdown', () => this.scene.start('MenuScene'));
-    const backText = this.add
+    this.add
       .text(250, 580, 'Back', {
         fontSize: '16px',
         color: '#ffffff',

@@ -113,7 +113,7 @@ export class MenuUIManager implements IUIManager {
       .rectangle(150, 580, 170, 20, 0x0066cc)
       .setInteractive()
       .on('pointerdown', () => this.onAddPlayer());
-    const addText = this.scene.add
+    this.scene.add
       .text(150, 580, '+ Add New Player', {
         fontSize: '16px',
         color: '#ffffff',
@@ -132,7 +132,7 @@ export class MenuUIManager implements IUIManager {
       .rectangle(320, 580, 140, 20, 0x333333)
       .setInteractive()
       .on('pointerdown', () => this.onShowAbout());
-    const aboutText = this.scene.add
+    this.scene.add
       .text(320, 580, 'About', {
         fontSize: '16px',
         color: '#ffffff',
@@ -151,7 +151,7 @@ export class MenuUIManager implements IUIManager {
       .rectangle(480, 580, 140, 20, 0x333333)
       .setInteractive()
       .on('pointerdown', () => this.onShowManage());
-    const manageText = this.scene.add
+    this.scene.add
       .text(480, 580, 'Manage', {
         fontSize: '16px',
         color: '#ffffff',
@@ -273,7 +273,7 @@ export class MenuUIManager implements IUIManager {
         .on('pointerout', () => startBtn.setFillStyle(0x006600))
         .on('pointerdown', () => this.onStartGame(this.selectedMode));
 
-      const startText = this.scene.add
+      this.scene.add
         .text(640, 580, 'Start Game', {
           fontSize: '16px',
           color: '#ffffff',

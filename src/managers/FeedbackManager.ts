@@ -3,8 +3,6 @@ import {
   FEEDBACK_Y,
   PROGRESS_X,
   PROGRESS_Y,
-  LIVES_COUNT,
-  LIFE_ICON_SIZE,
   LIFE_ICON_SPACING,
   GAME_LENGTH,
 } from '../constants/game';
