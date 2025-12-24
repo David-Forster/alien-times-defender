@@ -1,3 +1,10 @@
+/**
+ * PuzzleShipUIManager provides a UI-focused interface for managing the puzzle ship.
+ * It delegates operations to PuzzleShipManager while exposing necessary properties and methods.
+ * Key methods: presentPuzzle(), activatePuzzleShip(), swoopPuzzleShip(), updateTimerBarColor().
+ * Serves as a facade for puzzle ship UI interactions.
+ */
+
 import Phaser from 'phaser';
 import { PuzzleShipManager } from './PuzzleShipManager';
 import { IGameMechanics } from '../interfaces/IGameMechanics';

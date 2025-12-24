@@ -1,3 +1,7 @@
+/**
+ * Defines the interface for wave rule management, enforcing special wave rules like bomb storms and moving targets.
+ * Ensures type safety for wave-specific logic and dynamic game challenges.
+ */
 import Phaser from 'phaser';
 import { IUIManager } from './IUIManager';
 import { WaveConfiguration } from './IWaveTypes';

@@ -1,3 +1,10 @@
+/**
+ * ExplosionManager handles the creation and display of explosion effects in the game.
+ * It generates animated explosion sprites with varying durations and colors based on event types.
+ * Key methods: createExplosion() to spawn an explosion at specified coordinates.
+ * Uses game constants for timing and coloring to ensure consistent visual feedback.
+ */
+
 import Phaser from 'phaser';
 import { IExplosionConfig } from '../interfaces/IExplosionConfig';
 import {

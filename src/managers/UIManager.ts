@@ -1,3 +1,10 @@
+/**
+ * UIManager coordinates all UI components and provides a unified interface for game interactions.
+ * It manages puzzle ship display, input handling, feedback systems, and delegates to specialized sub-managers.
+ * Key methods: presentPuzzle(), showFeedback(), updateProgress(), activatePuzzleShip().
+ * Serves as the main UI orchestrator, integrating PuzzleShipUIManager, InputUIManager, and FeedbackUIManager.
+ */
+
 import Phaser from 'phaser';
 import { SoundManager } from './SoundManager';
 import { PuzzleShipUIManager } from './PuzzleShipUIManager';

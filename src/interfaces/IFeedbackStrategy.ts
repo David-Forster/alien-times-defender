@@ -1,3 +1,7 @@
+/**
+ * Defines the interface for feedback strategies, providing methods to display game feedback elements like scores and progress.
+ * Ensures consistent feedback handling across different game modes.
+ */
 import { WaveProgress, WaveTransitionStats } from './IWaveTypes';
 
 export interface IFeedbackStrategy {

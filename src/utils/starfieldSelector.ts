@@ -1,5 +1,7 @@
 import Phaser from 'phaser';
 
+/** StarfieldSelector provides random selection of starfield background images for game scenes. Returns asset paths for visual variety in the game environment. */
+
 export function getRandomStarfieldPath(): string {
   const paths = [
     'assets/starfields/Blue Nebula 1 - 1024x1024.png',

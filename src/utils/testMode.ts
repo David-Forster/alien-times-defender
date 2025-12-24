@@ -1,7 +1,4 @@
-/**
- * Centralized test mode management for E2E testing
- * Provides deterministic RNG, state exposure, and event logging
- */
+/** TestMode enables deterministic testing features for E2E tests. Provides seeded RNG, state exposure to window, and event emission for test automation. */
 
 export class TestMode {
   private static instance: TestMode;

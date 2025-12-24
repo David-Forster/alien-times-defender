@@ -1,5 +1,7 @@
 import Phaser from 'phaser';
 
+/** CompetencyChartRenderer handles rendering competency charts in Phaser scenes. It visualizes player progress across multiplication puzzles, showing user ratings as colored lines and session performance as dots. */
+
 export class CompetencyChartRenderer {
   renderChart(
     scene: Phaser.Scene,

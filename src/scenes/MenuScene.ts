@@ -4,6 +4,13 @@ import { getRandomStarfieldPath } from '../utils/starfieldSelector';
 import { GameMode } from '../constants/game';
 import { DIContainer } from '../utils/DIContainer';
 
+/**
+ * MenuScene serves as the main menu for the game, allowing player selection,
+ * game mode choice, and access to player management.
+ * Key methods: create() sets up the UI using MenuUIManager, update() scrolls the starfield.
+ * Transitions to PlayScene for gameplay or ManagePlayersScene for player management.
+ */
+
 export default class MenuScene extends Phaser.Scene {
   constructor() {
     super('MenuScene');

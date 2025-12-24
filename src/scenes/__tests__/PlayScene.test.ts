@@ -21,6 +21,7 @@ vi.mock('../../managers/UIManager', () => ({
     this.createProgress = vi.fn();
     this.createLives = vi.fn();
     this.createReserveShips = vi.fn();
+    this.showScoreDisplay = vi.fn();
     this.startWarning = vi.fn();
     this.updateTimerBarColor = vi.fn();
     this.timerEvent = {
@@ -265,6 +266,7 @@ describe('PlayScene', () => {
       expect(scene.uiManager.createAnimations).toHaveBeenCalled();
       expect(scene.uiManager.createGunship).toHaveBeenCalled();
       expect(scene.uiManager.createProgress).toHaveBeenCalled();
+      expect(scene.uiManager.showScoreDisplay).toHaveBeenCalledWith(0);
       expect(scene.uiManager.createLives).toHaveBeenCalled();
       expect(scene.uiManager.createReserveShips).toHaveBeenCalled();
     });

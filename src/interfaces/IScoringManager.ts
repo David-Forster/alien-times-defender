@@ -1,3 +1,7 @@
+/**
+ * Defines the interface for scoring management, handling score calculations, wave bonuses, and competency tracking.
+ * Ensures consistent scoring logic and player progress evaluation.
+ */
 import { PuzzleEntry } from '../managers/PuzzleManager';
 
 export interface ScoreBreakdown {

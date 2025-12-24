@@ -1,3 +1,10 @@
+/**
+ * Wave configuration module.
+ * Defines settings for each wave in the wave challenge mode, including difficulty and rules.
+ * Key exports: DEFAULT_WAVE_CONFIGS.
+ * Role: Configures progressive challenges for wave-based gameplay.
+ */
+
 import { WaveConfiguration } from '../interfaces/IWaveTypes';
 
 // Default wave configurations

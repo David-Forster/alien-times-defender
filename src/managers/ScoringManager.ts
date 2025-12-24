@@ -1,3 +1,10 @@
+/**
+ * ScoringManager handles score calculation, competency tracking, and player progress.
+ * It computes puzzle scores, wave bonuses, and updates competency ratings based on performance.
+ * Key methods: calculatePuzzleScore(), calculateWaveBonus(), updateRating(), getScoreBreakdown().
+ * Manages persistent storage of competency data and scoring history.
+ */
+
 import { IScoringManager, ScoreBreakdown } from '../interfaces/IScoringManager';
 import { PuzzleEntry } from './PuzzleManager';
 import {

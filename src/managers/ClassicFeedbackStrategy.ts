@@ -1,3 +1,10 @@
+/**
+ * ClassicFeedbackStrategy implements feedback display for classic game mode.
+ * It handles showing feedback messages, score deltas, and wave progress while hiding puzzle scores.
+ * Key methods: showFeedback(), showDeltaText(), showWaveComplete(), showWaveProgress().
+ * Uses FeedbackManager to render feedback elements in the game scene.
+ */
+
 import { IFeedbackStrategy } from '../interfaces/IFeedbackStrategy';
 import { FeedbackManager } from './FeedbackManager';
 import { WaveProgress, WaveTransitionStats } from '../interfaces/IWaveTypes';

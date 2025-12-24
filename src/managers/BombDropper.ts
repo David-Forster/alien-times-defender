@@ -1,3 +1,10 @@
+/**
+ * BombDropper manages the periodic dropping of bombs during gameplay.
+ * It controls the timing and frequency of bomb launches to create dynamic challenges.
+ * Key methods: start() to begin dropping, stop() to halt, dropCycle() for internal cycling.
+ * Integrates with UIManager to launch bombs and positions them relative to the puzzle ship.
+ */
+
 import Phaser from 'phaser';
 
 export class BombDropper {

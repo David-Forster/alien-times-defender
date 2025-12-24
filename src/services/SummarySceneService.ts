@@ -1,3 +1,16 @@
+/**
+ * SummarySceneService: Processes and renders summary data for game sessions.
+ *
+ * Responsibilities:
+ * - Calculates mastery changes, accuracy, and average response time from session data.
+ * - Renders UI elements including mastery progress bars, competency charts, statistics, and navigation buttons.
+ * - Supports both classic single-session and multi-wave game modes, including high score submission.
+ *
+ * Key methods: processSummaryData, setupSummaryUI.
+ *
+ * Role: Provides comprehensive feedback on player performance and progress after game sessions.
+ */
+
 import Phaser from 'phaser';
 import { calculateMastery } from '../utils/mastery';
 import { getActivePlayer } from '../utils/player';

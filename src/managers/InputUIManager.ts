@@ -1,3 +1,10 @@
+/**
+ * InputUIManager manages the input UI elements for player answer entry.
+ * It creates and controls the input text panel, timer bar, and warning sounds.
+ * Key methods: createInputUI(), setInputText(), createTimerBar(), startTimer(), updateTimerBarColor().
+ * Provides visual feedback for input state and timing during puzzles.
+ */
+
 import Phaser from 'phaser';
 import {
   GT_X,

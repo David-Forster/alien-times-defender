@@ -1,3 +1,10 @@
+/**
+ * Initial competency data module.
+ * Provides starting ratings for math puzzles in the competency table.
+ * Key exports: initialTable.
+ * Role: Seeds player progress data for adaptive difficulty adjustment.
+ */
+
 export const initialTable = [
   { puzzle: '2 x 2', rating: 1, userRating: 1 },
   { puzzle: '2 x 5', rating: 1, userRating: 1 },

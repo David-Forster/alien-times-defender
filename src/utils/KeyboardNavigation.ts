@@ -1,5 +1,7 @@
 import Phaser from 'phaser';
 
+/** KeyboardNavigation enables keyboard-based navigation for UI elements in Phaser scenes. It manages focus highlighting and selection for accessible game menus. */
+
 export interface FocusableElement {
   obj: Phaser.GameObjects.GameObject;
   action: () => void;

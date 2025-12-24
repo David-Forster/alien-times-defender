@@ -1,3 +1,10 @@
+/**
+ * WaveManager handles wave progression and configuration management.
+ * It tracks current wave state, manages wave transitions, and provides wave-specific settings.
+ * Key methods: isWaveComplete(), nextWave(), getWaveProgress(), incrementPuzzleCount().
+ * Manages wave configurations including difficulty, time limits, and special rules.
+ */
+
 import { GameMode } from '../constants/game';
 import { IScoringManager } from '../interfaces/IScoringManager';
 

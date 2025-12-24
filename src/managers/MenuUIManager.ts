@@ -1,3 +1,10 @@
+/**
+ * MenuUIManager handles the menu scene UI, including player selection and game mode setup.
+ * It manages the leaderboard display, player buttons, mode selection, and navigation.
+ * Key methods: createUI(), loadAndSortPlayers(), updatePlayerButtons(), selectMode().
+ * Integrates with NavigationManager for keyboard navigation and focus management.
+ */
+
 import Phaser from 'phaser';
 import { getPlayerList, getActivePlayer } from '../utils/player';
 import { calculateMastery } from '../utils/mastery';

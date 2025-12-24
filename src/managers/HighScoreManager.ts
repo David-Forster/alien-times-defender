@@ -1,3 +1,10 @@
+/**
+ * HighScoreManager handles the storage and retrieval of high scores using localStorage.
+ * It manages score submission, ranking, and retrieval for leaderboard functionality.
+ * Key methods: submitScore(), getTopScores(), getPlayerBest(), isNewHighScore().
+ * Provides persistent score tracking across game sessions.
+ */
+
 export interface HighScoreEntry {
   playerName: string;
   score: number;

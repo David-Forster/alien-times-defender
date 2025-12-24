@@ -1,3 +1,10 @@
+/**
+ * NavigationManager handles keyboard navigation and focus management for UI elements.
+ * It manages focusable elements, key mappings, and dialog navigation.
+ * Key methods: handleKeyDown(), handleTab(), handleArrowDown(), openDialog(), closeDialog().
+ * Enables keyboard-only navigation for accessibility and game control.
+ */
+
 import Phaser from 'phaser';
 
 export interface IFocusableElement {

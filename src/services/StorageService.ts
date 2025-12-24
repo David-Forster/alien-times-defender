@@ -1,3 +1,16 @@
+/**
+ * StorageService: Manages persistent storage of player data using localStorage.
+ *
+ * Responsibilities:
+ * - Provides CRUD operations for competency tables, answer history, play counts, highest mastery, player lists, and active player.
+ * - Uses typed adapters for error handling, serialization, and deserialization.
+ *
+ * Key methods: getCompetencyTable, saveCompetencyTable, getAnswerHistory, saveAnswerHistory, getPlayCount, savePlayCount,
+ * getHighestMastery, saveHighestMastery, getPlayerList, savePlayerList, getActivePlayer, setActivePlayer, removePlayerData, renamePlayerData.
+ *
+ * Role: Central service for data persistence in the math mastery game, ensuring player progress is saved and retrievable.
+ */
+
 import {
   CompetencyEntry,
   AnswerHistoryEntry,

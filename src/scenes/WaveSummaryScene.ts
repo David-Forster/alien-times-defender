@@ -8,6 +8,13 @@ import {
 } from '../services/WaveSummarySceneService';
 import { WAVE_SUMMARY_TIMEOUT_MS, GameMode } from '../constants/game';
 
+/**
+ * WaveSummaryScene displays interim results between waves in multi-wave game modes.
+ * It shows wave-specific performance data and automatically transitions to the next wave.
+ * Key methods: create() sets up UI and auto-transition timer, update() scrolls the starfield.
+ * Acts as a bridge scene in wave challenge mode within the game's scene flow.
+ */
+
 export default class WaveSummaryScene extends Phaser.Scene {
   constructor() {
     super('WaveSummaryScene');
@@ -42,6 +49,8 @@ export default class WaveSummaryScene extends Phaser.Scene {
     const processedData = await dataProcessor.processWaveSummaryData(data);
     uiRenderer.setupWaveSummaryUI(this, processedData, data);
 
+    // log currentScore
+    console.log("Current Score in Wave Summary:", data.currentScore);
     // Auto-transition to next wave after timeout
     this.timeoutTimer = this.time.delayedCall(WAVE_SUMMARY_TIMEOUT_MS, () => {
       this.scene.start('PlayScene', {

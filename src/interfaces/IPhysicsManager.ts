@@ -1,3 +1,7 @@
+/**
+ * Defines the interface for physics management, handling game physics, collisions, and projectile movements.
+ * Ensures type safety for physics interactions and game object behaviors.
+ */
 import Phaser from 'phaser';
 import { IUIManager } from './IUIManager';
 import { SoundManager } from '../managers/SoundManager';

@@ -1,3 +1,18 @@
+/**
+---
+Name: main
+Main entry point for the Math Master game.
+
+Responsibilities:
+- Initializes the Phaser game instance
+- Configures scenes, physics, and scaling
+- Sets up test mode for development
+
+Role:
+Bootstraps the game application and manages initial setup.
+---
+*/
+
 import Phaser from 'phaser';
 import MenuScene from './scenes/MenuScene';
 import PlayScene from './scenes/PlayScene';

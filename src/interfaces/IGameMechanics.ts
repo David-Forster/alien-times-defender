@@ -1,3 +1,7 @@
+/**
+ * Defines the interface for game mechanics, managing game state, collisions, and actions like firing missiles and handling hits.
+ * Ensures type safety for core game logic and interactions.
+ */
 import Phaser from 'phaser';
 import { IUIManager } from './IUIManager';
 import { SoundManager } from '../managers/SoundManager';

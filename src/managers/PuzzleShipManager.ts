@@ -1,3 +1,10 @@
+/**
+ * PuzzleShipManager handles the creation, movement, and activation of the puzzle ship.
+ * It manages the ship's oscillating movement, force field activation, and visual effects.
+ * Key methods: presentPuzzle(), activatePuzzleShip(), handlePuzzleShipMovement(), drawForceField().
+ * Coordinates with game mechanics for bomb dropping and collision detection.
+ */
+
 import Phaser from 'phaser';
 import {
   SCREEN_CENTER_X,

@@ -7,6 +7,13 @@ import {
   SummaryData,
 } from '../services/SummarySceneService';
 
+/**
+ * SummaryScene displays the final game summary after completing a game session.
+ * It processes performance data and renders score breakdowns, deltas, and statistics.
+ * Key methods: create() processes summary data and sets up UI, update() scrolls the starfield.
+ * Serves as the post-game results screen in the scene management system.
+ */
+
 export default class SummaryScene extends Phaser.Scene {
   constructor() {
     super('SummaryScene');

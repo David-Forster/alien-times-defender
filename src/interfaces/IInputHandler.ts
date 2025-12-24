@@ -1,3 +1,7 @@
+/**
+ * Defines the interface for input handling, managing user input, keyboard controls, and puzzle interactions.
+ * Ensures type safety for input-related operations and game controls.
+ */
 import Phaser from 'phaser';
 import { PuzzleManager } from '../managers/PuzzleManager';
 import { IUIManager } from './IUIManager';

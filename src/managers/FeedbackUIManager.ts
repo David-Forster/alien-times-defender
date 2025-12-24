@@ -1,3 +1,10 @@
+/**
+ * FeedbackUIManager provides a unified interface for managing feedback UI elements using the Strategy pattern.
+ * It delegates feedback operations to FeedbackManager while allowing different strategies for game modes.
+ * Key methods: showFeedback(), showDeltaText(), showPuzzleScore(), showWaveComplete(), showWaveProgress().
+ * Enables flexible feedback display based on classic or wave game modes.
+ */
+
 import Phaser from 'phaser';
 import { FeedbackManager } from './FeedbackManager';
 import { FeedbackContext } from './FeedbackContext';

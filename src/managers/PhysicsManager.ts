@@ -1,3 +1,10 @@
+/**
+ * PhysicsManager handles physics interactions and game object behaviors.
+ * It manages missiles, bombs, collisions, and explosion effects.
+ * Key methods: createMissiles(), fireMissile(), setupCollision(), onMissileHit(), update().
+ * Integrates with Phaser physics system for game mechanics.
+ */
+
 import Phaser from 'phaser';
 import { IUIManager } from '../interfaces/IUIManager';
 import { IPhysicsManager } from '../interfaces/IPhysicsManager';

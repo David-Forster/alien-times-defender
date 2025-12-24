@@ -1,3 +1,10 @@
+/**
+ * InputHandler manages user input processing and game flow coordination.
+ * It handles keyboard input, answer submission, timeouts, and transitions between puzzles and waves.
+ * Key methods: handleKey(), submitAnswer(), onTimeout(), nextPuzzle(), presentPuzzle().
+ * Acts as the main controller for player interactions and game state progression.
+ */
+
 import Phaser from 'phaser';
 import {
   TIMEOUT_TIME,
@@ -317,6 +324,9 @@ export class InputHandler implements IInputHandler {
       this.uiManager.updateProgress(progress.current, progress.total);
     }
 
+    // Update score display after puzzle completion
+    this.uiManager.showScoreDisplay(this.scoringManager.getTotalScore());
+
     // Check for wave completion after animations complete
     if (this.waveManager.isWaveComplete()) {
       this.completeWave();
@@ -406,11 +416,16 @@ export class InputHandler implements IInputHandler {
 
     this.uiManager.showWaveComplete(waveNumber, waveBonus);
 
+    // Update score display after wave bonus
+    this.uiManager.showScoreDisplay(this.scoringManager.getTotalScore());
+
     // Check if there are more waves
     if (this.waveManager.hasMoreWaves()) {
       // Advance to next wave
       this.waveManager.nextWave();
 
+      // log currentScore
+      console.log("Current Score before Wave Summary:", this.scoringManager.getTotalScore());
       // Transition to WaveSummaryScene with wave data
       const waveSummaryData: WaveSummaryData = {
         wave: completedWaveConfig,

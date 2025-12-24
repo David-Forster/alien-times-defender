@@ -1,3 +1,10 @@
+/**
+ * FeedbackContext provides a context for feedback strategies using the Strategy pattern.
+ * It allows switching between different feedback implementations at runtime.
+ * Key methods: setStrategy() to change strategy, showDeltaText(), showPuzzleScore() to delegate calls.
+ * Enables flexible feedback display based on game mode or conditions.
+ */
+
 import { IFeedbackStrategy } from '../interfaces/IFeedbackStrategy';
 
 export class FeedbackContext {

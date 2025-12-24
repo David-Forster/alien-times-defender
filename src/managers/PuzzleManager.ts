@@ -1,3 +1,10 @@
+/**
+ * PuzzleManager handles puzzle selection and competency tracking.
+ * It manages adaptive puzzle selection, rating updates, and answer recording.
+ * Key methods: loadData(), selectPuzzlesAdaptive(), updateRating(), recordAnswer(), getCurrentPuzzle().
+ * Uses player data to provide personalized difficulty and progress tracking.
+ */
+
 import { initialTable } from '../constants/initialData';
 import {
   GAME_LENGTH,

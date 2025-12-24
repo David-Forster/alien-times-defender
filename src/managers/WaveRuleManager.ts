@@ -1,3 +1,10 @@
+/**
+ * WaveRuleManager implements special rules and mechanics for wave-based gameplay.
+ * It handles bomb storms, moving targets, combo requirements, and other wave modifiers.
+ * Key methods: updateSpecialRules(), startWaveBombDropping(), onAnswerSubmitted(), isComboMet().
+ * Manages dynamic gameplay elements that vary by wave configuration.
+ */
+
 import Phaser from 'phaser';
 import { IUIManager } from '../interfaces/IUIManager';
 import { IWaveRuleManager } from '../interfaces/IWaveRuleManager';

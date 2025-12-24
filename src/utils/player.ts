@@ -1,4 +1,6 @@
 // src/utils/player.ts
+/** Player management utilities handle CRUD operations for player profiles. Manages player lists, active player state, and initialization of player data in localStorage. */
+
 import { initialTable } from '../constants/initialData';
 import { calculateMastery } from './mastery';
 import { StorageService } from '../services/StorageService';

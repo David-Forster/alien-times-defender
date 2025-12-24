@@ -1,3 +1,15 @@
+/**
+ * WaveSummarySceneService: Processes and renders summary data for individual waves in multi-wave games.
+ *
+ * Responsibilities:
+ * - Calculates mastery changes, accuracy, and average response time for a single wave.
+ * - Renders wave-specific UI elements including mastery progress bars, wave bonuses, and statistics.
+ *
+ * Key methods: processWaveSummaryData, setupWaveSummaryUI.
+ *
+ * Role: Provides immediate feedback on performance after each wave in multi-wave challenges.
+ */
+
 import Phaser from 'phaser';
 import { calculateMastery } from '../utils/mastery';
 import { getActivePlayer } from '../utils/player';

@@ -1,3 +1,10 @@
+/**
+ * GameMechanics implements the core game logic and mechanics, coordinating various managers.
+ * It handles physics interactions, collision detection, life management, and wave-specific rules.
+ * Key methods: fireMissile(), setupCollision(), loseLife(), update(), startWaveBombDropping().
+ * Serves as the main orchestrator for gameplay, integrating UIManager, PhysicsManager, and WaveRuleManager.
+ */
+
 import Phaser from 'phaser';
 import { IUIManager } from '../interfaces/IUIManager';
 import { IGameMechanics } from '../interfaces/IGameMechanics';

@@ -1,3 +1,10 @@
+/**
+ * FeedbackManager handles the creation and management of feedback UI elements in the game scene.
+ * It manages progress indicators, life icons, feedback messages, score displays, and wave transitions.
+ * Key methods: createProgress(), createLives(), showFeedback(), showDeltaText(), showWaveComplete(), showWaveTransition().
+ * Integrates with Phaser scenes to render and animate feedback elements.
+ */
+
 import Phaser from 'phaser';
 import {
   FEEDBACK_Y,

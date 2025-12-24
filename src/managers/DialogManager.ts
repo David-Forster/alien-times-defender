@@ -1,3 +1,10 @@
+/**
+ * DialogManager handles the creation and management of modal dialogs for user interactions.
+ * It supports dialogs for adding/renaming/deleting players, showing about information, and confirmations.
+ * Key methods: showAddPlayerDialog(), showRenameDialog(), showDeleteConfirmationDialog(), showAboutDialog(), closeDialog().
+ * Integrates with NavigationManager for keyboard navigation and focus management.
+ */
+
 import Phaser from 'phaser';
 import { NavigationManager } from './NavigationManager';
 

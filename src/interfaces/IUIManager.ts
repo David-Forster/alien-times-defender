@@ -1,3 +1,7 @@
+/**
+ * Defines the interface for UI management, controlling game user interface elements like ships, timers, and feedback displays.
+ * Ensures consistent UI behavior and visual feedback across the game.
+ */
 import Phaser from 'phaser';
 import { IGameMechanics } from './IGameMechanics';
 import { SoundManager } from '../managers/SoundManager';

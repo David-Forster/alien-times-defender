@@ -1,3 +1,10 @@
+/**
+ * WaveFeedbackStrategy implements feedback display for wave challenge mode.
+ * It manages cumulative scoring, hides individual delta text, and shows wave progress.
+ * Key methods: showPuzzleScore(), showWaveComplete(), showWaveProgress().
+ * Uses FeedbackManager to render wave-specific feedback elements.
+ */
+
 import { IFeedbackStrategy } from '../interfaces/IFeedbackStrategy';
 import { FeedbackManager } from './FeedbackManager';
 import { WaveProgress, WaveTransitionStats } from '../interfaces/IWaveTypes';

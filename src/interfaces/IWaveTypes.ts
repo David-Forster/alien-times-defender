@@ -1,3 +1,7 @@
+/**
+ * Defines interfaces for wave-related types, including progress tracking, configuration, special rules, and scoring breakdowns.
+ * Ensures type safety for wave system data and game progression logic.
+ */
 export interface WaveProgress {
   currentWave: number;
   totalWaves: number;

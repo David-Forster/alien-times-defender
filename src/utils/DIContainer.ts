@@ -21,6 +21,8 @@ import { WaveRuleManager } from '../managers/WaveRuleManager';
 // Services
 import { StorageService } from '../services/StorageService';
 
+/** DIContainer provides dependency injection for game managers and services. It manages singleton instances with lazy loading, ensuring proper initialization and avoiding circular dependencies. */
+
 export class DIContainer {
   private static instance: DIContainer;
   private instances: Map<string, any> = new Map();

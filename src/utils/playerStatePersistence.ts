@@ -2,6 +2,8 @@ import { initialTable } from '../constants/initialData';
 import { getActivePlayer } from './player';
 import { StorageService } from '../services/StorageService';
 
+/** PlayerStatePersistence manages saving and loading player game state. Provides interface for competency tables, answer history, and global stats using localStorage. */
+
 export type CompetencyEntry = {
   puzzle: string;
   rating: number;

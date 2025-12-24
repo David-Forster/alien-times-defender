@@ -12,6 +12,13 @@ import { getRandomStarfieldPath } from '../utils/starfieldSelector';
 import { testMode } from '../utils/testMode';
 import { DIContainer } from '../utils/DIContainer';
 
+/**
+ * PlayScene is the core gameplay scene where math puzzles are presented and solved.
+ * It manages game mechanics, UI updates, input handling, scoring, and wave progression.
+ * Key methods: create() initializes managers and game state, update() handles real-time updates like timers and warnings.
+ * Transitions to SummaryScene upon game completion or WaveSummaryScene in multi-wave modes.
+ */
+
 export default class PlayScene extends Phaser.Scene {
   puzzleManager!: any; // PuzzleManager
   uiManager!: IUIManager;
@@ -98,7 +105,9 @@ export default class PlayScene extends Phaser.Scene {
     const scoringManager = diContainer.getScoringManager(
       data?.currentScore || 0,
     );
-
+    // log current score
+    console.log("Current Score at PlayScene start:", scoringManager.getTotalScore());
+   
     this.uiManager = diContainer.getUIManager(
       this,
       gameMode,
@@ -107,6 +116,7 @@ export default class PlayScene extends Phaser.Scene {
     this.uiManager.createAnimations();
     this.uiManager.createGunship();
     this.uiManager.createProgress();
+    this.uiManager.showScoreDisplay(scoringManager.getTotalScore());
 
     // Create wave manager
     const waveManager = diContainer.getWaveManager(

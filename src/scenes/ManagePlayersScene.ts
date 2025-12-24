@@ -10,6 +10,13 @@ import { NavigationManager, IUIManager } from '../managers/NavigationManager';
 import { getRandomStarfieldPath } from '../utils/starfieldSelector';
 import { DIContainer } from '../utils/DIContainer';
 
+/**
+ * ManagePlayersScene handles player profile management in the game's menu system.
+ * It displays a scrollable list of players with options to rename or delete each.
+ * Key methods: create() initializes the UI and managers, update() scrolls the starfield.
+ * Integrates with NavigationManager and DialogManager for user interaction.
+ */
+
 interface IPlayerData {
   name: string;
   currentMastery: number;

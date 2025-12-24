@@ -1,5 +1,7 @@
 import { MASTERY_THRESHOLD_FAST } from '../constants/game';
 
+/** Mastery utilities calculate player skill levels from competency data and performance history. Provides metrics for confidence, speed, accuracy, and overall mastery score. */
+
 export interface MasteryStats {
   masteryScore: number;
   avgResponseTime: number;

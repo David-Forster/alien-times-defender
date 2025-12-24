@@ -1,3 +1,10 @@
+/**
+ * Core game constants module.
+ * Defines timing, UI, scoring, and gameplay parameters used across the application.
+ * Key exports: GAME_LENGTH, TIME_THRESHOLDS, GameMode, etc.
+ * Role: Centralizes configuration to maintain consistency and avoid magic numbers.
+ */
+
 import { TimeThreshold } from '../interfaces/ITimeThreshold';
 
 // Game constants

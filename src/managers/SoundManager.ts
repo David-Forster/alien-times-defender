@@ -1,3 +1,10 @@
+/**
+ * SoundManager handles all audio assets and playback in the game.
+ * It manages sound effects, background music, and warning beats for timing.
+ * Key methods: preload(), create(), playWarningBeat().
+ * Ensures proper audio initialization and user interaction for browser audio policies.
+ */
+
 import Phaser from 'phaser';
 
 export class SoundManager {
