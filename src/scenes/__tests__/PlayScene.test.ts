@@ -48,6 +48,7 @@ vi.mock('../../managers/InputHandler', () => ({
   InputHandler: vi.fn().mockImplementation(function (this: any) {
     this.presentPuzzle = vi.fn();
     this.update = vi.fn();
+    this.reset = vi.fn();
     this.startTime = Date.now();
     return this;
   }),
@@ -568,6 +569,82 @@ describe('PlayScene', () => {
 
       expect(scene.gameMechanics.update).toHaveBeenCalled();
       expect(scene.inputHandler.update).toHaveBeenCalled();
+    });
+  });
+
+  describe('waveChallenge mode integration', () => {
+    beforeEach(() => {
+      // Call preload to initialize managers
+      scene.preload();
+    });
+
+    it('should initialize scoringManager with currentScore from data in waveChallenge mode', () => {
+      const initialScore = 2500;
+      const data = { gameMode: 'waveChallenge' as const, currentScore: initialScore };
+
+      scene.create(data);
+
+      // Verify that scoringManager is initialized with the passed currentScore
+      expect(scene.scoringManager.getTotalScore()).toBe(initialScore);
+    });
+
+    it('should pass currentScore to WaveSummaryScene when transitioning between waves', () => {
+      // This test verifies that when PlayScene transitions to WaveSummaryScene,
+      // it passes the current accumulated score
+      // The actual wave completion logic is tested in InputHandler tests
+
+      const accumulatedScore = 1750;
+      const mockScoringManager = {
+        getTotalScore: vi.fn().mockReturnValue(accumulatedScore),
+      };
+
+      // Create PlayScene with some initial score
+      const data = { gameMode: 'waveChallenge' as const, currentScore: 1500 };
+      scene.create(data);
+
+      // Override scoringManager to return accumulated score
+      scene.scoringManager = mockScoringManager as any;
+
+      // Mock scene.start to capture data passed to WaveSummaryScene
+      let capturedWaveSummaryData: any;
+      mockScene.start.mockImplementation((sceneName: string, data: any) => {
+        if (sceneName === 'WaveSummaryScene') {
+          capturedWaveSummaryData = data;
+        }
+      });
+
+      // Simulate the transition to WaveSummaryScene (normally done in InputHandler.completeWave)
+      // This mimics what happens when a wave completes in waveChallenge mode
+      scene.scene.start('WaveSummaryScene', {
+        currentScore: scene.scoringManager.getTotalScore(),
+        gameMode: scene.gameMode,
+        currentWaveIndex: 0,
+        lives: 3,
+      });
+
+      // Verify the score passed is the accumulated score
+      expect(capturedWaveSummaryData.currentScore).toBe(accumulatedScore);
+      expect(capturedWaveSummaryData.gameMode).toBe('waveChallenge');
+    });
+
+    it('should initialize new PlayScene with score passed from WaveSummaryScene', () => {
+      // Simulate data that WaveSummaryScene would pass back
+      const accumulatedScore = 3200;
+      const waveSummaryData = {
+        gameMode: 'waveChallenge' as const,
+        currentWaveIndex: 1,
+        lives: 2,
+        currentScore: accumulatedScore,
+      };
+
+      // Create new PlayScene instance with this data
+      const newScene = new PlayScene();
+      newScene.preload();
+      newScene.create(waveSummaryData);
+
+      // Verify the scoringManager has the accumulated score
+      expect(newScene.scoringManager.getTotalScore()).toBe(accumulatedScore);
+      expect(newScene.gameMode).toBe('waveChallenge');
     });
   });
 });

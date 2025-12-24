@@ -199,6 +199,35 @@ describe('WaveSummaryScene', () => {
       });
     });
 
+    it('should pass currentScore unchanged in waveChallenge mode during wave transitions', async () => {
+      const waveChallengeData: WaveSummaryData = {
+        ...mockData,
+        gameMode: 'waveChallenge',
+        currentWaveIndex: 1,
+        currentScore: 3000,
+        lives: 2,
+      };
+
+      await scene.create(waveChallengeData);
+
+      expect(timeMock.delayedCall).toHaveBeenCalledWith(
+        WAVE_SUMMARY_TIMEOUT_MS,
+        expect.any(Function),
+      );
+      const calls = timeMock.delayedCall.mock.calls;
+      expect(calls.length).toBe(1);
+      // @ts-expect-error: Accessing private mock property
+      const timeoutCallback = calls[0][1] as unknown as () => void;
+      timeoutCallback();
+
+      expect(scene.scene.start).toHaveBeenCalledWith('PlayScene', {
+        currentWaveIndex: 1,
+        gameMode: 'waveChallenge',
+        lives: 2,
+        currentScore: 3000,
+      });
+    });
+
     it('should store timeout timer reference', async () => {
       const mockTimer = { destroy: vi.fn() };
       timeMock.delayedCall.mockReturnValue(mockTimer);

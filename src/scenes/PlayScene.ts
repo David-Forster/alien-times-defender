@@ -115,7 +115,9 @@ export default class PlayScene extends Phaser.Scene {
       data?.currentWaveIndex || 0,
       gameMode,
     );
-    waveManager.reset(); // Reset wave state for fresh start
+    if (!data?.currentWaveIndex) {
+      waveManager.reset(); // Reset wave state for fresh start
+    }
     this.uiManager.createReserveShips(
       gameMode === 'classic' ? GAME_LENGTH : waveManager.waveConfig.puzzleCount,
     );
