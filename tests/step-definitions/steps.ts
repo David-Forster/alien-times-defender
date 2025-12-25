@@ -3,6 +3,10 @@ import { CustomWorld } from './world';
 
 // Helper functions
 async function waitForScene(page: any, sceneName: string) {
+  // Wait for page to load
+  await page.waitForSelector('body', { timeout: 5000 });
+  // Wait for canvas to appear
+  await page.waitForSelector('canvas', { timeout: 5000 });
   await page.waitForTimeout(500);
 }
 
@@ -29,9 +33,7 @@ function computeAnswer(puzzleText: string): number {
 
 // Get current puzzle text from the page
 async function getCurrentPuzzleText(page: any): Promise<string> {
-  // Wait for puzzle to be activated (text becomes visible)
-  await page.waitForTimeout(3000); // Wait for tethering and activation
-
+  // Puzzle should already be activated
   return await page.evaluate(() => {
     // Access puzzle from PuzzleManager
     const game = (window as any).game;
@@ -199,15 +201,45 @@ Given('I am in PlayScene with an active puzzle', async function (this: CustomWor
   await waitForScene(this.page, 'MenuScene');
   await this.page.waitForTimeout(500); // Wait for UI to load
 
-  // Start game
+  // Seed RNG for consistent bomb drops
+  await this.page.evaluate(() => {
+    (window as any).reseedRNG([54321]); // Use a different seed for testing
+  });
+
+  // Start game by clicking start button at (640, 580)
   const rect = await getCanvasBoundingRect(this.page);
   if (!rect) throw new Error('Canvas not found');
-  const x = rect.left + (550 / 800) * rect.width;
-  const y = rect.top + (525 / 600) * rect.height;
+  await this.page.locator('canvas').focus();
+  const x = rect.left + (640 / 800) * rect.width;
+  const y = rect.top + (580 / 600) * rect.height;
   await this.page.mouse.click(x, y);
 
-  // Wait for PlayScene and puzzle presentation
-  await this.page.waitForTimeout(2000);
+  // Wait for puzzle to be presented
+  await this.page.waitForFunction(() => {
+    const game = (window as any).game;
+    if (!game || !game.scene || !game.scene.scenes) return false;
+    const playScene = game.scene.scenes.find((s: any) => s.scene.key === 'PlayScene');
+    if (!playScene || !playScene.puzzleManager) return false;
+    const currentPuzzle = playScene.puzzleManager.getCurrentPuzzle();
+    return currentPuzzle && currentPuzzle.puzzle;
+  }, { timeout: 5000 });
+
+  // Move gunship to avoid bomb hits during test
+  await this.page.evaluate(() => {
+    const scene = (window as any).scene;
+    if (scene && scene.uiManager && scene.uiManager.gunship) {
+      scene.uiManager.gunship.x = 100; // Move further left
+    }
+  });
+
+  // Activate the puzzle directly using testMode
+  await this.page.evaluate(() => {
+    const scene = (window as any).scene;
+    if (scene && scene.uiManager) {
+      scene.uiManager.activatePuzzleShip(scene.soundManager, 25000); // Use correct timer for classic mode
+    }
+  });
+  await this.page.waitForTimeout(1000); // Wait for activation
 });
 
 Given('I am in PlayScene with 3 lives', async function (this: CustomWorld) {
@@ -216,25 +248,77 @@ Given('I am in PlayScene with 3 lives', async function (this: CustomWorld) {
   await waitForScene(this.page, 'MenuScene');
   await this.page.waitForTimeout(500);
 
+  // Seed RNG for consistent bomb drops
+  await this.page.evaluate(() => {
+    (window as any).reseedRNG([54321]); // Use a different seed for testing
+  });
+
   const rect = await getCanvasBoundingRect(this.page);
   if (!rect) throw new Error('Canvas not found');
-  const x = rect.left + (550 / 800) * rect.width;
-  const y = rect.top + (525 / 600) * rect.height;
+  await this.page.locator('canvas').focus();
+  const x = rect.left + (640 / 800) * rect.width;
+  const y = rect.top + (580 / 600) * rect.height;
   await this.page.mouse.click(x, y);
 
-  await this.page.waitForTimeout(2000);
+  // Wait for puzzle to be presented
+  await this.page.waitForFunction(() => {
+    const game = (window as any).game;
+    if (!game || !game.scene || !game.scene.scenes) return false;
+    const playScene = game.scene.scenes.find((s: any) => s.scene.key === 'PlayScene');
+    if (!playScene || !playScene.puzzleManager) return false;
+    const currentPuzzle = playScene.puzzleManager.getCurrentPuzzle();
+    return currentPuzzle && currentPuzzle.puzzle;
+  }, { timeout: 5000 });
+
+  // Move gunship to avoid bomb hits during test
+  await this.page.evaluate(() => {
+    const scene = (window as any).scene;
+    if (scene && scene.uiManager && scene.uiManager.gunship) {
+      scene.uiManager.gunship.x = 100; // Move further left
+    }
+  });
+
+  // Activate the puzzle directly using testMode
+  await this.page.evaluate(() => {
+    const scene = (window as any).scene;
+    if (scene && scene.uiManager) {
+      scene.uiManager.activatePuzzleShip(scene.soundManager, 25000); // Use correct timer for classic mode
+    }
+  });
+  await this.page.waitForTimeout(1000); // Wait for activation
 });
 
 When('I submit a correct answer', async function (this: CustomWorld) {
   const puzzleText = await getCurrentPuzzleText(this.page);
   const correctAnswer = computeAnswer(puzzleText);
 
-  // Type the correct answer
-  await this.page.keyboard.type(correctAnswer.toString());
-  await this.page.keyboard.press('Enter');
+  console.log(`Submitting correct answer: puzzle="${puzzleText}", answer=${correctAnswer}`);
+
+  // Log lives before submission
+  const livesBefore = await getLivesCount(this.page);
+  console.log(`Lives before correct answer: ${livesBefore}`);
+
+  // Use testMode simulateKey to trigger Phaser keyboard events
+  const answerStr = correctAnswer.toString();
+  for (const char of answerStr) {
+    await this.page.evaluate((key) => {
+      (window as any).simulateKey(key, 'down');
+      (window as any).simulateKey(key, 'up');
+    }, char);
+  }
+  await this.page.evaluate(() => {
+    (window as any).simulateKey('Enter', 'down');
+    (window as any).simulateKey('Enter', 'up');
+  });
+
+  console.log('Answer submitted via simulateKey, waiting for processing...');
 
   // Wait for answer processing
   await this.page.waitForTimeout(2000);
+
+  // Log lives after submission
+  const livesAfter = await getLivesCount(this.page);
+  console.log(`Lives after correct answer: ${livesAfter}`);
 });
 
 When('I submit an incorrect answer', async function (this: CustomWorld) {
@@ -242,9 +326,34 @@ When('I submit an incorrect answer', async function (this: CustomWorld) {
   const correctAnswer = computeAnswer(puzzleText);
   const wrongAnswer = correctAnswer + 1; // Simple wrong answer
 
-  // Type the wrong answer
-  await this.page.keyboard.type(wrongAnswer.toString());
-  await this.page.keyboard.press('Enter');
+  console.log(`Submitting incorrect answer: puzzle="${puzzleText}", correct=${correctAnswer}, wrong=${wrongAnswer}`);
+
+  // Log lives before submission
+  const livesBefore = await getLivesCount(this.page);
+  console.log(`Lives before incorrect answer: ${livesBefore}`);
+
+  // Ensure canvas is focused
+  await this.page.locator('canvas').focus();
+
+  // Use testMode simulateKey to trigger Phaser keyboard events
+  const answerStr = wrongAnswer.toString();
+  for (const char of answerStr) {
+    await this.page.evaluate((key) => {
+      (window as any).simulateKey(key, 'down');
+      (window as any).simulateKey(key, 'up');
+    }, char);
+  }
+  await this.page.evaluate(() => {
+    (window as any).simulateKey('Enter', 'down');
+    (window as any).simulateKey('Enter', 'up');
+  });
+
+  // Wait for processing
+  await this.page.waitForTimeout(2000);
+
+  // Log lives after submission
+  const livesAfter = await getLivesCount(this.page);
+  console.log(`Lives after incorrect answer: ${livesAfter}`);
 });
 
 Then('another puzzle ship should load', async function (this: CustomWorld) {
@@ -260,6 +369,10 @@ Then('another puzzle ship should load', async function (this: CustomWorld) {
   });
 
   if (!hasNewPuzzle) throw new Error('New puzzle ship did not load');
+
+  // Verify lives remain at 3 after correct answer
+  const livesCount = await getLivesCount(this.page);
+  if (livesCount !== 3) throw new Error(`Expected 3 lives after correct answer, but got ${livesCount}`);
 });
 
 Then('reserve ships count should decrease', async function (this: CustomWorld) {
@@ -377,8 +490,17 @@ When('I complete all puzzles in the wave with high accuracy', async function (th
     await this.page.waitForTimeout(1000); // Wait for puzzle to be ready
     const puzzleText = await getCurrentPuzzleText(this.page);
     const correctAnswer = computeAnswer(puzzleText);
-    await this.page.keyboard.type(correctAnswer.toString());
-    await this.page.keyboard.press('Enter');
+    const answerStr = correctAnswer.toString();
+    for (const char of answerStr) {
+      await this.page.evaluate((key) => {
+        (window as any).simulateKey(key, 'down');
+        (window as any).simulateKey(key, 'up');
+      }, char);
+    }
+    await this.page.evaluate(() => {
+      (window as any).simulateKey('Enter', 'down');
+      (window as any).simulateKey('Enter', 'up');
+    });
     await this.page.waitForTimeout(2000); // Wait for puzzle transition
   }
 });
@@ -437,8 +559,17 @@ When('I complete all puzzles in the final wave', async function (this: CustomWor
     await this.page.waitForTimeout(1000);
     const puzzleText = await getCurrentPuzzleText(this.page);
     const correctAnswer = computeAnswer(puzzleText);
-    await this.page.keyboard.type(correctAnswer.toString());
-    await this.page.keyboard.press('Enter');
+    const answerStr = correctAnswer.toString();
+    for (const char of answerStr) {
+      await this.page.evaluate((key) => {
+        (window as any).simulateKey(key, 'down');
+        (window as any).simulateKey(key, 'up');
+      }, char);
+    }
+    await this.page.evaluate(() => {
+      (window as any).simulateKey('Enter', 'down');
+      (window as any).simulateKey('Enter', 'up');
+    });
     await this.page.waitForTimeout(2000);
   }
 });
@@ -491,8 +622,17 @@ Given('I am in multi-wave PlayScene with 1 life', async function (this: CustomWo
     const puzzleText = await getCurrentPuzzleText(this.page);
     const correctAnswer = computeAnswer(puzzleText);
     const wrongAnswer = correctAnswer + 1;
-    await this.page.keyboard.type(wrongAnswer.toString());
-    await this.page.keyboard.press('Enter');
+    const answerStr = wrongAnswer.toString();
+    for (const char of answerStr) {
+      await this.page.evaluate((key) => {
+        (window as any).simulateKey(key, 'down');
+        (window as any).simulateKey(key, 'up');
+      }, char);
+    }
+    await this.page.evaluate(() => {
+      (window as any).simulateKey('Enter', 'down');
+      (window as any).simulateKey('Enter', 'up');
+    });
     await this.page.waitForTimeout(2000);
   }
 
@@ -538,8 +678,17 @@ Given('I am in multi-wave PlayScene in wave 1 with 1 puzzle remaining', async fu
     await this.page.waitForTimeout(1000);
     const puzzleText = await getCurrentPuzzleText(this.page);
     const correctAnswer = computeAnswer(puzzleText);
-    await this.page.keyboard.type(correctAnswer.toString());
-    await this.page.keyboard.press('Enter');
+    const answerStr = correctAnswer.toString();
+    for (const char of answerStr) {
+      await this.page.evaluate((key) => {
+        (window as any).simulateKey(key, 'down');
+        (window as any).simulateKey(key, 'up');
+      }, char);
+    }
+    await this.page.evaluate(() => {
+      (window as any).simulateKey('Enter', 'down');
+      (window as any).simulateKey('Enter', 'up');
+    });
     await this.page.waitForTimeout(2000);
   }
 
@@ -572,8 +721,17 @@ When('I submit a correct answer quickly', async function (this: CustomWorld) {
   // Submit answer immediately without delay
   const puzzleText = await getCurrentPuzzleText(this.page);
   const correctAnswer = computeAnswer(puzzleText);
-  await this.page.keyboard.type(correctAnswer.toString());
-  await this.page.keyboard.press('Enter');
+  const answerStr = correctAnswer.toString();
+  for (const char of answerStr) {
+    await this.page.evaluate((key) => {
+      (window as any).simulateKey(key, 'down');
+      (window as any).simulateKey(key, 'up');
+    }, char);
+  }
+  await this.page.evaluate(() => {
+    (window as any).simulateKey('Enter', 'down');
+    (window as any).simulateKey('Enter', 'up');
+  });
 });
 
 Then('the puzzle score should include a time bonus', async function (this: CustomWorld) {

@@ -212,9 +212,9 @@ export default class PlayScene extends Phaser.Scene {
           this.scene.start('PlayScene', { gameMode: this.gameMode }),
         simulateKey: (key: string, action: string) => {
           if (action === 'down') {
-            this.input.keyboard.emit(`keydown-${key}`, { key });
+            this.input.keyboard.emit('keydown', { key });
           } else if (action === 'up') {
-            this.input.keyboard.emit(`keyup-${key}`, { key });
+            this.input.keyboard.emit('keyup', { key });
           }
         },
         fastForwardTimers: (ms: number) => {

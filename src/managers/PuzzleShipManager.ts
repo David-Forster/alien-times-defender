@@ -16,6 +16,7 @@ import {
 import { SoundManager } from './SoundManager';
 import { IGameMechanics } from '../interfaces/IGameMechanics';
 import { BombDropper } from './BombDropper';
+import { testMode } from '../utils/testMode';
 
 export class PuzzleShipManager {
   scene: Phaser.Scene;
@@ -125,10 +126,12 @@ export class PuzzleShipManager {
           this.isActivated = false;
         }
         this.scene.events.on('update', this.handlePuzzleShipMovement, this);
-        // Start bomb dropping
+        // Start bomb dropping (skip in test mode to avoid interference)
         this.gameMechanics = gameMechanics;
         this.bombDropper = new BombDropper(this.scene, this, this.puzzleShip);
-        this.bombDropper.start();
+        if (!testMode.isTestMode()) {
+          this.bombDropper.start();
+        }
       },
     });
   }
