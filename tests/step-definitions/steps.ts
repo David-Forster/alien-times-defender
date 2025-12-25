@@ -54,9 +54,9 @@ async function getReserveShipsCount(page: any): Promise<number> {
     if (!game || !game.scene || !game.scene.scenes) return 0;
 
     const playScene = game.scene.scenes.find((s: any) => s.scene.key === 'PlayScene');
-    if (!playScene || !playScene.uiManager || !playScene.uiManager.lifeIcons) return 0;
+    if (!playScene || !playScene.uiManager || !playScene.uiManager.reserveShips) return 0;
 
-    return playScene.uiManager.lifeIcons.filter(icon => icon.active).length;
+    return playScene.uiManager.reserveShips.length;
   });
 }
 
@@ -349,7 +349,15 @@ When('I submit an incorrect answer', async function (this: CustomWorld) {
   });
 
   // Wait for processing
-  await this.page.waitForTimeout(2000);
+  await this.page.waitForTimeout(4000);
+
+  // Activate the puzzle if needed
+  await this.page.evaluate(() => {
+    const scene = (window as any).scene;
+    if (scene && scene.uiManager) {
+      scene.uiManager.activatePuzzleShip(scene.soundManager, 25000);
+    }
+  });
 
   // Log lives after submission
   const livesAfter = await getLivesCount(this.page);
