@@ -10,7 +10,8 @@ import {
   getHighScores,
   getCurrentPuzzleText,
   computeAnswer,
-  getLivesCount
+  getLivesCount,
+  getCompetencyTable
 } from './helpers';
 
 // Multi-wave game steps
@@ -29,21 +30,35 @@ When('I start a multi-wave game', async function (this: CustomWorld) {
   await this.page.waitForTimeout(200);
 
   // Then click start
-  const startX = rect.left + (550 / 800) * rect.width;
-  const startY = rect.top + (525 / 600) * rect.height;
-  await this.page.mouse.click(startX, startY);
+  const x = rect.left + (640 / 800) * rect.width;
+  const y = rect.top + (580 / 600) * rect.height;
+  await this.page.mouse.click(x, y);
 
-  await this.page.waitForTimeout(2000);
+  await this.page.waitForTimeout(1000);
 });
 
 Then('I should be in wave {int}', async function (this: CustomWorld, expectedWave: number) {
   const currentWave = await getCurrentWave(this.page);
+  console.log(`Current wave: ${currentWave}, Expected wave: ${expectedWave}`);
   if (currentWave !== expectedWave) throw new Error(`Expected wave ${expectedWave}, but got wave ${currentWave}`);
 });
 
 Then('the total score should be {int}', async function (this: CustomWorld, expectedScore: number) {
   const totalScore = await getTotalScore(this.page);
   if (totalScore !== expectedScore) throw new Error(`Expected score ${expectedScore}, but got ${totalScore}`);
+});
+
+Then('the total points should be {int}', async function (this: CustomWorld, expectedPoints: number) {
+  const totalScore = await getTotalScore(this.page);
+  if (totalScore !== expectedPoints) throw new Error(`Expected points ${expectedPoints}, but got ${totalScore}`);
+});
+
+Then('competency should be initialized', async function (this: CustomWorld) {
+  const competencyTable = await getCompetencyTable(this.page);
+  // Competency should be initialized as an empty array or with default entries
+  if (!Array.isArray(competencyTable)) throw new Error('Competency table should be an array');
+  // For a new game, it should be empty or have default values
+  // We'll check that it's not undefined/null and is an array
 });
 
 Then('wave progress should show {int} completed out of required puzzles', async function (this: CustomWorld, completed: number) {

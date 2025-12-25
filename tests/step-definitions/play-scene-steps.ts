@@ -237,6 +237,22 @@ Then('reserve ships count should be {int}', async function (this: CustomWorld, e
   if (reserveShipsCount !== expectedCount) throw new Error(`Expected ${expectedCount} reserve ships, but got ${reserveShipsCount}`);
 });
 
+When('a puzzle times out', async function (this: CustomWorld) {
+  // Trigger timeout by calling onTimeout directly
+  await this.page.evaluate(() => {
+    const game = (window as any).game;
+    if (!game || !game.scene || !game.scene.scenes) return;
+
+    const playScene = game.scene.scenes.find((s: any) => s.scene.key === 'PlayScene');
+    if (!playScene || !playScene.inputHandler) return;
+
+    playScene.inputHandler.onTimeout();
+  });
+
+  // Wait for timeout processing
+  await this.page.waitForTimeout(4000);
+});
+
 Then('the next puzzle should load', async function (this: CustomWorld) {
   await this.page.waitForTimeout(4000); // Wait for feedback delay
   const hasNewPuzzle = await this.page.evaluate(() => {

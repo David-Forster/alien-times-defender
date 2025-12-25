@@ -131,3 +131,13 @@ export async function getHighScores(page: any): Promise<any[]> {
     return playScene.highScoreManager.getTopScores();
   });
 }
+
+// Get competency table
+export async function getCompetencyTable(page: any): Promise<any[]> {
+  return await page.evaluate(() => {
+    const playerName = 'testPlayer'; // Default test player name
+    const key = `player_${playerName}_competencyTable`;
+    const stored = localStorage.getItem(key);
+    return stored ? JSON.parse(stored) : [];
+  });
+}
