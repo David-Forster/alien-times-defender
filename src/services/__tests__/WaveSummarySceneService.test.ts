@@ -25,8 +25,6 @@ vi.mock('../StorageService', () => ({
   },
 }));
 
-
-
 // Mock Phaser
 const graphicsMock = {
   lineStyle: vi.fn(),
@@ -382,8 +380,6 @@ describe('WaveSummarySceneService', () => {
       );
     });
 
-
-
     it('should display accuracy and average time', () => {
       service.setupWaveSummaryUI(mockScene, processedData, mockData);
 
@@ -432,9 +428,8 @@ describe('WaveSummarySceneService', () => {
       const textCalls = mockScene.add.text.mock.calls;
 
       const bonusCalls = textCalls.filter(
-        (
-          [_x, _y, text]: [number, number, string], // eslint-disable-line @typescript-eslint/no-unused-vars
-        ) => text.includes('Wave Bonus'),
+        ([_x, _y, text]: [number, number, string]) =>
+          text.includes('Wave Bonus'),
       );
       expect(bonusCalls).toHaveLength(0);
     });

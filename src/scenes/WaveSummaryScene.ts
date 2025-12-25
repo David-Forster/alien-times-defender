@@ -50,7 +50,7 @@ export default class WaveSummaryScene extends Phaser.Scene {
     uiRenderer.setupWaveSummaryUI(this, processedData, data);
 
     // log currentScore
-    console.log("Current Score in Wave Summary:", data.currentScore);
+    console.log('Current Score in Wave Summary:', data.currentScore);
     // Auto-transition to next wave after timeout
     this.timeoutTimer = this.time.delayedCall(WAVE_SUMMARY_TIMEOUT_MS, () => {
       this.scene.start('PlayScene', {

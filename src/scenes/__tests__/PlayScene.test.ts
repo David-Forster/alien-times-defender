@@ -404,11 +404,13 @@ describe('PlayScene', () => {
 
   describe('updateTetheredUi', () => {
     it('should update timer bar color based on elapsed time', () => {
+      const fixedTime = 1000000;
+      const nowSpy = vi.spyOn(Date, 'now').mockReturnValue(fixedTime);
       const mockPuzzleManager = {
         getTimeTakenColor: vi.fn().mockReturnValue('green'),
       };
       const mockUIManager = { updateTimerBarColor: vi.fn() };
-      const mockInputHandler = { startTime: Date.now() - 2000 }; // 2 seconds ago
+      const mockInputHandler = { startTime: fixedTime - 2000 }; // 2 seconds ago
 
       scene.puzzleManager = mockPuzzleManager as any;
       scene.uiManager = mockUIManager as any;
@@ -418,6 +420,8 @@ describe('PlayScene', () => {
 
       expect(mockPuzzleManager.getTimeTakenColor).toHaveBeenCalledWith(2);
       expect(mockUIManager.updateTimerBarColor).toHaveBeenCalledWith('green');
+
+      nowSpy.mockRestore();
     });
   });
 
@@ -582,7 +586,10 @@ describe('PlayScene', () => {
 
     it('should initialize scoringManager with currentScore from data in waveChallenge mode', () => {
       const initialScore = 2500;
-      const data = { gameMode: 'waveChallenge' as const, currentScore: initialScore };
+      const data = {
+        gameMode: 'waveChallenge' as const,
+        currentScore: initialScore,
+      };
 
       scene.create(data);
 

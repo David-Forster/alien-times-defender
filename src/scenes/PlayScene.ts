@@ -106,8 +106,11 @@ export default class PlayScene extends Phaser.Scene {
       data?.currentScore || 0,
     );
     // log current score
-    console.log("Current Score at PlayScene start:", scoringManager.getTotalScore());
-   
+    console.log(
+      'Current Score at PlayScene start:',
+      scoringManager.getTotalScore(),
+    );
+
     this.uiManager = diContainer.getUIManager(
       this,
       gameMode,
@@ -246,7 +249,6 @@ export default class PlayScene extends Phaser.Scene {
     this.uiManager.updateTimerBarColor(color);
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   showWaveEntryOverlay(_waveNumber: number) {
     const text = this.add
       .text(SCREEN_CENTER_X, 300, this.waveManager.waveConfig.name, {

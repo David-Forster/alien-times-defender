@@ -425,7 +425,10 @@ export class InputHandler implements IInputHandler {
       this.waveManager.nextWave();
 
       // log currentScore
-      console.log("Current Score before Wave Summary:", this.scoringManager.getTotalScore());
+      console.log(
+        'Current Score before Wave Summary:',
+        this.scoringManager.getTotalScore(),
+      );
       // Transition to WaveSummaryScene with wave data
       const waveSummaryData: WaveSummaryData = {
         wave: completedWaveConfig,

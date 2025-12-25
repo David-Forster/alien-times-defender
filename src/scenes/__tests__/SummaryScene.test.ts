@@ -279,9 +279,8 @@ describe('SummaryScene', () => {
       const textCalls = (scene.add.text as any).mock.calls;
 
       const waveCompletionCalls = textCalls.filter(
-        (
-          [_x, _y, text]: [number, number, string], // eslint-disable-line @typescript-eslint/no-unused-vars
-        ) => text.includes('Waves Completed'),
+        ([_x, _y, text]: [number, number, string]) =>
+          text.includes('Waves Completed'),
       );
       expect(waveCompletionCalls).toHaveLength(0);
     });

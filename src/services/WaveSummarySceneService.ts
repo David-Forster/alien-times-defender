@@ -97,7 +97,7 @@ export class WaveSummaryUIRenderer {
   setupWaveSummaryUI(
     scene: Phaser.Scene,
     processedData: ProcessedWaveSummaryData,
-    data: WaveSummaryData,
+    _data: WaveSummaryData,
   ): void {
     const {
       player,
@@ -108,7 +108,6 @@ export class WaveSummaryUIRenderer {
       avgTime,
       waveBonus,
     } = processedData;
-    const { presented, correctness } = data;
 
     // Title
     scene.add

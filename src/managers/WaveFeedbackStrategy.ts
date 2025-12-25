@@ -36,7 +36,6 @@ export class WaveFeedbackStrategy implements IFeedbackStrategy {
     this.feedbackManager.showFeedback(text, color, y);
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   showDeltaText(_delta: number, _x: number, _y: number): void {
     // Do nothing - hide delta text
   }
