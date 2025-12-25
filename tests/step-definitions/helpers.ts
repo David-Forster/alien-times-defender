@@ -86,10 +86,10 @@ export async function getCurrentWave(page: any): Promise<number> {
 // Get total score
 export async function getTotalScore(page: any): Promise<number> {
   return await page.evaluate(() => {
-    const scoringSystem = (window as any).scoringSystem;
-    if (!scoringSystem) return 0;
+    const scoringManager = (window as any).scoringManager;
+    if (!scoringManager) return 0;
 
-    return scoringSystem.getTotalScore();
+    return scoringManager.getTotalScore();
   });
 }
 
@@ -140,4 +140,71 @@ export async function getCompetencyTable(page: any): Promise<any[]> {
     const stored = localStorage.getItem(key);
     return stored ? JSON.parse(stored) : [];
   });
+}
+
+// Click button helper functions for e2e tests
+// Positions are relative to 800x600 canvas
+
+export async function clickMenuButton(page: any, buttonName: string) {
+  const rect = await getCanvasBoundingRect(page);
+  if (!rect) throw new Error('Canvas not found');
+
+  let xRatio: number, yRatio: number;
+
+  switch (buttonName) {
+    case 'classicMode':
+      xRatio = 300 / 800;
+      yRatio = 515 / 600;
+      break;
+    case 'waveChallenge':
+      xRatio = 500 / 800;
+      yRatio = 515 / 600;
+      break;
+    case 'startGame':
+      xRatio = 640 / 800;
+      yRatio = 580 / 600;
+      break;
+    case 'addPlayer':
+      xRatio = 150 / 800;
+      yRatio = 580 / 600;
+      break;
+    case 'about':
+      xRatio = 320 / 800;
+      yRatio = 580 / 600;
+      break;
+    case 'manage':
+      xRatio = 480 / 800;
+      yRatio = 580 / 600;
+      break;
+    default:
+      throw new Error(`Unknown menu button: ${buttonName}`);
+  }
+
+  const x = rect.left + xRatio * rect.width;
+  const y = rect.top + yRatio * rect.height;
+  await page.mouse.click(x, y);
+}
+
+export async function clickSummaryButton(page: any, buttonName: string) {
+  const rect = await getCanvasBoundingRect(page);
+  if (!rect) throw new Error('Canvas not found');
+
+  let xRatio: number, yRatio: number;
+
+  switch (buttonName) {
+    case 'playAgain':
+      xRatio = 400 / 800;
+      yRatio = 420 / 600; // Approximate position
+      break;
+    case 'backToMenu':
+      xRatio = 400 / 800;
+      yRatio = 480 / 600; // Approximate position
+      break;
+    default:
+      throw new Error(`Unknown summary button: ${buttonName}`);
+  }
+
+  const x = rect.left + xRatio * rect.width;
+  const y = rect.top + yRatio * rect.height;
+  await page.mouse.click(x, y);
 }

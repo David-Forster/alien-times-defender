@@ -11,28 +11,23 @@ import {
   getCurrentPuzzleText,
   computeAnswer,
   getLivesCount,
-  getCompetencyTable
+  getCompetencyTable,
+  clickMenuButton,
+  clickSummaryButton
 } from './helpers';
 
 // Multi-wave game steps
 When('I start a multi-wave game', async function (this: CustomWorld) {
-  await this.page.goto('http://localhost:5173/?testMode=true&gameMode=multi');
+  await this.page.goto('http://localhost:5173/?testMode=true&gameMode=waveChallenge');
   await waitForScene(this.page, 'MenuScene');
   await this.page.waitForTimeout(500);
 
-  const rect = await getCanvasBoundingRect(this.page);
-  if (!rect) throw new Error('Canvas not found');
-
-  // First select multi-wave mode
-  const multiWaveX = rect.left + (500 / 800) * rect.width;
-  const multiWaveY = rect.top + (485 / 600) * rect.height;
-  await this.page.mouse.click(multiWaveX, multiWaveY);
+  // Select multi-wave mode
+  await clickMenuButton(this.page, 'waveChallenge');
   await this.page.waitForTimeout(200);
 
-  // Then click start
-  const x = rect.left + (640 / 800) * rect.width;
-  const y = rect.top + (580 / 600) * rect.height;
-  await this.page.mouse.click(x, y);
+  // Click start
+  await clickMenuButton(this.page, 'startGame');
 
   await this.page.waitForTimeout(1000);
 });
@@ -67,17 +62,26 @@ Then('wave progress should show {int} completed out of required puzzles', async 
 });
 
 Given('I am in multi-wave PlayScene with an active puzzle', async function (this: CustomWorld) {
-  await this.page.goto('http://localhost:5173/?testMode=true&gameMode=multi');
+  await this.page.goto('http://localhost:5173/?testMode=true&gameMode=waveChallenge');
   await waitForScene(this.page, 'MenuScene');
   await this.page.waitForTimeout(500);
 
-  const rect = await getCanvasBoundingRect(this.page);
-  if (!rect) throw new Error('Canvas not found');
-  const x = rect.left + (550 / 800) * rect.width;
-  const y = rect.top + (525 / 600) * rect.height;
-  await this.page.mouse.click(x, y);
+  // Select multi-wave mode
+  await clickMenuButton(this.page, 'waveChallenge');
+  await this.page.waitForTimeout(200);
 
-  await this.page.waitForTimeout(3000); // Wait for puzzle to be active
+  // Click start
+  await clickMenuButton(this.page, 'startGame');
+
+  // Wait for PlayScene to be active and puzzle to be loaded
+  await this.page.waitForFunction(() => {
+    const game = (window as any).game;
+    if (!game || !game.scene || !game.scene.scenes) return false;
+    const playScene = game.scene.scenes.find((s: any) => s.scene.key === 'PlayScene');
+    if (!playScene || !playScene.puzzleManager) return false;
+    const currentPuzzle = playScene.puzzleManager.getCurrentPuzzle();
+    return currentPuzzle && currentPuzzle.puzzle;
+  }, { timeout: 5000 });
 });
 
 Then('the score should increase', async function (this: CustomWorld) {
@@ -86,16 +90,23 @@ Then('the score should increase', async function (this: CustomWorld) {
   if (totalScore <= 0) throw new Error(`Expected score to increase, but got ${totalScore}`);
 });
 
+Then('the points should increase', async function (this: CustomWorld) {
+  // Same as the score should increase
+  const totalScore = await getTotalScore(this.page);
+  if (totalScore <= 0) throw new Error(`Expected points to increase, but got ${totalScore}`);
+});
+
+Then('competency should be updated', async function (this: CustomWorld) {
+  const competencyTable = await getCompetencyTable(this.page);
+  if (!Array.isArray(competencyTable) || competencyTable.length === 0) throw new Error('Competency table should be updated with at least one entry');
+});
+
 Given('I am in multi-wave PlayScene in wave 1', async function (this: CustomWorld) {
-  await this.page.goto('http://localhost:5173/?testMode=true&gameMode=multi');
+  await this.page.goto('http://localhost:5173/?testMode=true&gameMode=waveChallenge');
   await waitForScene(this.page, 'MenuScene');
   await this.page.waitForTimeout(500);
 
-  const rect = await getCanvasBoundingRect(this.page);
-  if (!rect) throw new Error('Canvas not found');
-  const x = rect.left + (550 / 800) * rect.width;
-  const y = rect.top + (525 / 600) * rect.height;
-  await this.page.mouse.click(x, y);
+  await clickMenuButton(this.page, 'startGame');
 
   await this.page.waitForTimeout(2000);
 
@@ -148,15 +159,11 @@ Then('the total score should include puzzle scores and wave bonus', async functi
 Given('I am in multi-wave PlayScene in the final wave', async function (this: CustomWorld) {
   // This would require setting up the game state to be in the final wave
   // For now, we'll simulate by completing waves quickly
-  await this.page.goto('http://localhost:5173/?testMode=true&gameMode=multi');
+  await this.page.goto('http://localhost:5173/?testMode=true&gameMode=waveChallenge');
   await waitForScene(this.page, 'MenuScene');
   await this.page.waitForTimeout(500);
 
-  const rect = await getCanvasBoundingRect(this.page);
-  if (!rect) throw new Error('Canvas not found');
-  const x = rect.left + (550 / 800) * rect.width;
-  const y = rect.top + (525 / 600) * rect.height;
-  await this.page.mouse.click(x, y);
+  await clickMenuButton(this.page, 'startGame');
 
   await this.page.waitForTimeout(2000);
 
@@ -225,15 +232,11 @@ Then('I should transition to SummaryScene', async function (this: CustomWorld) {
 });
 
 Given('I am in multi-wave PlayScene with 1 life', async function (this: CustomWorld) {
-  await this.page.goto('http://localhost:5173/?testMode=true&gameMode=multi');
+  await this.page.goto('http://localhost:5173/?testMode=true&gameMode=waveChallenge');
   await waitForScene(this.page, 'MenuScene');
   await this.page.waitForTimeout(500);
 
-  const rect = await getCanvasBoundingRect(this.page);
-  if (!rect) throw new Error('Canvas not found');
-  const x = rect.left + (550 / 800) * rect.width;
-  const y = rect.top + (525 / 600) * rect.height;
-  await this.page.mouse.click(x, y);
+  await clickMenuButton(this.page, 'startGame');
 
   await this.page.waitForTimeout(2000);
 
@@ -280,15 +283,11 @@ Then('final score should be recorded', async function (this: CustomWorld) {
 });
 
 Given('I am in multi-wave PlayScene in wave 1 with 1 puzzle remaining', async function (this: CustomWorld) {
-  await this.page.goto('http://localhost:5173/?testMode=true&gameMode=multi');
+  await this.page.goto('http://localhost:5173/?testMode=true&gameMode=waveChallenge');
   await waitForScene(this.page, 'MenuScene');
   await this.page.waitForTimeout(500);
 
-  const rect = await getCanvasBoundingRect(this.page);
-  if (!rect) throw new Error('Canvas not found');
-  const x = rect.left + (550 / 800) * rect.width;
-  const y = rect.top + (525 / 600) * rect.height;
-  await this.page.mouse.click(x, y);
+  await clickMenuButton(this.page, 'startGame');
 
   await this.page.waitForTimeout(2000);
 

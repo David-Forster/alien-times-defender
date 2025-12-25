@@ -6,17 +6,13 @@ import {
   getCurrentPuzzleText,
   computeAnswer,
   getLivesCount,
-  getReserveShipsCount
+  getReserveShipsCount,
+  clickMenuButton
 } from './helpers';
 
 // PlayScene steps
 Given('I start a game', async function (this: CustomWorld) {
-  const rect = await getCanvasBoundingRect(this.page);
-  if (!rect) throw new Error('Canvas not found');
-  // Start button at (550, 525) in scene coordinates
-  const x = rect.left + (550 / 800) * rect.width;
-  const y = rect.top + (525 / 600) * rect.height;
-  await this.page.mouse.click(x, y);
+  await clickMenuButton(this.page, 'startGame');
 });
 
 Then('I should be in PlayScene', async function (this: CustomWorld) {
@@ -41,13 +37,8 @@ Given('I am in PlayScene with an active puzzle', async function (this: CustomWor
     (window as any).reseedRNG([54321]); // Use a different seed for testing
   });
 
-  // Start game by clicking start button at (640, 580)
-  const rect = await getCanvasBoundingRect(this.page);
-  if (!rect) throw new Error('Canvas not found');
-  await this.page.locator('canvas').focus();
-  const x = rect.left + (640 / 800) * rect.width;
-  const y = rect.top + (580 / 600) * rect.height;
-  await this.page.mouse.click(x, y);
+  // Start game by clicking start button
+  await clickMenuButton(this.page, 'startGame');
 
   // Wait for puzzle to be presented
   await this.page.waitForFunction(() => {
@@ -88,12 +79,7 @@ Given('I am in PlayScene with 3 lives', async function (this: CustomWorld) {
     (window as any).reseedRNG([54321]); // Use a different seed for testing
   });
 
-  const rect = await getCanvasBoundingRect(this.page);
-  if (!rect) throw new Error('Canvas not found');
-  await this.page.locator('canvas').focus();
-  const x = rect.left + (640 / 800) * rect.width;
-  const y = rect.top + (580 / 600) * rect.height;
-  await this.page.mouse.click(x, y);
+  await clickMenuButton(this.page, 'startGame');
 
   // Wait for puzzle to be presented
   await this.page.waitForFunction(() => {
