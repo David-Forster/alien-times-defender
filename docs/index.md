@@ -1,0 +1,8 @@
+# Documentation Index
+
+This index provides an overview of the documentation files in this folder. Each entry includes a brief description to help identify the most relevant file for specific code features or mechanics.
+
+## Table of Contents
+
+- **[PuzzleShip Tethered Timer](puzzle-ship-tethered-timer.md)**  
+  Detailed explanation of the PuzzleShip tethered timer mechanism, including activation phases, movement constraints with oscillating and distance-based systems, timer-based position updates, visual feedback (timer bar, force field, lightning bolt), game mechanics integration, and strategic gameplay implications.
