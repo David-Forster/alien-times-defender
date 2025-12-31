@@ -34,6 +34,8 @@ export class PuzzleShipManager {
   gameMechanics: IGameMechanics | null = null;
   bombDropper: BombDropper | null = null;
   currentDelay: number = TIMER_DELAY_MS;
+  forceFieldRadius: number = 80;
+  gunshipRadius: number = 0;
 
   constructor(scene: Phaser.Scene) {
     this.scene = scene;
@@ -72,6 +74,7 @@ export class PuzzleShipManager {
       this.gunship.displayWidth,
       this.gunship.displayHeight,
     );
+    this.gunshipRadius = this.gunship.displayWidth / 2;
     this.gunship.play('thrust');
   }
 
@@ -90,6 +93,10 @@ export class PuzzleShipManager {
     this.puzzleShip.add(psSprite);
     this.puzzleShip.setDepth(10);
     this.scene.physics.world.enable(this.puzzleShip);
+    (this.puzzleShip.body as Phaser.Physics.Arcade.Body).setSize(
+      this.forceFieldRadius * 2,
+      this.forceFieldRadius * 2,
+    );
 
     // Store puzzle for later activation
     this.puzzleText = this.scene.add
@@ -164,7 +171,11 @@ export class PuzzleShipManager {
     } else {
       // Tethered: apply maxAllowedDistance constraint
       const timeProgress = Math.min(elapsed / (this.currentDelay / 1000), 1);
-      const maxAllowedDistance = this.initialDistance * (1 - timeProgress);
+      const minDistance = this.forceFieldRadius + this.gunshipRadius;
+      const maxAllowedDistance = Math.max(
+        this.initialDistance * (1 - timeProgress),
+        minDistance,
+      );
       const proposedDistance = Phaser.Math.Distance.Between(
         baseX,
         baseY,

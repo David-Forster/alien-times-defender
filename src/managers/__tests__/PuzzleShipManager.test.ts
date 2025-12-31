@@ -72,6 +72,9 @@ describe('PuzzleShipManager', () => {
           destroy: vi.fn(),
           x: 400,
           y: 100,
+          body: {
+            setSize: vi.fn(),
+          },
         })),
         sprite: vi.fn(() => ({
           setScale: vi.fn(),
@@ -190,6 +193,7 @@ describe('PuzzleShipManager', () => {
       expect(
         (puzzleShipManager.gunship.body as any).setSize,
       ).toHaveBeenCalledWith(100, 50);
+      expect(puzzleShipManager.gunshipRadius).toBe(50);
       expect(puzzleShipManager.gunship.play).toHaveBeenCalledWith('thrust');
     });
   });
@@ -213,6 +217,9 @@ describe('PuzzleShipManager', () => {
 
       expect(puzzleShipManager.gunship.setVisible).toHaveBeenCalledWith(true);
       expect(mockScene.add.container).toHaveBeenCalledWith(initialX, initialY);
+      expect(
+        (puzzleShipManager.puzzleShip.body as any).setSize,
+      ).toHaveBeenCalledWith(160, 160);
       expect(mockScene.add.sprite).toHaveBeenCalledWith(0, 0, 'enemy', 0);
       expect(mockScene.add.text).toHaveBeenCalledWith(0, -60, puzzle, {
         fontSize: '48px',
