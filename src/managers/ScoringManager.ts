@@ -43,7 +43,7 @@ export class ScoringManager implements IScoringManager {
       0,
       TIME_BONUS_MAX - Math.floor(timeTaken * TIME_BONUS_FACTOR),
     );
-    const score = (BASE_SCORE + timeBonus) * waveMultiplier;
+    const score = Math.round((BASE_SCORE + timeBonus) * waveMultiplier);
 
     this.puzzleScores.push(score);
     this.currentScore += score;
@@ -57,7 +57,7 @@ export class ScoringManager implements IScoringManager {
     timeBonus: number,
   ): number {
     const baseBonus = waveNumber * WAVE_BONUS_BASE;
-    const bonus = Math.floor(baseBonus * accuracy + timeBonus);
+    const bonus = Math.round(baseBonus * accuracy + timeBonus);
 
     this.waveBonuses.push(bonus);
     this.currentScore += bonus;
