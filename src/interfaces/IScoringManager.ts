@@ -25,6 +25,7 @@ export interface IScoringManager {
   ): number;
   getTotalScore(): number;
   getScoreBreakdown(): ScoreBreakdown;
+  getTimeBonuses(): number[];
   reset(): void;
 
   // Competency management methods

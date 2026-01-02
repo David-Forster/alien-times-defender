@@ -22,6 +22,7 @@ import { initialTable } from '../constants/initialData';
 
 export class ScoringManager implements IScoringManager {
   private puzzleScores: number[] = [];
+  private timeBonuses: number[] = [];
   private waveBonuses: number[] = [];
   private currentScore: number;
   private competencyTable: PuzzleEntry[] = [];
@@ -46,6 +47,7 @@ export class ScoringManager implements IScoringManager {
     const score = Math.round((BASE_SCORE + timeBonus) * waveMultiplier);
 
     this.puzzleScores.push(score);
+    this.timeBonuses.push(timeBonus);
     this.currentScore += score;
 
     return score;
@@ -78,8 +80,13 @@ export class ScoringManager implements IScoringManager {
     };
   }
 
+  getTimeBonuses(): number[] {
+    return [...this.timeBonuses];
+  }
+
   reset(): void {
     this.puzzleScores = [];
+    this.timeBonuses = [];
     this.waveBonuses = [];
     this.currentScore = 0;
   }

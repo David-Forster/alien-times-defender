@@ -100,6 +100,7 @@ vi.mock('../ScoringManager', () => ({
     this.calculatePuzzleScore = vi.fn().mockReturnValue(100);
     this.calculateWaveBonus = vi.fn().mockReturnValue(500);
     this.getTotalScore = vi.fn().mockReturnValue(700);
+    this.getTimeBonuses = vi.fn().mockReturnValue([20, 30]); // mock time bonuses
     this.getScoreBreakdown = vi.fn().mockReturnValue({
       puzzleScores: [100, 100],
       waveBonuses: [500],

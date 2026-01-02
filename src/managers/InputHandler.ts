@@ -411,7 +411,7 @@ export class InputHandler implements IInputHandler {
     const waveBonus = this.scoringManager.calculateWaveBonus(
       waveNumber,
       this.calculateWaveAccuracy(),
-      this.calculateTimeBonus(),
+      this.calculateTimeBonus(this.waveTotalAnswers),
     );
 
     this.uiManager.showWaveComplete(waveNumber, waveBonus);
@@ -458,9 +458,11 @@ export class InputHandler implements IInputHandler {
       : 0;
   }
 
-  private calculateTimeBonus(): number {
-    // Simple implementation - could be average time bonus
-    return 0; // Placeholder for now
+  private calculateTimeBonus(puzzleCount: number): number {
+    // Sum of time bonuses for the current wave's puzzles
+    const timeBonuses = this.scoringManager.getTimeBonuses();
+    const waveTimeBonuses = timeBonuses.slice(-puzzleCount);
+    return waveTimeBonuses.reduce((sum, bonus) => sum + bonus, 0);
   }
 
   private startNextWave() {
