@@ -5,7 +5,7 @@ let browser: Browser;
 let context: BrowserContext;
 
 BeforeAll(async function () {
-  browser = await chromium.launch({ headless: false });
+  browser = await chromium.launch({ headless: true });
   context = await browser.newContext();
 });
 

@@ -10,11 +10,14 @@ import { getPlayerList, getActivePlayer } from '../utils/player';
 import { calculateMastery } from '../utils/mastery';
 import { IUIManager } from './NavigationManager';
 import { GameMode } from '../constants/game';
+import { HighScoreManager } from './HighScoreManager';
 
 export interface IPlayerData {
   name: string;
   currentMastery: number;
   highestMastery: number;
+  highestWaveScore: number;
+  highestWaveWaves: number;
 }
 
 export class MenuUIManager implements IUIManager {
@@ -24,6 +27,7 @@ export class MenuUIManager implements IUIManager {
   private onAddPlayer: () => void;
   private onShowAbout: () => void;
   private onShowManage: () => void;
+  private highScoreManager: HighScoreManager;
   private focusableElements: Array<{
     obj: Phaser.GameObjects.GameObject;
     type: string;
@@ -54,12 +58,22 @@ export class MenuUIManager implements IUIManager {
     this.onAddPlayer = callbacks.onAddPlayer;
     this.onShowAbout = callbacks.onShowAbout;
     this.onShowManage = callbacks.onShowManage;
+    this.highScoreManager = new HighScoreManager();
   }
 
   createUI() {
     this.focusableElements = [];
+    // Determine mode
+    const activePlayer = getActivePlayer();
+    if (activePlayer) {
+      const savedMode = localStorage.getItem(`player_${activePlayer}_gameMode`);
+      if (savedMode === 'waveChallenge') {
+        this.selectedMode = 'waveChallenge';
+      }
+    }
+
     // Load and sort players
-    this.loadAndSortPlayers();
+    this.loadAndSortPlayers(this.selectedMode);
 
     // Title
     this.scene.add
@@ -101,10 +115,9 @@ export class MenuUIManager implements IUIManager {
     this.updatePlayerButtons();
 
     // Scroll to active player
-    const currentActivePlayer = getActivePlayer();
-    if (currentActivePlayer) {
+    if (activePlayer) {
       const index = this.sortedPlayers.findIndex(
-        (p) => p.name === currentActivePlayer,
+        (p) => p.name === activePlayer,
       );
       if (index >= 0) {
         this.scrollOffset = Math.max(
@@ -173,7 +186,6 @@ export class MenuUIManager implements IUIManager {
     });
 
     // Stats and start button if active player
-    const activePlayer = getActivePlayer();
     if (activePlayer) {
       const table = JSON.parse(
         localStorage.getItem(`player_${activePlayer}_competencyTable`)!,
@@ -190,6 +202,9 @@ export class MenuUIManager implements IUIManager {
       } else if (savedMode === 'multi' || savedMode === 'waveChallenge') {
         this.selectedMode = 'waveChallenge';
       }
+
+      // Reload leaderboard with the correct mode
+      this.loadAndSortPlayers(this.selectedMode);
 
       this.scene.add
         .text(400, 405, `Player: ${activePlayer}`, {
@@ -305,7 +320,7 @@ export class MenuUIManager implements IUIManager {
     }
   }
 
-  private loadAndSortPlayers() {
+  private loadAndSortPlayers(mode: GameMode = 'classic') {
     const players = getPlayerList();
     this.sortedPlayers = players
       .map((name) => {
@@ -327,9 +342,26 @@ export class MenuUIManager implements IUIManager {
           competencies.length > 0
             ? calculateMastery(competencies, answerHistory)
             : { masteryScore: 0 };
-        return { name, currentMastery: mastery.masteryScore, highestMastery };
+
+        const playerBest = this.highScoreManager.getPlayerBest(name);
+        const highestWaveScore = playerBest ? playerBest.score : 0;
+        const highestWaveWaves = playerBest ? playerBest.wavesCompleted : 0;
+
+        return {
+          name,
+          currentMastery: mastery.masteryScore,
+          highestMastery,
+          highestWaveScore,
+          highestWaveWaves,
+        };
       })
-      .sort((a, b) => b.currentMastery - a.currentMastery);
+      .sort((a, b) => {
+        if (mode === 'waveChallenge') {
+          return b.highestWaveScore - a.highestWaveScore;
+        } else {
+          return b.currentMastery - a.currentMastery;
+        }
+      });
   }
 
   private updatePlayerButtons() {
@@ -374,8 +406,18 @@ export class MenuUIManager implements IUIManager {
         .setOrigin(0, 0.5);
       this.scrollContainer.add(nameText);
 
+      let primaryText: string;
+      let secondaryText: string;
+      if (this.selectedMode === 'waveChallenge') {
+        primaryText = `Highest Score: ${player.highestWaveScore.toLocaleString()}`;
+        secondaryText = `Waves: ${player.highestWaveWaves}`;
+      } else {
+        primaryText = `Mastery Rank: ${player.currentMastery}%`;
+        secondaryText = `Highest: ${player.highestMastery}%`;
+      }
+
       const currentText = this.scene.add
-        .text(20, y - 8, `Mastery Rank: ${player.currentMastery}%`, {
+        .text(20, y - 8, primaryText, {
           fontSize: '16px',
           fontStyle: 'bold',
           color: '#ffff00',
@@ -385,7 +427,7 @@ export class MenuUIManager implements IUIManager {
       this.scrollContainer.add(currentText);
 
       const highestText = this.scene.add
-        .text(20, y + 7, `Highest: ${player.highestMastery}%`, {
+        .text(20, y + 7, secondaryText, {
           fontSize: '12px',
           color: '#cccccc',
           fontFamily: 'Orbitron',
@@ -479,6 +521,10 @@ export class MenuUIManager implements IUIManager {
         element.originalColor = isSelected ? '#006600' : '#333333';
       }
     });
+
+    // Reload leaderboard with new mode
+    this.loadAndSortPlayers(mode);
+    this.updatePlayerButtons();
   }
 
   updateButtons(): void {
