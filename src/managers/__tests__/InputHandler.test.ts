@@ -97,14 +97,14 @@ vi.mock('../WaveManager', () => ({
 
 vi.mock('../ScoringManager', () => ({
   ScoringManager: vi.fn().mockImplementation(function (this: any) {
-    this.calculatePuzzleScore = vi.fn().mockReturnValue(100);
-    this.calculateWaveBonus = vi.fn().mockReturnValue(500);
-    this.getTotalScore = vi.fn().mockReturnValue(700);
-    this.getTimeBonuses = vi.fn().mockReturnValue([20, 30]); // mock time bonuses
+    this.calculatePuzzleScore = vi.fn().mockReturnValue(1000);
+    this.calculateWaveBonus = vi.fn().mockReturnValue(5000);
+    this.getTotalScore = vi.fn().mockReturnValue(7000);
+    this.getTimeBonuses = vi.fn().mockReturnValue([200, 300]); // mock time bonuses
     this.getScoreBreakdown = vi.fn().mockReturnValue({
-      puzzleScores: [100, 100],
-      waveBonuses: [500],
-      totalScore: 700,
+      puzzleScores: [1000, 1000],
+      waveBonuses: [5000],
+      totalScore: 7000,
     });
     return this;
   }),
@@ -366,7 +366,7 @@ describe('InputHandler', () => {
         0.8,
         expect.any(Number),
       );
-      expect(mockUIManager.showWaveComplete).toHaveBeenCalledWith(1, 500);
+      expect(mockUIManager.showWaveComplete).toHaveBeenCalledWith(1, 5000);
     });
 
     it('should transition to WaveSummaryScene when there are more waves', () => {
@@ -399,11 +399,11 @@ describe('InputHandler', () => {
         presented: [{ puzzle: '2 x 3', rating: 1, userRating: 10 }],
         times: [2.5],
         correctness: [true],
-        waveBonus: 500,
+        waveBonus: 5000,
         currentWaveIndex: 0,
         gameMode: undefined,
         lives: undefined,
-        currentScore: 700,
+        currentScore: 7000,
       });
     });
 
@@ -456,9 +456,9 @@ describe('InputHandler', () => {
         times: [2.5, 3.0],
         correctness: [true, false],
         scoreBreakdown: {
-          puzzleScores: [100, 100],
-          waveBonuses: [500],
-          totalScore: 700,
+          puzzleScores: [1000, 1000],
+          waveBonuses: [5000],
+          totalScore: 7000,
         },
         wavesCompleted: 3,
         totalWaves: 3,

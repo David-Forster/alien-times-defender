@@ -3,10 +3,10 @@
 ## 1. Feature Description
 
 - Players earn points for each puzzle solved in wave challenge mode, calculated as a base score plus a time bonus that decreases as solving time increases
-- Base score is 100 points per puzzle, with time bonus up to 50 points (reduced based on time taken, rewarding faster solutions)
+- Base score is 1000 points per puzzle, with time bonus up to 500 points (reduced based on time taken, rewarding faster solutions)
 - Puzzle points are multiplied by the current wave's difficulty multiplier, scaling points with increasing challenge levels
 - At the end of each wave, a wave bonus is awarded based on puzzle accuracy (correct answers divided by total attempts) and the sum of time bonuses earned from puzzles in that wave
-- Wave bonus formula: (wave number × 500 × accuracy) + sum of time bonuses for the wave, rounded to the nearest integer
+- Wave bonus formula: (wave number × 5000 × accuracy) + sum of time bonuses for the wave, rounded to the nearest integer
 - Total score accumulates across all completed waves, encouraging consistent performance through progressive difficulty
 - Final scores are saved for leaderboard ranking, with wave challenge mode scores tracked separately from competency-based mastery
 

@@ -83,10 +83,10 @@ export const COLLISION_PARTICLES = 40;
 export const COLLISION_COLOR = 0xff4500; // orange-red
 
 // Scoring constants
-export const BASE_SCORE = 100;
-export const TIME_BONUS_MAX = 50;
+export const BASE_SCORE = 1000;
+export const TIME_BONUS_MAX = 500;
 export const TIME_BONUS_FACTOR = 2; // timeTaken * 2 subtracted from TIME_BONUS_MAX
-export const WAVE_BONUS_BASE = 500; // waveNumber * WAVE_BONUS_BASE * accuracy + timeBonus
+export const WAVE_BONUS_BASE = 5000; // waveNumber * WAVE_BONUS_BASE * accuracy + timeBonus
 
 // High score constants
 export const MAX_HIGH_SCORES = 10;
