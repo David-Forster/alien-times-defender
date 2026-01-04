@@ -11,6 +11,7 @@ import {
 import { getRandomStarfieldPath } from '../utils/starfieldSelector';
 import { testMode } from '../utils/testMode';
 import { DIContainer } from '../utils/DIContainer';
+import { PuzzleShipManager } from '../managers/PuzzleShipManager';
 
 /**
  * PlayScene is the core gameplay scene where math puzzles are presented and solved.
@@ -29,6 +30,8 @@ export default class PlayScene extends Phaser.Scene {
   highScoreManager!: any; // HighScoreManager
   waveManager!: any; // IWaveManager
   scoringManager!: any; // IScoringManager
+  bonusWaveManager!: any; // BonusWaveManager
+  puzzleShipManager!: any; // PuzzleShipManager
   stars!: Phaser.GameObjects.Blitter;
   starfieldHeight!: number;
   timerWarningPlayed: boolean;
@@ -138,6 +141,21 @@ export default class PlayScene extends Phaser.Scene {
     this.highScoreManager = highScoreManager;
     this.waveManager = waveManager;
     this.scoringManager = scoringManager;
+
+    // Create bonus wave manager
+    const bonusWaveManager = diContainer.getBonusWaveManager(scoringManager);
+    this.bonusWaveManager = bonusWaveManager;
+
+    // Create puzzle ship manager for bonus waves
+    this.puzzleShipManager = new PuzzleShipManager(
+      this,
+      this.explosionManager,
+    );
+
+    // Check for bonus wave and show indication
+    if (waveManager.isBonusWave) {
+      this.showBonusWaveOverlay();
+    }
 
     const onGameover = (
       deltas,
@@ -268,6 +286,25 @@ export default class PlayScene extends Phaser.Scene {
     });
   }
 
+  showBonusWaveOverlay() {
+    const text = this.add
+      .text(SCREEN_CENTER_X, 200, 'BONUS WAVE!', {
+        fontSize: '64px',
+        color: '#ffff00',
+        stroke: '#ff0000',
+        strokeThickness: 6,
+      })
+      .setOrigin(0.5);
+
+    this.tweens.add({
+      targets: text,
+      alpha: 0,
+      duration: 3000,
+      ease: 'Power2',
+      onComplete: () => text.destroy(),
+    });
+  }
+
   update() {
     // updateTimerBarColor - puzzleShipTethered
     if (this.puzzleShipTethered) {
@@ -294,5 +331,10 @@ export default class PlayScene extends Phaser.Scene {
 
     this.gameMechanics.update();
     this.inputHandler.update();
+
+    // Update bonus wave ships if active
+    if (this.puzzleShipManager) {
+      this.puzzleShipManager.updateShips(1/60); // Assuming 60 FPS
+    }
   }
 }

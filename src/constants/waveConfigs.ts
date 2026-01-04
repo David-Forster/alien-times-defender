@@ -63,3 +63,46 @@ export const DEFAULT_WAVE_CONFIGS: WaveConfiguration[] = [
     ],
   },
 ];
+
+// Bonus wave configuration
+export const BONUS_WAVE_CONFIG = {
+  totalShips: 20,
+  formations: [
+    {
+      id: 'formation1',
+      shipCount: 4,
+      path: 'sweepLeft',
+      entryPoint: 'topLeft',
+      onScreenTime: 10, // seconds
+    },
+    {
+      id: 'formation2',
+      shipCount: 5,
+      path: 'sweepRight',
+      entryPoint: 'topRight',
+      onScreenTime: 12,
+    },
+    {
+      id: 'formation3',
+      shipCount: 6,
+      path: 'doubleDive',
+      entryPoint: 'topCenter',
+      onScreenTime: 15,
+    },
+    {
+      id: 'formation4',
+      shipCount: 5,
+      path: 'longSweep',
+      entryPoint: 'topLeft',
+      onScreenTime: 18,
+    },
+  ],
+  scoring: {
+    pointsPerShip: 100,
+    formationBonusMultiplier: 1, // 100 points per ship in formation
+    waveCompletionBonus: 5000,
+  },
+  timing: {
+    formationInterval: 2, // seconds between formations
+  },
+};

@@ -43,6 +43,8 @@ export interface IWaveManager {
   totalWaves: number;
   waveConfig: WaveConfiguration;
   puzzlesCompletedInWave: number;
+  isBonusWave: boolean;
+  isLifeLossDisabled: boolean;
   isWaveComplete(): boolean;
   incrementPuzzleCount(): void;
   nextWave(): boolean;
@@ -81,6 +83,15 @@ export class WaveManager implements IWaveManager {
 
   get waveConfig(): WaveConfiguration {
     return this.waveConfigs[this.currentWaveIndex];
+  }
+
+  get isBonusWave(): boolean {
+    // Bonus waves start at wave 3 and repeat every 4th wave thereafter
+    return this.currentWave >= 3 && (this.currentWave - 3) % 4 === 0;
+  }
+
+  get isLifeLossDisabled(): boolean {
+    return this.isBonusWave;
   }
 
   isWaveComplete(): boolean {

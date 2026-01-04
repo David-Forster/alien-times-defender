@@ -101,6 +101,17 @@ export class InputHandler implements IInputHandler {
   }
 
   handleKey(event: KeyboardEvent) {
+    // Check if bonus wave is active - intercept input for puzzle solutions
+    if ((this.scene as any).bonusWaveManager?.isActive) {
+      if (event.key >= '0' && event.key <= '9') {
+        const solution = parseInt(event.key);
+        if (solution >= 0 && solution <= 9) {
+          (this.scene as any).bonusWaveManager.handleSolution(solution);
+        }
+      }
+      return; // Don't process normal input during bonus wave
+    }
+
     if (this.uiManager.isActivated) {
       if (event.key >= '0' && event.key <= '9') {
         this.answer += event.key;

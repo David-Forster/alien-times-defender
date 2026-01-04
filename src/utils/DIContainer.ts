@@ -17,6 +17,7 @@ import { NavigationManager } from '../managers/NavigationManager';
 import { DialogManager } from '../managers/DialogManager';
 import { PhysicsManager } from '../managers/PhysicsManager';
 import { WaveRuleManager } from '../managers/WaveRuleManager';
+import { BonusWaveManager } from '../managers/BonusWaveManager';
 
 // Services
 import { StorageService } from '../services/StorageService';
@@ -265,6 +266,16 @@ export class DIContainer {
     if (!this.instances.has(key)) {
       const dialogManager = new DialogManager(scene, navigationManager);
       this.instances.set(key, dialogManager);
+    }
+    return this.instances.get(key);
+  }
+
+  // Service getters
+  getBonusWaveManager(scoringManager: ScoringManager): BonusWaveManager {
+    const key = `bonusWaveManager_${scoringManager.getTotalScore()}`;
+    if (!this.instances.has(key)) {
+      const bonusWaveManager = new BonusWaveManager(scoringManager);
+      this.instances.set(key, bonusWaveManager);
     }
     return this.instances.get(key);
   }

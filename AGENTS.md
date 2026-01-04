@@ -169,3 +169,10 @@ git status  # MUST show "up to date with origin/main"
 8. Provide a prompt for the user to give to you in the next session
 
 [Rest of the workflow details, adapted as above]
+
+## Active Technologies
+- TypeScript (ES2020+) + Phaser 3 (game engine), Tauri (desktop app), Vite (build tool) (001-bonus-wave)
+- localStorage for player data persistence (001-bonus-wave)
+
+## Recent Changes
+- 001-bonus-wave: Added TypeScript (ES2020+) + Phaser 3 (game engine), Tauri (desktop app), Vite (build tool)

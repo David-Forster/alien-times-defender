@@ -161,7 +161,9 @@ export class GameMechanics implements IGameMechanics {
       this.lives,
     );
     this.physicsManager.onGunshipCollision(puzzleShip, gunship);
-    this.loseLife(this.uiManager);
+    if (!this.waveManager?.isLifeLossDisabled) {
+      this.loseLife(this.uiManager);
+    }
     this.handleGunshipHit();
     console.log(
       '[DEBUG] onGunshipCollision completed - lives after:',
@@ -181,7 +183,7 @@ export class GameMechanics implements IGameMechanics {
       this.lives,
     );
     this.physicsManager.onBombHitGunship(gunship, bomb);
-    if (!this.hitThisFrame) {
+    if (!this.hitThisFrame && !this.waveManager?.isLifeLossDisabled) {
       this.loseLife(this.uiManager);
       this.hitThisFrame = true;
       console.log(
@@ -189,7 +191,7 @@ export class GameMechanics implements IGameMechanics {
       );
     } else {
       console.log(
-        '[DEBUG] onBombHitGunship - skipped losing life due to hitThisFrame',
+        '[DEBUG] onBombHitGunship - skipped losing life due to hitThisFrame or life loss disabled',
       );
     }
     this.handleGunshipHit();
