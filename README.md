@@ -4,11 +4,15 @@ A Phaser 3 web game to train multiplication tables (2×2 to 12×12) with adaptiv
 
 ## Features
 
-- Interactive multiplication training game
-- Adaptive difficulty system
-- Local persistence for player progress
+- Interactive multiplication training game (2×2 to 12×12)
+- Adaptive difficulty system with competency tracking
+- Wave Challenge mode with progressive difficulty and bonus waves
+- Formation-based bonus waves with puzzle ship destruction
+- Local persistence for player progress and high scores
+- Multiple game modes: Classic and Wave Challenge
 - Built with Phaser 3, TypeScript, and Vite
 - Cross-platform desktop app via Tauri
+- Comprehensive test suite with unit and e2e tests
 
 ## Development Setup
 
@@ -99,9 +103,9 @@ pnpm run test:e2e tests/features/basic.feature
 ```
 
 **Current test scenarios:**
-- `tests/features/basic.feature` - Contains 2 scenarios:
-  - Load the game (verifies home page loads)
-  - Open and close about modal (tests modal functionality)
+- `tests/features/basic.feature` - Basic UI functionality
+- `tests/features/play_scene.feature` - Core gameplay mechanics
+- `tests/features/multi-wave.feature` - Wave challenge mode and bonus waves
 
 **Test Structure:**
 - Feature files: `tests/features/*.feature`
@@ -113,51 +117,126 @@ pnpm run test:e2e tests/features/basic.feature
 
 ```
 src/
-├── constants.ts          # Game constants
-├── main.ts              # Application entry point
-├── managers/            # Game managers
+├── constants/           # Game constants and configurations
+│   ├── game.ts
+│   ├── initialData.ts
+│   └── waveConfigs.ts
+├── interfaces/          # TypeScript interfaces
+│   ├── IBonusPuzzleShip.ts
+│   ├── IBonusWaveConfig.ts
+│   ├── IExplosionConfig.ts
+│   ├── IFeedbackStrategy.ts
+│   ├── IFormation.ts
+│   ├── IGameMechanics.ts
+│   ├── IHighScoreEntry.ts
+│   ├── IInputHandler.ts
+│   ├── IPath.ts
+│   ├── IPhysicsManager.ts
+│   ├── IScoringManager.ts
+│   ├── ITimeThreshold.ts
+│   ├── IUIManager.ts
+│   ├── IWaveRuleManager.ts
+│   └── IWaveTypes.ts
+├── managers/            # Game logic managers
+│   ├── BombDropper.ts
+│   ├── BonusWaveManager.ts
+│   ├── ClassicFeedbackStrategy.ts
 │   ├── DialogManager.ts
+│   ├── ExplosionManager.ts
+│   ├── FeedbackContext.ts
+│   ├── FeedbackManager.ts
+│   ├── FeedbackUIManager.ts
+│   ├── FormationManager.ts
 │   ├── GameMechanics.ts
+│   ├── HighScoreManager.ts
 │   ├── InputHandler.ts
+│   ├── InputUIManager.ts
 │   ├── MenuUIManager.ts
 │   ├── NavigationManager.ts
+│   ├── PhysicsManager.ts
 │   ├── PuzzleManager.ts
+│   ├── PuzzleShipManager.ts
+│   ├── PuzzleShipUIManager.ts
+│   ├── ScoringManager.ts
 │   ├── SoundManager.ts
-│   └── UIManager.ts
+│   ├── UIManager.ts
+│   ├── WaveFeedbackStrategy.ts
+│   ├── WaveManager.ts
+│   ├── WaveRuleManager.ts
+│   └── __tests__/      # Manager unit tests
 ├── scenes/              # Phaser scenes
 │   ├── ManagePlayersScene.ts
 │   ├── MenuScene.ts
 │   ├── PlayScene.ts
 │   ├── SummaryScene.ts
+│   ├── WaveSummaryScene.ts
 │   └── __tests__/      # Scene unit tests
-└── utils/               # Utility functions
-    ├── mastery.ts
-    ├── player.ts
-    ├── playerStatePersistence.ts
-    ├── starfieldSelector.ts
-    └── __tests__/      # Utility unit tests
+├── services/            # Business logic services
+│   ├── StorageService.ts
+│   ├── SummarySceneService.ts
+│   ├── WaveSummarySceneService.ts
+│   └── __tests__/      # Service unit tests
+├── utils/               # Utility functions
+│   ├── CompetencyChartRenderer.ts
+│   ├── DIContainer.ts
+│   ├── KeyboardNavigation.ts
+│   ├── mastery.ts
+│   ├── player.ts
+│   ├── playerStatePersistence.ts
+│   ├── starfieldSelector.ts
+│   └── __tests__/      # Utility unit tests
+└── main.ts              # Application entry point
 
 tests/
-├── features/           # Cucumber feature files
+├── features/           # Cucumber e2e feature files
 │   ├── basic.feature
-│   └── play_scene.feature
+│   ├── play_scene.feature
+│   └── multi-wave.feature
 └── step-definitions/   # Cucumber step definitions
     ├── steps.ts
-    └── world.ts
+    ├── world.ts
+    ├── play-scene-steps.ts
+    ├── ui-steps.ts
+    └── multi-wave-steps.ts
 
-public/assets/          # Game assets
+specs/                  # Feature specifications
+├── 001-bonus-wave/
+│   ├── spec.md
+│   ├── plan.md
+│   ├── quickstart.md
+│   └── tasks.md
+
+public/assets/          # Game assets (sounds, images)
 src-tauri/             # Tauri desktop app configuration
+.beads/                # Issue tracking database
 ```
+
+## Game Modes
+
+### Classic Mode
+- Single-session gameplay with 10 puzzles
+- 3 lives system
+- Adaptive difficulty based on player performance
+- Competency tracking for long-term improvement
+
+### Wave Challenge Mode
+- Progressive wave-based gameplay
+- Increasing difficulty with each wave
+- Bonus waves with formation-based puzzles (every 4th wave)
+- Multi-wave scoring with wave bonuses
+- Persistent high scores
 
 ## Technologies Used
 
-- **Phaser 3** - Game framework
-- **TypeScript** - Type-safe JavaScript
-- **Vite** - Build tool and dev server
-- **Vitest** - Unit testing
-- **Playwright** - E2E testing
-- **Cucumber** - BDD testing framework
-- **Tauri** - Desktop app framework
+- **Phaser 3** - 2D game framework with physics and animation
+- **TypeScript** - Type-safe JavaScript with strict configuration
+- **Vite** - Fast build tool and development server
+- **Vitest** - Unit testing framework with coverage reporting
+- **Playwright** - End-to-end testing with browser automation
+- **Cucumber** - BDD testing framework with Gherkin syntax
+- **Tauri** - Cross-platform desktop app framework
+- **pnpm** - Fast package manager
+- **ESLint + Prettier** - Code linting and formatting
 
 ## Contributing
 

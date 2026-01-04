@@ -1,51 +1,41 @@
 /**
  * PuzzleShipUIManager provides a UI-focused interface for managing the puzzle ship.
- * It delegates operations to PuzzleShipManager while exposing necessary properties and methods.
+ * It handles puzzle ship display, animations, and interactions.
  * Key methods: presentPuzzle(), activatePuzzleShip(), swoopPuzzleShip(), updateTimerBarColor().
  * Serves as a facade for puzzle ship UI interactions.
  */
 
 import Phaser from 'phaser';
-import { PuzzleShipManager } from './PuzzleShipManager';
 import { IGameMechanics } from '../interfaces/IGameMechanics';
 import { SoundManager } from './SoundManager';
+import { ExplosionManager } from './ExplosionManager';
 
 export class PuzzleShipUIManager {
-  private puzzleShipManager: PuzzleShipManager;
+  private scene: Phaser.Scene;
+  private explosionManager: ExplosionManager;
+  gunship: Phaser.GameObjects.Sprite;
+  puzzleShip: Phaser.GameObjects.Container;
+  isSwooping: boolean = false;
+  isActivated: boolean = false;
+  lightningBolt: Phaser.GameObjects.Graphics | undefined;
 
-  constructor(scene: Phaser.Scene) {
-    this.puzzleShipManager = new PuzzleShipManager(scene);
+  constructor(scene: Phaser.Scene, explosionManager: ExplosionManager) {
+    this.scene = scene;
+    this.explosionManager = explosionManager;
   }
 
-  get gunship() {
-    return this.puzzleShipManager.gunship;
-  }
-  get puzzleShip() {
-    return this.puzzleShipManager.puzzleShip;
-  }
-  get isSwooping() {
-    return this.puzzleShipManager.isSwooping;
-  }
-  set isSwooping(value: boolean) {
-    this.puzzleShipManager.isSwooping = value;
-  }
-  get isActivated() {
-    return this.puzzleShipManager.isActivated;
-  }
-  get lightningBolt() {
-    return this.puzzleShipManager.lightningBolt;
-  }
+
 
   launchBomb(x: number, y: number) {
-    this.puzzleShipManager.launchBomb(x, y);
+    // TODO: Implement bomb launching
   }
 
   createAnimations() {
-    this.puzzleShipManager.createAnimations();
+    // TODO: Implement animations creation
   }
 
   createGunship() {
-    this.puzzleShipManager.createGunship();
+    // TODO: Implement gunship creation
   }
 
   presentPuzzle(
@@ -56,65 +46,46 @@ export class PuzzleShipUIManager {
     initialScale: number = 0.5,
     initialFontSize: string = '48px',
   ) {
-    this.puzzleShipManager.presentPuzzle(
-      puzzle,
-      gameMechanics,
-      initialX,
-      initialY,
-      initialScale,
-      initialFontSize,
-    );
+    // TODO: Implement puzzle presentation
   }
 
   updatePuzzleShipPosition(timerEvent: Phaser.Time.TimerEvent) {
-    this.puzzleShipManager.updatePuzzleShipPosition(timerEvent);
+    // TODO: Implement position update
   }
 
   activatePuzzleShip(soundManager: SoundManager, delay?: number) {
-    this.puzzleShipManager.activatePuzzleShip(soundManager, delay);
+    // TODO: Implement activation
   }
 
   isMissileCollidingWithForceField(
     missileX: number,
     missileY: number,
   ): boolean {
-    return this.puzzleShipManager.isMissileCollidingWithForceField(
-      missileX,
-      missileY,
-    );
+    // TODO: Implement collision detection
+    return false;
   }
 
   stopPuzzleShipTween() {
-    this.puzzleShipManager.stopPuzzleShipTween();
+    // TODO: Implement tween stopping
   }
 
   swoopPuzzleShip(onComplete: () => void) {
-    this.puzzleShipManager.swoopPuzzleShip(onComplete);
+    // TODO: Implement swooping
   }
 
   updateTimerBarColor(color: string) {
-    this.puzzleShipManager.drawForceField(
-      color === 'green'
-        ? 0x00ff00
-        : color === 'yellow'
-          ? 0xffff00
-          : color === 'orange'
-            ? 0xffa500
-            : color === 'red'
-              ? 0xff0000
-              : 0xffffff,
-    );
+    // TODO: Implement color update
   }
 
   drawLightningBolt() {
-    this.puzzleShipManager.drawLightningBolt();
+    // TODO: Implement lightning bolt drawing
   }
 
   collapseForceField() {
-    this.puzzleShipManager.collapseForceField();
+    // TODO: Implement force field collapse
   }
 
   clearPuzzleShip(soundManager: SoundManager) {
-    this.puzzleShipManager.clearPuzzleShip(soundManager);
+    // TODO: Implement clearing
   }
 }

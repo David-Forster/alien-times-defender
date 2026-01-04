@@ -11,7 +11,11 @@ import { ExplosionManager } from './ExplosionManager';
 
 export interface IPuzzleShipManager {
   activeShips: IBonusPuzzleShip[];
-  createShip(puzzle: { question: string; solution: number }, path: IPath, formationId: string): IBonusPuzzleShip;
+  createShip(
+    puzzle: { question: string; solution: number },
+    path: IPath,
+    formationId: string,
+  ): IBonusPuzzleShip;
   destroyShip(shipId: string): boolean;
   getActiveShips(): IBonusPuzzleShip[];
   findShipBySolution(solution: number): IBonusPuzzleShip | null;
@@ -30,7 +34,11 @@ export class PuzzleShipManager implements IPuzzleShipManager {
     this.explosionManager = explosionManager;
   }
 
-  createShip(puzzle: { question: string; solution: number }, path: IPath, formationId: string): IBonusPuzzleShip {
+  createShip(
+    puzzle: { question: string; solution: number },
+    path: IPath,
+    formationId: string,
+  ): IBonusPuzzleShip {
     // Create ship sprite
     const shipSprite = this.scene.add.sprite(0, 0, 'enemy');
     shipSprite.setScale(0.5);
@@ -66,7 +74,7 @@ export class PuzzleShipManager implements IPuzzleShipManager {
   }
 
   destroyShip(shipId: string): boolean {
-    const ship = this.activeShips.find(s => s.id === shipId);
+    const ship = this.activeShips.find((s) => s.id === shipId);
     if (ship && ship.isActive && !ship.isDestroyed) {
       ship.isDestroyed = true;
       ship.isActive = false;
@@ -95,11 +103,15 @@ export class PuzzleShipManager implements IPuzzleShipManager {
   }
 
   getActiveShips(): IBonusPuzzleShip[] {
-    return this.activeShips.filter(s => s.isActive && !s.isDestroyed);
+    return this.activeShips.filter((s) => s.isActive && !s.isDestroyed);
   }
 
   findShipBySolution(solution: number): IBonusPuzzleShip | null {
-    return this.activeShips.find(s => s.isActive && !s.isDestroyed && s.puzzle.solution === solution) || null;
+    return (
+      this.activeShips.find(
+        (s) => s.isActive && !s.isDestroyed && s.puzzle.solution === solution,
+      ) || null
+    );
   }
 
   handlePuzzleSolution(solution: number): boolean {
@@ -110,14 +122,18 @@ export class PuzzleShipManager implements IPuzzleShipManager {
     return false;
   }
 
-  updateShips(deltaTime: number): void {
+  updateShips(_deltaTime: number): void {
     // Update ship positions along paths
     // Mark ships as inactive if off-screen
-    this.activeShips.forEach(ship => {
+    this.activeShips.forEach((ship) => {
       if (ship.isActive && !ship.isDestroyed) {
         // TODO: Update position based on path and deltaTime
         // For now, just check if off-screen
-        if (ship.position.y > 600 || ship.position.x < -50 || ship.position.x > 850) {
+        if (
+          ship.position.y > 600 ||
+          ship.position.x < -50 ||
+          ship.position.x > 850
+        ) {
           ship.isActive = false;
           // Destroy display elements for inactive ships
           if (ship.shipSprite) {
@@ -139,12 +155,14 @@ export class PuzzleShipManager implements IPuzzleShipManager {
     });
 
     // Remove destroyed ships after some time
-    this.activeShips = this.activeShips.filter(s => !s.isDestroyed || (Date.now() - (s.destroyTime || 0) < 1000));
+    this.activeShips = this.activeShips.filter(
+      (s) => !s.isDestroyed || Date.now() - (s.destroyTime || 0) < 1000,
+    );
   }
 
   reset(): void {
     // Destroy all display elements
-    this.activeShips.forEach(ship => {
+    this.activeShips.forEach((ship) => {
       if (ship.shipSprite) {
         ship.shipSprite.destroy();
       }

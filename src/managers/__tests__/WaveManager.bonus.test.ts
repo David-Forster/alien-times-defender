@@ -1,6 +1,7 @@
-import { describe, it, expect, beforeEach } from 'vitest';
-import { WaveManager, DEFAULT_WAVE_CONFIGS } from '../WaveManager';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { WaveManager } from '../WaveManager';
 import { IScoringManager } from '../../interfaces/IScoringManager';
+import { WaveConfiguration } from '../../interfaces/IWaveTypes';
 
 // Mock IScoringManager
 const mockScoringManager: IScoringManager = {
@@ -94,7 +95,7 @@ describe('WaveManager - Bonus Wave Extensions', () => {
       const bonusWaves = [3, 7, 11, 15, 19];
       const nonBonusWaves = [1, 2, 4, 5, 6, 8, 9, 10, 12, 13, 14];
 
-      bonusWaves.forEach(waveNum => {
+      bonusWaves.forEach((waveNum) => {
         // Reset and progress to the wave
         waveManager.reset();
         for (let i = 1; i < waveNum; i++) {
@@ -105,7 +106,7 @@ describe('WaveManager - Bonus Wave Extensions', () => {
         expect(waveManager.isLifeLossDisabled).toBe(true);
       });
 
-      nonBonusWaves.forEach(waveNum => {
+      nonBonusWaves.forEach((waveNum) => {
         // Reset and progress to the wave
         waveManager.reset();
         for (let i = 1; i < waveNum; i++) {

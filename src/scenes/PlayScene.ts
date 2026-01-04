@@ -147,10 +147,7 @@ export default class PlayScene extends Phaser.Scene {
     this.bonusWaveManager = bonusWaveManager;
 
     // Create puzzle ship manager for bonus waves
-    this.puzzleShipManager = new PuzzleShipManager(
-      this,
-      this.explosionManager,
-    );
+    this.puzzleShipManager = new PuzzleShipManager(this, this.explosionManager);
 
     // Check for bonus wave and show indication
     if (waveManager.isBonusWave) {
@@ -334,7 +331,7 @@ export default class PlayScene extends Phaser.Scene {
 
     // Update bonus wave ships if active
     if (this.puzzleShipManager) {
-      this.puzzleShipManager.updateShips(1/60); // Assuming 60 FPS
+      this.puzzleShipManager.updateShips(1 / 60); // Assuming 60 FPS
     }
   }
 }

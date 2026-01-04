@@ -2,7 +2,6 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import PlayScene from '../PlayScene';
 import { getActivePlayer } from '../../utils/player';
 import { getRandomStarfieldPath } from '../../utils/starfieldSelector';
-import { testMode } from '../../utils/testMode';
 
 // Mock all dependencies
 vi.mock('../../managers/PuzzleManager', () => ({
@@ -187,7 +186,6 @@ describe('PlayScene - Bonus Wave Integration', () => {
   let scene: PlayScene;
   const mockGetActivePlayer = vi.mocked(getActivePlayer);
   const mockGetRandomStarfieldPath = vi.mocked(getRandomStarfieldPath);
-  const mockTestMode = vi.mocked(testMode);
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -225,7 +223,10 @@ describe('PlayScene - Bonus Wave Integration', () => {
         scene.bonusWaveManager.startBonusWave({}, scene.puzzleShipManager);
       }
 
-      expect(scene.bonusWaveManager.startBonusWave).toHaveBeenCalledWith({}, scene.puzzleShipManager);
+      expect(scene.bonusWaveManager.startBonusWave).toHaveBeenCalledWith(
+        {},
+        scene.puzzleShipManager,
+      );
     });
   });
 
@@ -246,7 +247,9 @@ describe('PlayScene - Bonus Wave Integration', () => {
       const result = scene.bonusWaveManager.handleSolution(solution);
 
       expect(result).toBe(true);
-      expect(scene.bonusWaveManager.handleSolution).toHaveBeenCalledWith(solution);
+      expect(scene.bonusWaveManager.handleSolution).toHaveBeenCalledWith(
+        solution,
+      );
     });
 
     it('should not handle solution when no bonus wave is active', () => {
@@ -257,7 +260,9 @@ describe('PlayScene - Bonus Wave Integration', () => {
       const result = scene.bonusWaveManager.handleSolution(solution);
 
       expect(result).toBe(false);
-      expect(scene.bonusWaveManager.handleSolution).toHaveBeenCalledWith(solution);
+      expect(scene.bonusWaveManager.handleSolution).toHaveBeenCalledWith(
+        solution,
+      );
     });
 
     it('should update score when ship is destroyed', () => {

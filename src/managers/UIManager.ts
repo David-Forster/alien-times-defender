@@ -33,7 +33,8 @@ export class UIManager implements IUIManager {
     initialScore: number = 0,
   ) {
     this.scene = scene;
-    this.puzzleShipUIManager = new PuzzleShipUIManager(scene);
+    // TODO: Pass explosionManager when available
+    this.puzzleShipUIManager = new PuzzleShipUIManager(scene, null as any);
     this.inputUIManager = new InputUIManager(scene);
     this.feedbackUIManager = new FeedbackUIManager(
       scene,

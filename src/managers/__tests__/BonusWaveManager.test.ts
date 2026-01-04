@@ -1,7 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { BonusWaveManager } from '../BonusWaveManager';
 import { IScoringManager } from '../../interfaces/IScoringManager';
-import { IPuzzleShipManager } from '../PuzzleShipManager';
 import { BONUS_WAVE_CONFIG } from '../../constants/waveConfigs';
 
 // Mock IScoringManager
@@ -52,14 +51,20 @@ describe('BonusWaveManager', () => {
     });
 
     it('should return true when bonus wave is started', () => {
-      bonusWaveManager.startBonusWave(BONUS_WAVE_CONFIG as any, mockPuzzleShipManager);
+      bonusWaveManager.startBonusWave(
+        BONUS_WAVE_CONFIG as any,
+        mockPuzzleShipManager,
+      );
       expect(bonusWaveManager.isActive).toBe(true);
     });
   });
 
   describe('startBonusWave', () => {
     it('should start bonus wave with config', () => {
-      bonusWaveManager.startBonusWave(BONUS_WAVE_CONFIG as any, mockPuzzleShipManager);
+      bonusWaveManager.startBonusWave(
+        BONUS_WAVE_CONFIG as any,
+        mockPuzzleShipManager,
+      );
 
       expect(bonusWaveManager.isActive).toBe(true);
       expect(bonusWaveManager.totalShipsDestroyed).toBe(0);
@@ -67,12 +72,18 @@ describe('BonusWaveManager', () => {
     });
 
     it('should reset state when starting new wave', () => {
-      bonusWaveManager.startBonusWave(BONUS_WAVE_CONFIG as any, mockPuzzleShipManager);
+      bonusWaveManager.startBonusWave(
+        BONUS_WAVE_CONFIG as any,
+        mockPuzzleShipManager,
+      );
       // Simulate some progress
       (bonusWaveManager as any).shipsDestroyed = 5;
       (bonusWaveManager as any).formationsCompletedCount = 2;
 
-      bonusWaveManager.startBonusWave(BONUS_WAVE_CONFIG as any, mockPuzzleShipManager);
+      bonusWaveManager.startBonusWave(
+        BONUS_WAVE_CONFIG as any,
+        mockPuzzleShipManager,
+      );
 
       expect(bonusWaveManager.totalShipsDestroyed).toBe(0);
       expect(bonusWaveManager.formationsCompleted).toBe(0);
@@ -81,7 +92,10 @@ describe('BonusWaveManager', () => {
 
   describe('endBonusWave', () => {
     it('should end active bonus wave', () => {
-      bonusWaveManager.startBonusWave(BONUS_WAVE_CONFIG as any, mockPuzzleShipManager);
+      bonusWaveManager.startBonusWave(
+        BONUS_WAVE_CONFIG as any,
+        mockPuzzleShipManager,
+      );
       expect(bonusWaveManager.isActive).toBe(true);
 
       bonusWaveManager.endBonusWave();
@@ -93,6 +107,34 @@ describe('BonusWaveManager', () => {
       bonusWaveManager.endBonusWave();
       expect(bonusWaveManager.isActive).toBe(false);
     });
+
+    it('should award wave completion bonus when all ships are destroyed', () => {
+      bonusWaveManager.startBonusWave(
+        BONUS_WAVE_CONFIG as any,
+        mockPuzzleShipManager,
+      );
+      // Simulate destroying all 20 ships
+      (bonusWaveManager as any).shipsDestroyed = 20;
+      const initialScore = bonusWaveManager.getCurrentScore();
+
+      bonusWaveManager.endBonusWave();
+
+      expect(bonusWaveManager.getCurrentScore()).toBe(initialScore + 5000);
+    });
+
+    it('should not award wave completion bonus when not all ships are destroyed', () => {
+      bonusWaveManager.startBonusWave(
+        BONUS_WAVE_CONFIG as any,
+        mockPuzzleShipManager,
+      );
+      // Simulate destroying only 19 ships
+      (bonusWaveManager as any).shipsDestroyed = 19;
+      const initialScore = bonusWaveManager.getCurrentScore();
+
+      bonusWaveManager.endBonusWave();
+
+      expect(bonusWaveManager.getCurrentScore()).toBe(initialScore);
+    });
   });
 
   describe('handleSolution', () => {
@@ -102,20 +144,28 @@ describe('BonusWaveManager', () => {
     });
 
     it('should return false when bonus wave is active but solution not found', () => {
-      bonusWaveManager.startBonusWave(BONUS_WAVE_CONFIG as any, mockPuzzleShipManager);
+      bonusWaveManager.startBonusWave(
+        BONUS_WAVE_CONFIG as any,
+        mockPuzzleShipManager,
+      );
       mockPuzzleShipManager.handlePuzzleSolution.mockReturnValue(false);
       const result = bonusWaveManager.handleSolution(999);
       expect(result).toBe(false);
     });
 
     it('should destroy ship and update score when solution is correct', () => {
-      bonusWaveManager.startBonusWave(BONUS_WAVE_CONFIG as any, mockPuzzleShipManager);
+      bonusWaveManager.startBonusWave(
+        BONUS_WAVE_CONFIG as any,
+        mockPuzzleShipManager,
+      );
       mockPuzzleShipManager.handlePuzzleSolution.mockReturnValue(true);
 
       const result = bonusWaveManager.handleSolution(42);
 
       expect(result).toBe(true);
-      expect(mockPuzzleShipManager.handlePuzzleSolution).toHaveBeenCalledWith(42);
+      expect(mockPuzzleShipManager.handlePuzzleSolution).toHaveBeenCalledWith(
+        42,
+      );
       expect(bonusWaveManager.totalShipsDestroyed).toBe(1);
       expect(bonusWaveManager.getCurrentScore()).toBe(100);
     });
@@ -127,7 +177,10 @@ describe('BonusWaveManager', () => {
     });
 
     it('should return current score for active wave', () => {
-      bonusWaveManager.startBonusWave(BONUS_WAVE_CONFIG as any, mockPuzzleShipManager);
+      bonusWaveManager.startBonusWave(
+        BONUS_WAVE_CONFIG as any,
+        mockPuzzleShipManager,
+      );
       (bonusWaveManager as any).score = 150;
       expect(bonusWaveManager.getCurrentScore()).toBe(150);
     });
@@ -139,13 +192,19 @@ describe('BonusWaveManager', () => {
     });
 
     it('should return false when ships destroyed is less than total', () => {
-      bonusWaveManager.startBonusWave(BONUS_WAVE_CONFIG as any, mockPuzzleShipManager);
+      bonusWaveManager.startBonusWave(
+        BONUS_WAVE_CONFIG as any,
+        mockPuzzleShipManager,
+      );
       (bonusWaveManager as any).shipsDestroyed = 15;
       expect(bonusWaveManager.isWaveComplete()).toBe(false);
     });
 
     it('should return true when all ships are destroyed', () => {
-      bonusWaveManager.startBonusWave(BONUS_WAVE_CONFIG as any, mockPuzzleShipManager);
+      bonusWaveManager.startBonusWave(
+        BONUS_WAVE_CONFIG as any,
+        mockPuzzleShipManager,
+      );
       (bonusWaveManager as any).shipsDestroyed = 20;
       expect(bonusWaveManager.isWaveComplete()).toBe(true);
     });
@@ -177,9 +236,40 @@ describe('BonusWaveManager', () => {
     });
   });
 
+  describe('onFormationCompleted', () => {
+    it('should award formation bonus when formation is fully completed', () => {
+      bonusWaveManager.startBonusWave(
+        BONUS_WAVE_CONFIG as any,
+        mockPuzzleShipManager,
+      );
+      const initialScore = bonusWaveManager.getCurrentScore();
+
+      bonusWaveManager.onFormationCompleted(true);
+
+      expect(bonusWaveManager.getCurrentScore()).toBeGreaterThan(initialScore);
+      expect(bonusWaveManager.formationsCompleted).toBe(1);
+    });
+
+    it('should not award bonus when formation is not fully completed', () => {
+      bonusWaveManager.startBonusWave(
+        BONUS_WAVE_CONFIG as any,
+        mockPuzzleShipManager,
+      );
+      const initialScore = bonusWaveManager.getCurrentScore();
+
+      bonusWaveManager.onFormationCompleted(false);
+
+      expect(bonusWaveManager.getCurrentScore()).toBe(initialScore);
+      expect(bonusWaveManager.formationsCompleted).toBe(0);
+    });
+  });
+
   describe('reset', () => {
     it('should reset all state', () => {
-      bonusWaveManager.startBonusWave(BONUS_WAVE_CONFIG as any, mockPuzzleShipManager);
+      bonusWaveManager.startBonusWave(
+        BONUS_WAVE_CONFIG as any,
+        mockPuzzleShipManager,
+      );
       (bonusWaveManager as any).shipsDestroyed = 10;
       (bonusWaveManager as any).formationsCompletedCount = 3;
       (bonusWaveManager as any).score = 500;

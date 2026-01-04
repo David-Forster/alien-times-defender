@@ -4,6 +4,7 @@
  */
 
 import { IBonusPuzzleShip } from './IBonusPuzzleShip';
+import { IPath } from './IPath';
 
 export interface IFormation {
   id: string;

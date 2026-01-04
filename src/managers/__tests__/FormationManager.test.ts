@@ -23,6 +23,7 @@ describe('FormationManager', () => {
       type: 'sweepLeft',
       duration: 10,
       waypoints: [],
+      loop: false,
     };
   });
 
@@ -37,7 +38,7 @@ describe('FormationManager', () => {
       const formation = formationManager.spawnFormation(mockConfig, mockPath);
 
       expect(formation.id).toBe('test-formation');
-      expect(formation.ships).toEqual([]);
+      expect(formation.ships).toHaveLength(4);
       expect(formation.path).toBe(mockPath);
       expect(formation.isComplete).toBe(false);
       expect(formation.destroyedCount).toBe(0);
@@ -130,10 +131,55 @@ describe('FormationManager', () => {
     });
   });
 
+  describe('isFormationFullyCompleted', () => {
+    it('should return true when all ships in formation are destroyed', () => {
+      const formation = formationManager.spawnFormation(mockConfig, mockPath);
+      formation.ships = [
+        { id: 'ship1' } as any,
+        { id: 'ship2' } as any,
+        { id: 'ship3' } as any,
+        { id: 'ship4' } as any,
+      ];
+      formation.totalShips = 4;
+
+      formationManager.markShipDestroyed('ship1');
+      formationManager.markShipDestroyed('ship2');
+      formationManager.markShipDestroyed('ship3');
+      formationManager.markShipDestroyed('ship4');
+
+      expect(formationManager.isFormationFullyCompleted(formation.id)).toBe(
+        true,
+      );
+    });
+
+    it('should return false when formation is not complete', () => {
+      const formation = formationManager.spawnFormation(mockConfig, mockPath);
+
+      expect(formationManager.isFormationFullyCompleted(formation.id)).toBe(
+        false,
+      );
+    });
+
+    it('should return false when formation timed out with ships remaining', () => {
+      const formation = formationManager.spawnFormation(mockConfig, mockPath);
+      formation.ships = [{ id: 'ship1' } as any, { id: 'ship2' } as any];
+      formation.totalShips = 4;
+      formation.isComplete = true; // Simulate timeout completion
+      formation.destroyedCount = 2;
+
+      expect(formationManager.isFormationFullyCompleted(formation.id)).toBe(
+        false,
+      );
+    });
+  });
+
   describe('reset', () => {
     it('should clear all formations', () => {
       formationManager.spawnFormation(mockConfig, mockPath);
-      formationManager.spawnFormation({ ...mockConfig, id: 'formation2' }, mockPath);
+      formationManager.spawnFormation(
+        { ...mockConfig, id: 'formation2' },
+        mockPath,
+      );
 
       formationManager.reset();
 

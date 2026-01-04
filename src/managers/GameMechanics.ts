@@ -205,31 +205,37 @@ export class GameMechanics implements IGameMechanics {
     console.log('[DEBUG] handleGunshipHit called - lives:', this.lives);
     if (this.lives < 0) {
       console.log('[DEBUG] handleGunshipHit - triggering game over');
-      const isMultiWave = this.waveManager && this.waveManager.totalWaves > 1;
-      if (isMultiWave) {
-        this.onGameOver(
-          this.inputHandler.puzzleManager.deltas,
-          this.inputHandler.puzzleManager.puzzles.slice(
-            0,
-            this.inputHandler.puzzleManager.currentIndex,
-          ),
-          this.inputHandler.puzzleManager.times,
-          this.inputHandler.puzzleManager.correctness,
-          this.scoringManager.getScoreBreakdown(),
-          this.waveManager.currentWave,
-          this.waveManager.totalWaves,
-          true,
-        );
-      } else {
-        this.onGameOver(
-          this.inputHandler.puzzleManager.deltas,
-          this.inputHandler.puzzleManager.puzzles.slice(
-            0,
-            this.inputHandler.puzzleManager.currentIndex,
-          ),
-          this.inputHandler.puzzleManager.times,
-          this.inputHandler.puzzleManager.correctness,
-        );
+      try {
+        const isMultiWave = this.waveManager && this.waveManager.totalWaves > 1;
+        if (isMultiWave) {
+          this.onGameOver(
+            this.inputHandler?.puzzleManager?.deltas || [],
+            this.inputHandler?.puzzleManager?.puzzles?.slice(
+              0,
+              this.inputHandler?.puzzleManager?.currentIndex || 0,
+            ) || [],
+            this.inputHandler?.puzzleManager?.times || [],
+            this.inputHandler?.puzzleManager?.correctness || [],
+            this.scoringManager?.getScoreBreakdown(),
+            this.waveManager?.currentWave || 0,
+            this.waveManager?.totalWaves || 1,
+            true,
+          );
+        } else {
+          this.onGameOver(
+            this.inputHandler?.puzzleManager?.deltas || [],
+            this.inputHandler?.puzzleManager?.puzzles?.slice(
+              0,
+              this.inputHandler?.puzzleManager?.currentIndex || 0,
+            ) || [],
+            this.inputHandler?.puzzleManager?.times || [],
+            this.inputHandler?.puzzleManager?.correctness || [],
+          );
+        }
+      } catch (error) {
+        console.error('[ERROR] Failed to trigger game over:', error);
+        // Fallback: just call onGameOver with empty arrays
+        this.onGameOver([], [], [], []);
       }
     } else {
       console.log('[DEBUG] handleGunshipHit - respawning gunship');
@@ -237,14 +243,18 @@ export class GameMechanics implements IGameMechanics {
       this.scene.time.delayedCall(
         1000,
         () => {
-          if (this.uiManager.gunship) {
-            this.uiManager.gunship.setActive(true);
-            this.uiManager.gunship.setVisible(true);
-            this.uiManager.gunship.x = GT_X;
-            this.uiManager.gunship.y = GT_Y;
-            console.log('[DEBUG] handleGunshipHit - gunship respawned');
-          } else {
-            console.log('[DEBUG] handleGunshipHit - no gunship to respawn');
+          try {
+            if (this.uiManager.gunship) {
+              this.uiManager.gunship.setActive(true);
+              this.uiManager.gunship.setVisible(true);
+              this.uiManager.gunship.x = GT_X;
+              this.uiManager.gunship.y = GT_Y;
+              console.log('[DEBUG] handleGunshipHit - gunship respawned');
+            } else {
+              console.log('[DEBUG] handleGunshipHit - no gunship to respawn');
+            }
+          } catch (error) {
+            console.error('[ERROR] Failed to respawn gunship:', error);
           }
         },
         [],
@@ -338,50 +348,57 @@ export class GameMechanics implements IGameMechanics {
   update() {
     this.hitThisFrame = false;
 
-    // Update physics manager
-    this.physicsManager.update();
+    try {
+      // Update physics manager
+      this.physicsManager.update();
 
-    // Update wave rule manager
-    this.waveRuleManager.update();
+      // Update wave rule manager
+      this.waveRuleManager.update();
 
-    // Handle swooping puzzleShip with wave speed multiplier
-    if (
-      this.uiManager.isSwooping &&
-      this.uiManager.puzzleShip &&
-      this.uiManager.puzzleShip.body
-    ) {
-      const angle = Phaser.Math.Angle.Between(
-        this.uiManager.puzzleShip.x,
-        this.uiManager.puzzleShip.y,
-        this.uiManager.gunship.x,
-        this.uiManager.gunship.y,
-      );
-      const baseSpeed = 200; // Adjust speed as needed
-      const speedMultiplier = this.waveConfig?.enemySpeedMultiplier || 1.0;
-      const speed = baseSpeed * speedMultiplier;
-      (
-        this.uiManager.puzzleShip.body as Phaser.Physics.Arcade.Body
-      ).setVelocity(Math.cos(angle) * speed, Math.sin(angle) * speed);
-    }
+      // Handle swooping puzzleShip with wave speed multiplier
+      if (
+        this.uiManager.isSwooping &&
+        this.uiManager.puzzleShip &&
+        this.uiManager.puzzleShip.body
+      ) {
+        const angle = Phaser.Math.Angle.Between(
+          this.uiManager.puzzleShip.x,
+          this.uiManager.puzzleShip.y,
+          this.uiManager.gunship.x,
+          this.uiManager.gunship.y,
+        );
+        const baseSpeed = 200; // Adjust speed as needed
+        const speedMultiplier = this.waveConfig?.enemySpeedMultiplier || 1.0;
+        const speed = baseSpeed * speedMultiplier;
+        (
+          this.uiManager.puzzleShip.body as Phaser.Physics.Arcade.Body
+        ).setVelocity(Math.cos(angle) * speed, Math.sin(angle) * speed);
+      }
 
-    // Check for gunship missile collision with puzzleShip forcefield
-    if (
-      !this.uiManager.isActivated &&
-      this.uiManager.puzzleShip &&
-      this.missiles
-    ) {
-      this.missiles.getChildren().forEach((missile: any) => {
-        if (
-          missile.active &&
-          missile.isGunshipMissile &&
-          this.uiManager.isMissileCollidingWithForceField(missile.x, missile.y)
-        ) {
-          missile.destroy();
-          const delay = this.waveManager?.waveConfig.timeLimit * 1000;
-          this.uiManager.activatePuzzleShip(this.soundManager, delay);
-          this.inputHandler.startTimerAfterActivation();
-        }
-      });
+      // Check for gunship missile collision with puzzleShip forcefield
+      if (
+        !this.uiManager.isActivated &&
+        this.uiManager.puzzleShip &&
+        this.missiles
+      ) {
+        this.missiles.getChildren().forEach((missile: any) => {
+          if (
+            missile.active &&
+            missile.isGunshipMissile &&
+            this.uiManager.isMissileCollidingWithForceField(
+              missile.x,
+              missile.y,
+            )
+          ) {
+            missile.destroy();
+            const delay = this.waveManager?.waveConfig.timeLimit * 1000;
+            this.uiManager.activatePuzzleShip(this.soundManager, delay);
+            this.inputHandler?.startTimerAfterActivation();
+          }
+        });
+      }
+    } catch (error) {
+      console.error('[ERROR] Error in GameMechanics update:', error);
     }
   }
 }

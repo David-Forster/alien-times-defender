@@ -11,8 +11,16 @@ describe('PuzzleShipManager', () => {
   beforeEach(() => {
     mockScene = {
       add: {
-        sprite: vi.fn(() => ({ setScale: vi.fn(), setPosition: vi.fn(), destroy: vi.fn() })),
-        text: vi.fn(() => ({ setOrigin: vi.fn(), setPosition: vi.fn(), destroy: vi.fn() })),
+        sprite: vi.fn(() => ({
+          setScale: vi.fn(),
+          setPosition: vi.fn(),
+          destroy: vi.fn(),
+        })),
+        text: vi.fn(() => ({
+          setOrigin: vi.fn(),
+          setPosition: vi.fn(),
+          destroy: vi.fn(),
+        })),
       },
     };
     mockExplosionManager = {
@@ -60,7 +68,11 @@ describe('PuzzleShipManager', () => {
 
   describe('destroyShip', () => {
     it('should destroy active ship and return true', () => {
-      const ship = puzzleShipManager.createShip({ question: '5+5', solution: 10 }, mockPath, 'formation1');
+      const ship = puzzleShipManager.createShip(
+        { question: '5+5', solution: 10 },
+        mockPath,
+        'formation1',
+      );
 
       const result = puzzleShipManager.destroyShip(ship.id);
 
@@ -76,7 +88,11 @@ describe('PuzzleShipManager', () => {
     });
 
     it('should return false for already destroyed ship', () => {
-      const ship = puzzleShipManager.createShip({ question: '1+1', solution: 2 }, mockPath, 'formation1');
+      const ship = puzzleShipManager.createShip(
+        { question: '1+1', solution: 2 },
+        mockPath,
+        'formation1',
+      );
       ship.isDestroyed = true;
 
       const result = puzzleShipManager.destroyShip(ship.id);
@@ -86,8 +102,16 @@ describe('PuzzleShipManager', () => {
 
   describe('getActiveShips', () => {
     it('should return only active and not destroyed ships', () => {
-      const ship1 = puzzleShipManager.createShip({ question: '2*3', solution: 6 }, mockPath, 'formation1');
-      const ship2 = puzzleShipManager.createShip({ question: '4*4', solution: 16 }, mockPath, 'formation1');
+      const ship1 = puzzleShipManager.createShip(
+        { question: '2*3', solution: 6 },
+        mockPath,
+        'formation1',
+      );
+      const ship2 = puzzleShipManager.createShip(
+        { question: '4*4', solution: 16 },
+        mockPath,
+        'formation1',
+      );
       ship1.isDestroyed = true;
 
       const activeShips = puzzleShipManager.getActiveShips();
@@ -103,7 +127,11 @@ describe('PuzzleShipManager', () => {
 
   describe('findShipBySolution', () => {
     it('should return ship with matching solution', () => {
-      const ship = puzzleShipManager.createShip({ question: '7*7', solution: 49 }, mockPath, 'formation1');
+      const ship = puzzleShipManager.createShip(
+        { question: '7*7', solution: 49 },
+        mockPath,
+        'formation1',
+      );
 
       const found = puzzleShipManager.findShipBySolution(49);
 
@@ -111,7 +139,11 @@ describe('PuzzleShipManager', () => {
     });
 
     it('should return null for non-matching solution', () => {
-      puzzleShipManager.createShip({ question: '6*6', solution: 36 }, mockPath, 'formation1');
+      puzzleShipManager.createShip(
+        { question: '6*6', solution: 36 },
+        mockPath,
+        'formation1',
+      );
 
       const found = puzzleShipManager.findShipBySolution(25);
 
@@ -119,7 +151,11 @@ describe('PuzzleShipManager', () => {
     });
 
     it('should return null for destroyed ship', () => {
-      const ship = puzzleShipManager.createShip({ question: '8*8', solution: 64 }, mockPath, 'formation1');
+      const ship = puzzleShipManager.createShip(
+        { question: '8*8', solution: 64 },
+        mockPath,
+        'formation1',
+      );
       ship.isDestroyed = true;
 
       const found = puzzleShipManager.findShipBySolution(64);
@@ -128,7 +164,11 @@ describe('PuzzleShipManager', () => {
     });
 
     it('should return null for inactive ship', () => {
-      const ship = puzzleShipManager.createShip({ question: '9*9', solution: 81 }, mockPath, 'formation1');
+      const ship = puzzleShipManager.createShip(
+        { question: '9*9', solution: 81 },
+        mockPath,
+        'formation1',
+      );
       ship.isActive = false;
 
       const found = puzzleShipManager.findShipBySolution(81);
@@ -139,7 +179,11 @@ describe('PuzzleShipManager', () => {
 
   describe('updateShips', () => {
     it('should remove destroyed ships after delay', () => {
-      const ship = puzzleShipManager.createShip({ question: '10*10', solution: 100 }, mockPath, 'formation1');
+      const ship = puzzleShipManager.createShip(
+        { question: '10*10', solution: 100 },
+        mockPath,
+        'formation1',
+      );
       ship.isDestroyed = true;
       ship.destroyTime = Date.now() - 2000; // 2 seconds ago
 
@@ -149,7 +193,11 @@ describe('PuzzleShipManager', () => {
     });
 
     it('should keep recently destroyed ships', () => {
-      const ship = puzzleShipManager.createShip({ question: '11*11', solution: 121 }, mockPath, 'formation1');
+      const ship = puzzleShipManager.createShip(
+        { question: '11*11', solution: 121 },
+        mockPath,
+        'formation1',
+      );
       ship.isDestroyed = true;
       ship.destroyTime = Date.now() - 500; // 0.5 seconds ago
 
@@ -161,7 +209,11 @@ describe('PuzzleShipManager', () => {
 
   describe('handlePuzzleSolution', () => {
     it('should destroy ship with matching solution and return true', () => {
-      const ship = puzzleShipManager.createShip({ question: '2+2', solution: 4 }, mockPath, 'formation1');
+      const ship = puzzleShipManager.createShip(
+        { question: '2+2', solution: 4 },
+        mockPath,
+        'formation1',
+      );
 
       const result = puzzleShipManager.handlePuzzleSolution(4);
 
@@ -171,7 +223,11 @@ describe('PuzzleShipManager', () => {
     });
 
     it('should return false when no ship has matching solution', () => {
-      puzzleShipManager.createShip({ question: '3+3', solution: 6 }, mockPath, 'formation1');
+      puzzleShipManager.createShip(
+        { question: '3+3', solution: 6 },
+        mockPath,
+        'formation1',
+      );
 
       const result = puzzleShipManager.handlePuzzleSolution(10);
 
@@ -179,7 +235,11 @@ describe('PuzzleShipManager', () => {
     });
 
     it('should return false when matching ship is already destroyed', () => {
-      const ship = puzzleShipManager.createShip({ question: '5+5', solution: 10 }, mockPath, 'formation1');
+      const ship = puzzleShipManager.createShip(
+        { question: '5+5', solution: 10 },
+        mockPath,
+        'formation1',
+      );
       ship.isDestroyed = true;
 
       const result = puzzleShipManager.handlePuzzleSolution(10);
@@ -188,7 +248,11 @@ describe('PuzzleShipManager', () => {
     });
 
     it('should return false when matching ship is inactive', () => {
-      const ship = puzzleShipManager.createShip({ question: '6+6', solution: 12 }, mockPath, 'formation1');
+      const ship = puzzleShipManager.createShip(
+        { question: '6+6', solution: 12 },
+        mockPath,
+        'formation1',
+      );
       ship.isActive = false;
 
       const result = puzzleShipManager.handlePuzzleSolution(12);
@@ -199,8 +263,16 @@ describe('PuzzleShipManager', () => {
 
   describe('reset', () => {
     it('should clear all ships', () => {
-      puzzleShipManager.createShip({ question: '12*12', solution: 144 }, mockPath, 'formation1');
-      puzzleShipManager.createShip({ question: '13*13', solution: 169 }, mockPath, 'formation1');
+      puzzleShipManager.createShip(
+        { question: '12*12', solution: 144 },
+        mockPath,
+        'formation1',
+      );
+      puzzleShipManager.createShip(
+        { question: '13*13', solution: 169 },
+        mockPath,
+        'formation1',
+      );
 
       puzzleShipManager.reset();
 

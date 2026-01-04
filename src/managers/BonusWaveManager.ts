@@ -13,11 +13,15 @@ export interface IBonusWaveManager {
   totalShipsDestroyed: number;
   formationsCompleted: number;
   shouldStartBonusWave(currentWave: number): boolean;
-  startBonusWave(config: IBonusWaveConfig, puzzleShipManager: IPuzzleShipManager): void;
+  startBonusWave(
+    config: IBonusWaveConfig,
+    puzzleShipManager: IPuzzleShipManager,
+  ): void;
   endBonusWave(): void;
   handleSolution(solution: number): boolean;
   getCurrentScore(): number;
   isWaveComplete(): boolean;
+  onFormationCompleted(isFullyCompleted: boolean, shipCount?: number): void;
   reset(): void;
 }
 
@@ -52,7 +56,10 @@ export class BonusWaveManager implements IBonusWaveManager {
     return currentWave >= 3 && (currentWave - 3) % 4 === 0;
   }
 
-  startBonusWave(config: IBonusWaveConfig, puzzleShipManager: IPuzzleShipManager): void {
+  startBonusWave(
+    config: IBonusWaveConfig,
+    puzzleShipManager: IPuzzleShipManager,
+  ): void {
     this.config = config;
     this.puzzleShipManager = puzzleShipManager;
     this.startTime = Date.now();
@@ -64,8 +71,11 @@ export class BonusWaveManager implements IBonusWaveManager {
 
   endBonusWave(): void {
     this.endTime = Date.now();
+    // Award wave completion bonus if all ships were destroyed
+    if (this.config && this.shipsDestroyed >= this.config.totalShips) {
+      this.score += this.config.scoring.waveCompletionBonus;
+    }
     this.config = null;
-    // TODO: Calculate final bonuses
   }
 
   handleSolution(solution: number): boolean {
@@ -76,7 +86,11 @@ export class BonusWaveManager implements IBonusWaveManager {
       this.shipsDestroyed++;
       // Calculate score based on time since wave start
       const timeTaken = (Date.now() - this.startTime) / 1000;
-      const shipScore = this.scoringManager.calculatePuzzleScore(true, timeTaken, 1); // Use base multiplier for bonus ships
+      const shipScore = this.scoringManager.calculatePuzzleScore(
+        true,
+        timeTaken,
+        1,
+      ); // Use base multiplier for bonus ships
       this.score += shipScore;
     }
     return destroyed;
@@ -87,7 +101,23 @@ export class BonusWaveManager implements IBonusWaveManager {
   }
 
   isWaveComplete(): boolean {
-    return this.isActive && this.shipsDestroyed >= (this.config?.totalShips || 0);
+    return (
+      this.isActive && this.shipsDestroyed >= (this.config?.totalShips || 0)
+    );
+  }
+
+  onFormationCompleted(isFullyCompleted: boolean, shipCount: number = 4): void {
+    if (!this.isActive || !this.config) return;
+
+    if (isFullyCompleted) {
+      // Calculate formation bonus: formationBonusMultiplier * pointsPerShip * shipCount
+      const formationBonus =
+        this.config.scoring.formationBonusMultiplier *
+        this.config.scoring.pointsPerShip *
+        shipCount;
+      this.score += formationBonus;
+      this.formationsCompletedCount++;
+    }
   }
 
   reset(): void {
